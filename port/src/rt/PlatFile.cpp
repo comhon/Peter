@@ -207,12 +207,6 @@ int PlatFileSize(void* file)
 	return (int)size;
 }
 
-// TODO: MS ADPCM, IMA ADPCM and MP3 (the original asked the Windows codecs for it)
-BOOL PlatAudioDecode(int format, const BYTE* data, int size, int sizeHead, BYTE** out, int* outSize, int* rate, int* channels, int* bits)
-{
-	return FALSE;
-}
-
 // --- music: no sound output yet (the SDL2/Android backends will play it); the music behaves as if it ended at once ---
 BOOL PlatMusicOpen(const void*, int, int* length) { *length = 1000; return FALSE; }
 void PlatMusicClose() {}

@@ -7133,31 +7133,31 @@ void FSetGameDataB()
 // nastavení vysílací IP adresy UDP
 
 void FSetUDPSendIP()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení vysílacího portu UDP
 
 void FSetUDPSendPort()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení velikosti přijímacího bufferu UDP (0=zavření UDP)
 
 void FSetUDPRecSize()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení přijímací IP adresy UDP
 
 void FSetUDPRecIP()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení přijímacího portu UDP
 
 void FSetUDPRecPort()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // odeslání binárního paketu UDP
@@ -7360,37 +7360,37 @@ void FSetAlias()
 // nastavení aktivního portu
 
 void FSetComID()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // uzavření portu
 
 void FComClose()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení přenosové rychlosti portu
 
 void FSetComBaud()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení stopbitů
 
 void FSetComStop()
-{ }
+{ FBool(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení počtu bitů
 
 void FSetComBits()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení parity
 
 void FSetComParit()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // vyslání znaku
@@ -7418,13 +7418,13 @@ void FSetComNum()
 // povolení vysílání, požadavek k protějšku o vysílání dat (signál RTS)
 
 void FSetComSend()
-{ }
+{ FBool(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // povolení příjmu, potvrzení platnosti dat vysílaných k protějšku (signál DTR)
 
 void FSetComReceive()
-{ }
+{ FBool(); }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -7443,37 +7443,37 @@ void FSetComReceive()
 // nastavení aktivního mixeru
 
 void FSetMixDevice()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení cílového signálu
 
 void FSetMixLineDst()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení zdrojového signálu
 
 void FSetMixLineSrc()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení typu signálu
 
 void FSetLineType()
-{ }
+{ FIntRN(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení ovládacího prvku
 
 void FSetMixControl()
-{ }
+{ CString t; FText(t); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení typu ovládacího prvku
 
 void FSetCtrlType()
-{ }
+{ FIntRN(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení hodnoty ovládacího prvku
@@ -7491,13 +7491,13 @@ void FSetCtrlVal()
 // nastavení kanálu ovládacího prvku
 
 void FSetMixChannel()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // výběr hodnoty ovládacího prvku
 
 void FSetMixCtrlList()
-{ }
+{ CString t; FText(t); }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -10638,7 +10638,7 @@ void FPicPrint2()
 // uvolnění DLL knihovny
 
 void FDLLFree()
-{ }
+{ FIntR(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // provedení DLL funkce
@@ -10654,10 +10654,7 @@ void FDLLExecCom()
 void FMemoryFree()
 {
 // adresa paměťového bloku
-	void* blok = (void*)FIntR();
-
-// zrušení paměťového bloku
-	MemFree(blok);
+	VMemFree((DWORD)FIntR());
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -10665,7 +10662,7 @@ void FMemoryFree()
 
 void FSetMemoryRead()
 {
-	DLLMemoryRead = (void*)FIntR();
+	DLLMemoryRead = VMemPtr((DWORD)FIntR());
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -10673,7 +10670,7 @@ void FSetMemoryRead()
 
 void FSetMemoryWrite()
 {
-	DLLMemoryWrite = (void*)FIntR();
+	DLLMemoryWrite = VMemPtr((DWORD)FIntR());
 }
 
 /////////////////////////////////////////////////////////////////////////////

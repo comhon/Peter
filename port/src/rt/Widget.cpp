@@ -10,6 +10,8 @@
 #include <string.h>
 #include <math.h>
 
+extern void* MainFrame;			// the main window (not a control)
+
 namespace
 {
 	struct Ctl
@@ -41,7 +43,7 @@ namespace
 		bool				HasColors;
 	};
 
-	Ctl* C(WINITEM* item) { return (Ctl*)item->Wnd; }
+	Ctl* C(WINITEM* item) { return (item->Wnd == MainFrame) ? NULL : (Ctl*)item->Wnd; }
 	int IndexOf(WINITEM* item) { return (int)(item - Win.Data()); }
 
 	int FocusId = -1;

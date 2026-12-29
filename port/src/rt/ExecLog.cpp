@@ -2272,7 +2272,7 @@ bool FGetActive()
 // tisk obrázku
 
 bool FPicPrint() 
-{ return false; }
+{ CPicture pic; FPicture(pic); return false; }
 
 
 /***************************************************************************\
