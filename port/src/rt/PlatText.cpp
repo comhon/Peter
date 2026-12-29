@@ -167,3 +167,26 @@ int lstrlenW(const WCHAR* s)
 	while (s[n]) n++;
 	return n;
 }
+
+// the Windows code page that matches the language of the system (from the locale environment)
+int PlatCodePage()
+{
+	const char* loc = getenv("LC_ALL");
+	if ((loc == NULL) || (*loc == 0)) loc = getenv("LC_CTYPE");
+	if ((loc == NULL) || (*loc == 0)) loc = getenv("LANG");
+	if ((loc == NULL) || (*loc == 0)) return 1252;
+
+	char lang[4] = { 0, 0, 0, 0 };
+	for (int i = 0; i < 3 && loc[i] >= 'a' && loc[i] <= 'z'; i++) lang[i] = loc[i];
+
+	static const struct { const char* lang; int page; } tab[] = {
+		{ "cs", 1250 }, { "sk", 1250 }, { "pl", 1250 }, { "hu", 1250 }, { "ro", 1250 }, { "hr", 1250 }, { "sl", 1250 },
+		{ "ru", 1251 }, { "bg", 1251 }, { "uk", 1251 }, { "sr", 1251 },
+		{ "el", 1253 }, { "tr", 1254 }, { "he", 1255 }, { "ar", 1256 },
+		{ "et", 1257 }, { "lv", 1257 }, { "lt", 1257 }, { "vi", 1258 } };
+	for (unsigned i = 0; i < sizeof(tab)/sizeof(tab[0]); i++)
+	{
+		if (strcmp(tab[i].lang, lang) == 0) return tab[i].page;
+	}
+	return 1252;
+}

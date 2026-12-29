@@ -96,8 +96,6 @@ extern	BYTE*		KonvPal;			// konverzní tabulka palet
 //extern	D3DRMPALETTEENTRY* pStdPalette2;	// tabulka palet s alfa kanálem (pro Direct3D)
 //#endif // _MINI
 
-extern	PALETTEENTRY* SysPal;			// tabulka palet pro DirectDraw 256 barev
-
 #define	ResSysPal	20					// poèet rezervovaných systémových palet (na zaèátku tabulky)
 
 extern	DWORD*		StdPalExport;		// tabulka exportu vlastních barev na barvy Windows
@@ -341,6 +339,7 @@ void InitKeyb();
 
 //int Exec(CString name, CString param, BOOL wait);
 DWORD Exec(CString command, BOOL wait);
+int PeterMain(const char* programFile, const char* commandLine);	// loads and runs a program (Main.cpp)
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -467,7 +466,7 @@ enum PICPARAM {
 #include "Compress.h"					// obsluha komprese dat
 #include "Load.h"						// naèítání programu
 
-//#include "D3NO.h"						// ovladaè 3D - není  (the port: the 3D drivers are written new)
+#include "D3NO.h"						// ovladaè 3D - není (ostatní ovladaèe originálu se nepøebírají, port má vlastní renderer)
 //#include "D3GL0.h"						// ovladaè 3D - OpenGL 1.0  (the port: the 3D drivers are written new)
 //#include "D3GL1.h"						// ovladaè 3D - OpenGL 1.1  (the port: the 3D drivers are written new)
 //#include "D3GL2.h"						// ovladaè 3D - OpenGL 2.0  (the port: the 3D drivers are written new)

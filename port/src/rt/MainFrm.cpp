@@ -1,6 +1,4 @@
 
-#define	DIRECT3D_VERSION 0x0800
-
 #include "Main.h"
 
 /***************************************************************************\
@@ -204,15 +202,6 @@ bool				D3DStateAkt			= false;	// aktualizovat stav
 
 bool				D3DReturn			= false;	// blokování Alt+Enter pøi D3D módu
 
-// formáty textur (dwRGBBitCount=0 pro neplatný formát)
-DDPIXELFORMAT		D3DTextFormatA8R8G8B8;			// formát textury D3DFMT_A8R8G8B8
-DDPIXELFORMAT		D3DTextFormatA4R4G4B4;			// formát textury D3DFMT_A4R4G4B4
-DDPIXELFORMAT		D3DTextFormatA1R5G5B5;			// formát textury D3DFMT_A1R5G5B5
-DDPIXELFORMAT		D3DTextFormatR8G8B8;			// formát textury D3DFMT_R8G8B8
-DDPIXELFORMAT		D3DTextFormatR5G6B5;			// formát textury D3DFMT_R5G6B5
-DDPIXELFORMAT		D3DTextFormatX1R5G5B5;			// formát textury D3DFMT_X1R5G5B5
-DDPIXELFORMAT		D3DTextFormatX8R8G8B8;			// formát textury D3DFMT_X8R8G8B8
-DDPIXELFORMAT		D3DTextFormatX4R4G4B4;			// formát textury D3DFMT_X4R4G4B4
 bool				D3DLowText			= false;	// používat nižší kvalitu textur
 bool				D3DTextFormatOK		= false;	// nalezen platný formát textur
 
@@ -264,28 +253,6 @@ int					TerenID				= -1;		// naposledy zvolený objekt terénu (-1=není)
 
 double				D3DSmooth			= 1;		// vyhlazení textur (1=ne)
 
-// tabulka ID kódù ovladaèù Direct3D
-
-DEFINE_GUID( IID_IDirect3DHALDevice,    0x84E63dE0,0x46AA,0x11CF,0x81,0x6F,0x00,0x00,0xC0,0x20,0x15,0x6E );
-DEFINE_GUID( IID_IDirect3DTnLHalDevice, 0xf5049e78, 0x4861, 0x11d2, 0xa4, 0x7, 0x0, 0xa0, 0xc9, 0x6, 0x29, 0xa8);
-DEFINE_GUID( IID_IDirect3DRefDevice,    0x50936643, 0x13e9, 0x11d1, 0x89, 0xaa, 0x0, 0xa0, 0xc9, 0x5, 0x41, 0x29);
-DEFINE_GUID( IID_IDirect3DRGBDevice,    0xA4665C60,0x2673,0x11CF,0xA3,0x1A,0x00,0xAA,0x00,0xB9,0x33,0x56 );
-DEFINE_GUID( IID_IDirect3DMMXDevice,    0x881949a1,0xd6f3,0x11d0,0x89,0xab,0x00,0xa0,0xc9,0x05,0x41,0x29 );
-DEFINE_GUID( IID_IDirect3DRampDevice,   0xF2086B20,0x259F,0x11CF,0xA3,0x1A,0x00,0xAA,0x00,0xB9,0x33,0x56 );
-//DEFINE_GUID( IID_IDirect3DNullDevice,	0x8767df22, 0xbacc, 0x11d1, 0x89, 0x69, 0x0, 0xa0, 0xc9, 0x6, 0x29, 0xa8);
-
-const GUID* Dev3DTab[D3DEVICES] =
-{
-	NULL,							// 0
-	&IID_IDirect3DHALDevice,		// 1 HAL
-	&IID_IDirect3DTnLHalDevice,		// 2 TnLHal
-	&IID_IDirect3DRefDevice,		// 3 REF
-	&IID_IDirect3DRGBDevice,		// 4 RGB
-	&IID_IDirect3DMMXDevice,		// 5 MMX
-	&IID_IDirect3DRampDevice,		// 6 Ramp
-//	&IID_IDirect3DNullDevice,		// 7 Null
-};
-
 // mìøení uplynulého èasu
 double D3DLastTime = 0;							// poslední èas renderování
 double D3DElapsedTime = 0;						// uplynulý èas od posledního renderování
@@ -303,17 +270,11 @@ int D3DValidTime = 0;							// èítaè do zahájení mìøení èasu
 /////////////////////////////////////////////////////////////////////////////
 // globální a lokální promìnné
 
-int			MainFrameStyleEx = (WS_EX_APPWINDOW | WS_EX_CONTROLPARENT | WS_EX_WINDOWEDGE); // rozšíøený styl
-int			MainFrameStyle = (WS_BORDER | WS_CAPTION | /* WS_CLIPCHILDREN | */ WS_MAXIMIZEBOX |
-				WS_MINIMIZEBOX | /* WS_CLIPSIBLINGS | */ WS_OVERLAPPED | WS_SYSMENU | WS_THICKFRAME); // styl okna
-
-TCHAR		MainFrameClass[] = _T("PeterProgClass");	// název tøídy hlavního okna
-HWND		MainFrame = NULL;						// hlavní okno aplikace
+void*		MainFrame = NULL;						// hlavní okno aplikace (symbol, okno je v platformì)
 bool		MainFrameVisible = false;				// hlavní okno zobrazeno
-HWND		StatusBar = NULL;						// stavová lišta
+void*		StatusBar = NULL;						// stavová lišta (kreslí ji program v klientské oblasti)
 
 bool		StatusVisible = false;					// pøíznak viditelnosti stavového øádku
-HFONT		StatusFont = NULL;						// font stavového øádku
 
 RECT		ClientRect;								// klientská oblast hlavního okna
 int			ClientWidth = 0;						// šíøka klientské oblasti
@@ -327,10 +288,10 @@ bool		ReqClose = false;						// požadavek uzavøení okna od uživatele
 CString		AktCaptionText;							// text titulku hlavního okna
 CString		AktStatusText;							// zobrazený text stavové lišty
 
-HCURSOR		CurArrow;								// (standardní) šipka
-HCURSOR		CurArrow2;								// (standardní) šipka pro DirectX
+void*		CurArrow = (void*)1;					// (standardní) šipka
+void*		CurArrow2 = (void*)2;					// (standardní) šipka pro celou obrazovku
 
-// stav myši (aktualizováno v PreTranslateMessage)
+// stav myši (aktualizováno v OnPlatMouse)
 bool		LMouseDown = false;						// levé tlaèítko stisknuto
 bool		LMouseClick = false;					// klik levého tlaèítka
 bool		LMouseDClick = false;					// dvojklik levého tlaèítka
@@ -339,30 +300,19 @@ bool		RMouseDown = false;						// pravé tlaèítko stisknuto
 bool		RMouseClick = false;					// klik pravého tlaèítka
 bool		RMouseDClick = false;					// dvojklik pravého tlaèítka
 
-POINT		MouseScreen = {MOUSEINV, MOUSEINV};		// souøadnice myši na displeji
-POINT		MouseMain = {MOUSEINV, MOUSEINV};		// souøadnice myši v hlavním oknì
+POINT		MouseScreen = {MOUSEINV, MOUSEINV};		// souøadnice myši v oknì
+POINT		MouseMain = {MOUSEINV, MOUSEINV};		// souøadnice myši v hlavním oknì (nebo v oknì dialogu)
 bool		MouseValid = false;						// pøíznak aktualizace souøadnice myši
 
 bool		ProgramFill = false;					// plnìní prvku okna programem
-
-LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM);
-
-// buffer hledaného textu v oknì RichEdit
-#define		FINDBUFFSIZE 128						// velikost bufferu hledaného textu
-LPTSTR		FindBuff = NULL;						// buffer hledaného textu (v oknì RichEdit)
-bool		FindMatchCase = false;					// pøi hledání rozlišena velká a malá písmena
-bool		FindWholeWord = false;					// hledat jen celá slova
-HWND		FindDialogBox = NULL;					// handle na dialog hledání (NULL=není)
-UINT		FindMsgString = 0;						// identifikátor zprávy hledání
-FINDREPLACE FindStruc;								// struktura pro hledání
 
 
 // ============================== hlavní okno ===============================
 
 /////////////////////////////////////////////////////////////////////////////
-// pøíprava požadovaných rozmìrù okna podle velikosti hlavní plochy
+// pøíprava požadovaných rozmìrù klientské oblasti okna podle velikosti hlavní plochy
 
-void AdjustMainFrame(RECT* wrc)
+void AdjustMainFrame(int* pwidth, int* pheight)
 {
 // požadované rozmìry plochy
 	ASSERT(Map.IsValid(0));
@@ -371,41 +321,11 @@ void AdjustMainFrame(RECT* wrc)
 	if (width > ScreenWidth0) width = ScreenWidth0;
 	if (height > ScreenHeight0) height = ScreenHeight0;
 
-// zjištìní požadovaných rozmìrù okna
-	RECT rc;
-	rc.left = 0;
-	rc.top = 0;
-	rc.right = width;
-	rc.bottom = height;
-	::AdjustWindowRectEx(&rc, MainFrameStyle, FALSE, MainFrameStyleEx);
-
 // korekce o výšku stavové lišty
-	if (StatusVisible)
-	{
-		RECT src;
-		if (::GetWindowRect(StatusBar, &src))
-		{
-			rc.bottom += src.bottom - src.top;
-		}
-	}
+	if (StatusVisible) height += STATUSBARHEIGHT;
 
-// korekce rozmìrù
-	width = rc.right - rc.left;
-	height = rc.bottom - rc.top;
-	if (width > ScreenWidth0) width = ScreenWidth0;
-	if (height > ScreenHeight0) height = ScreenHeight0;
-
-// souøadnice
-	int left = MainFrameX - width/2;
-	if (left < 0) left = 0;
-	int top = MainFrameY - height/2;
-	if (top < 0) top = 0;
-
-// uložení rozmìrù
-	wrc->left = left;
-	wrc->top = top;
-	wrc->right = left + width;
-	wrc->bottom = top + height;
+	*pwidth = width;
+	*pheight = height;
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -417,8 +337,7 @@ void MainFrameShow()
 	{
 		MainFrameVisible = true;
 		OnSize(&Win[0]);
-		::ShowWindow(MainFrame, SW_SHOW);
-		::SetFocus(MainFrame);
+		PlatShowWindow(PLAT_WIN_SHOW);
 	}
 }
 
@@ -438,51 +357,25 @@ bool MainFrameCreate()
 		}
 	}
 
-// naètení standardních barev okenních prvkù
-	StdColorBtnText = (::GetSysColor(COLOR_BTNTEXT) & 0xffffff);
-	StdColorBtnFace = (::GetSysColor(COLOR_BTNFACE) & 0xffffff);
-	StdBrushBtn = ::CreateSolidBrush(StdColorBtnFace);
+// standardní barvy okenních prvkù (klasický vzhled Windows, formát BGR)
+	StdColorBtnText = 0x000000;
+	StdColorBtnFace = 0xC8D0D4;
+	StdBrushBtn = (void*)1;
 
-	StdColorWindowText = (::GetSysColor(COLOR_WINDOWTEXT) & 0xffffff);
-	StdColorWindow = (::GetSysColor(COLOR_WINDOW) & 0xffffff);
-	StdBrushWindow = ::CreateSolidBrush(StdColorWindow);
+	StdColorWindowText = 0x000000;
+	StdColorWindow = 0xFFFFFF;
+	StdBrushWindow = (void*)2;
 
-	StdColorHighlightText = (::GetSysColor(COLOR_HIGHLIGHTTEXT) & 0xffffff);
-	StdColorHighlight = (::GetSysColor(COLOR_HIGHLIGHT) & 0xffffff);
-	StdBrushHighlight = ::CreateSolidBrush(StdColorHighlight);
-
-// registrace tøídy okna
-	WNDCLASS wcl;
-	wcl.style = CS_DBLCLKS | CS_VREDRAW | CS_HREDRAW;// | CS_OWNDC;
-	wcl.lpfnWndProc = WindowProc;
-	wcl.cbClsExtra = 0;
-	wcl.cbWndExtra = 4;
-	wcl.hInstance = hInstance;
-	wcl.hIcon = ::LoadIcon(hInstance, MAKEINTRESOURCE(IDN_MAINFRAME));
-	wcl.hCursor = ::LoadCursor(NULL, IDC_ARROW);
-	wcl.hbrBackground = NULL;
-	wcl.lpszMenuName = NULL;
-	wcl.lpszClassName = MainFrameClass;
-	::RegisterClass(&wcl);
+	StdColorHighlightText = 0xFFFFFF;
+	StdColorHighlight = 0x6A240A;
+	StdBrushHighlight = (void*)3;
 
 // vytvoøení hlavního okna
-	RECT rc;
-	AdjustMainFrame(&rc);
+	int width, height;
+	AdjustMainFrame(&width, &height);
 
-	MainFrame = ::CreateWindowEx(
-		MainFrameStyleEx,								// rozšíøený styl
-		MainFrameClass,									// jméno tøídy okna
-		AktCaptionText,									// titulek okna
-		MainFrameStyle,									// styl okna
-		rc.left,										// X
-		rc.top,											// Y
-		rc.right - rc.left,								// šíøka
-		rc.bottom - rc.top,								// výška
-		NULL,											// rodiè
-		NULL,											// menu
-		hInstance,										// instance
-		NULL);											// parametry
-	if (MainFrame == NULL) return false;
+	if (!PlatCreateWindow(AktCaptionText, width, height)) return false;
+	MainFrame = (void*)1;
 
 // aktualizace informací o displeji
 	AktDispInfo();
@@ -502,20 +395,11 @@ bool MainFrameCreate()
 	Win[0].HasSize = true;
 	Win[0].MayClose = true;
 	Win[0].AlwaysTop = false;
-	::SetWindowLong(MainFrame, 0, 0);
 
-// vytvoøení stavové lišty - zatím nezobrazena
-#define IDN_STATUS 12524
-	StatusBar = ::CreateStatusWindow(
-		WS_CHILD | SBARS_SIZEGRIP,
-		AktStatusText,
-		MainFrame,
-		IDN_STATUS);
-	if (StatusBar == NULL) return false;
+// stavová lišta - zatím nezobrazena
+	StatusBar = (void*)2;
 
-// naètení kurzorù myši
-	CurArrow = ::LoadCursor(0, MAKEINTRESOURCE(IDC_ARROW)); ASSERT(CurArrow != NULL);
-	CurArrow2 = ::LoadCursor(hInstance, MAKEINTRESOURCE(IDC_ARROW2)); ASSERT(CurArrow2 != NULL);
+// kurzory myši
 	EmptyIconData.Cursor = CurArrow;
 
 // aktualizace klientské oblasti
@@ -677,20 +561,14 @@ void InitVideoModes()
 		TabVideoModes = (VIDEOMODEITEM*)MemGet(MAXVIDEOMODES * sizeof(VIDEOMODEITEM));
 
 // zjištìní všech videomódù
-		int inx = 0;
+		int w[MAXVIDEOMODES], h[MAXVIDEOMODES], b[MAXVIDEOMODES];
+		int n = PlatVideoModes(w, h, b, MAXVIDEOMODES);
 
-		for (; NumVideoModes < MAXVIDEOMODES; inx++)
+		for (int inx = 0; (inx < n) && (NumVideoModes < MAXVIDEOMODES); inx++)
 		{
-			DEVMODE mode;
-			MemFill(&mode, sizeof(DEVMODE), 0);
-			mode.dmSize = sizeof(DEVMODE);
-			mode.dmFields = DM_BITSPERPEL | DM_PELSWIDTH | DM_PELSHEIGHT;
-			if (::EnumDisplaySettings(NULL, inx, &mode) == 0) break;
-
-// test platnosti videomódu
-			int width = mode.dmPelsWidth;
-			int height = mode.dmPelsHeight;
-			int bits = mode.dmBitsPerPel;
+			int width = w[inx];
+			int height = h[inx];
+			int bits = b[inx];
 
 			if ((width >= 160) &&
 				(width <= 10000) &&
@@ -705,7 +583,8 @@ void InitVideoModes()
 // test, zda videomód již existuje
 				VIDEOMODEITEM* item = TabVideoModes;
 
-				for (int i = NumVideoModes; i > 0; i--)
+				int i;
+				for (i = NumVideoModes; i > 0; i--)
 				{
 					if ((item->Width == width) &&
 						(item->Height == height) &&
@@ -822,40 +701,26 @@ void StopVideoMode()
 // zapnutí módu zmìny okna
 	Resizing = true;
 
-// vypnutí kurzoru myši
-	::ShowCursor(FALSE);
-
-// ukonèení videomódu
-	if (FullScreen)
-	{
-		::ChangeDisplaySettings(NULL, 0);
-	}
-
 // obnovení stavového øádku
 	StatusAkt = true;
 
-// návrat pozice okna
-	::SetWindowLong(MainFrame, GWL_EXSTYLE, MainFrameStyleEx);
-	::SetWindowLong(MainFrame, GWL_STYLE, MainFrameStyle | WS_VISIBLE);
-
+// návrat okna z celé obrazovky
 	if (FullScreen)
 	{
+		PlatSetFullScreen(FALSE, NULL, NULL);
+
 		FullScreen = false;
 		AktDispInfo();
 
 		if (StatusText.IsNotEmpty() && OldMaximized) StatusVisible = true;
-		RECT rc;
-		AdjustMainFrame(&rc);
+		int width, height;
+		AdjustMainFrame(&width, &height);
 		StatusVisible = false;
 
-		::SetWindowPos(MainFrame, HWND_NOTOPMOST, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
-			SWP_DRAWFRAME | SWP_FRAMECHANGED | SWP_NOCOPYBITS | SWP_SHOWWINDOW);
+		PlatSetClientSize(width, height);
 
-		if (OldMaximized) ::ShowWindow(MainFrame, SW_SHOWMAXIMIZED);
+		if (OldMaximized) PlatShowWindow(PLAT_WIN_MAXIMIZE);
 	}
-
-// zapnutí kurzoru myši
-	::ShowCursor(TRUE);
 
 // vypnutí módu zmìny okna
 	Resizing = false;
@@ -871,19 +736,11 @@ void StopVideoMode()
 #ifndef _MINI
 	if (!D3D) UserD3DDevice();
 #endif
-
-//	::ShowCursor(FALSE);
-//	::ShowCursor(TRUE);
-//	::SetCursor(CurArrow2);
-//	::SetCursor(CurArrow);
-
-// aktualizace kurzoru
-//	::SetCursor(NULL);
-//	::SetCursor(CurArrow);
 }
 
 /////////////////////////////////////////////////////////////////////////////
 // start videomódu (vrací TRUE=OK)
+// (okno zabere celou obrazovku; videomód zadaný programem je jen požadovaná velikost, skuteèné rozlišení urèuje platforma)
 
 bool StartVideoMode()
 {
@@ -898,9 +755,6 @@ bool StartVideoMode()
 // ukonèení pøedešlého videorežimu
 	if (FullScreen) StopVideoMode();
 
-// vypnutí kurzoru myši
-	::ShowCursor(FALSE);
-
 // hlavní okno musí být zapnuto
 	MainFrameShow();
 
@@ -911,12 +765,8 @@ bool StartVideoMode()
 // úschova parametrù hlavního okna
 	if (!FullScreen)
 	{
-		OldMaximized = ::IsZoomed(MainFrame);
+		OldMaximized = PlatWindowMaximized();
 	}
-
-// korekce parametrù hlavního okna na fullscreen
-	::SetWindowLong(MainFrame, GWL_EXSTYLE, WS_EX_CONTROLPARENT);
-	::SetWindowLong(MainFrame, GWL_STYLE, WS_POPUP | WS_VISIBLE);
 
 // inicializace seznamu videomódù
 	InitVideoModes();
@@ -927,100 +777,59 @@ bool StartVideoMode()
 // zapnutí módu zmìny okna
 	Resizing = true;
 
-// nalezení videomódu
+// nalezení požadovaného videomódu (jen pro informaci o velikosti)
 	int inx = FindVideoMode(UserScreenWidth, UserScreenHeight, UserScreenBits);
 	if (inx < 0) inx = FindVideoMode(UserScreenWidth, UserScreenHeight, 0);
 
-	bool isup = true;
+	if (inx >= 0)
+	{
+		FullScreenWidth = TabVideoModes[inx].Width;
+		FullScreenHeight = TabVideoModes[inx].Height;
+		FullScreenBits = TabVideoModes[inx].Bits;
+	}
 
-// cyklus k nižším videomódùm
-	for (; inx >= 0; )
+// pøepnutí okna na celou obrazovku
+	int width = 0;
+	int height = 0;
+
+	if (PlatSetFullScreen(TRUE, &width, &height))
 	{
 
-// popisovaè videomódu
-		VIDEOMODEITEM* item = TabVideoModes + inx;
-
-// start videomódu
-		DEVMODE dm;
-		MemFill(&dm, sizeof(dm), 0);
-		dm.dmSize = sizeof(dm);
-		dm.dmBitsPerPel = item->Bits;
-		dm.dmPelsWidth = item->Width;
-		dm.dmPelsHeight = item->Height;
-		dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL;
-
-		if (::ChangeDisplaySettings(&dm, CDS_FULLSCREEN) == DISP_CHANGE_SUCCESSFUL)
-		{
-			FullScreenWidth = item->Width;
-			FullScreenHeight = item->Height;
-			FullScreenBits = item->Bits;
-
 // úschova parametrù videomódu
-			ScreenWidth = item->Width;
-			ScreenHeight = item->Height;
-			ScreenWidth0 = ScreenWidth;
-			ScreenHeight0 = ScreenHeight;
-			ScreenBits = item->Bits;
-
-// korekce pozice okna
-			::SetWindowPos(MainFrame, HWND_TOPMOST, 0, 0, ScreenWidth, ScreenHeight,
-					SWP_DRAWFRAME | SWP_FRAMECHANGED | SWP_NOCOPYBITS | SWP_SHOWWINDOW);
-
-// zapnutí kurzoru myši
-			::ShowCursor(TRUE);
+		ScreenWidth = width;
+		ScreenHeight = height;
+		ScreenWidth0 = ScreenWidth;
+		ScreenHeight0 = ScreenHeight;
+		ScreenBits = 32;
 
 // vypnutí módu zmìny okna
-			Resizing = false;
+		Resizing = false;
 
 // zapnutí pøíznaku celoobrazovkového módu
-			FullScreen = true;
+		FullScreen = true;
 
 // aktualizace informací o oknì
-			InitClientRect(&Win[0]);
-			OnSize(&Win[0]);
+		InitClientRect(&Win[0]);
+		OnSize(&Win[0]);
 
 // start 3D módu
 #ifndef _MINI
-#ifndef _MINI
-			D3DW0 = oldX;
-#endif
+		D3DW0 = oldX;
 
-			if (!RecalcD3D() || UserD3DDevice())
-			{
-				StatusAkt = true;
-				return true;
-			}
-
-// pokraèují další pokusy
-			Resizing = true;
-			::ShowCursor(FALSE);
-			D3DW0 = 0;
-#else
+		if (!RecalcD3D() || UserD3DDevice())
+		{
 			StatusAkt = true;
 			return true;
+		}
+
+// nepodaøilo se
+		Resizing = true;
+		D3DW0 = 0;
+#else
+		StatusAkt = true;
+		return true;
 #endif
-		}
-
-		if (isup)
-		{
-			inx++;
-			if ((inx >= NumVideoModes) ||
-				(TabVideoModes[inx].Width != item->Width) ||
-				(TabVideoModes[inx].Height != item->Height))
-			{
-				inx--;
-				inx--;
-				isup = false;
-			}
-		}
-		else
-		{
-			inx--;
-		}
 	}
-
-// zapnutí kurzoru myši
-	::ShowCursor(TRUE);
 
 // vypnutí módu zmìny okna
 	Resizing = false;
@@ -1419,9 +1228,6 @@ void ReSet3D()
 
 void DeSelectD3DDev()
 {
-// vypnutí kurzoru myši
-	::ShowCursor(FALSE);
-
 	FPUFloat();
 
 // èekání na dokonèení renderování
@@ -1525,123 +1331,6 @@ void DeSelectD3DDev()
 
 // obnovení palet
 	pD3AktPalette(MainFrame);
-
-// zapnutí kurzoru myši
-	::ShowCursor(TRUE);
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// pøidání formátu textur
-
-void D3DEnumPixelFormat(DDPIXELFORMAT* pf)
-{
-	if ((pf->dwFlags & DDPF_RGB) != 0)
-	{
-		DDPIXELFORMAT* dst = NULL;
-
-		bool alpha = ((pf->dwFlags & DDPF_ALPHAPIXELS) != 0);
-		if (pf->dwRGBAlphaBitMask == 0) alpha = false;
-
-		switch (pf->dwRGBBitCount)
-		{
-		case 32:
-			dst = &D3DTextFormatX8R8G8B8;
-			if (alpha) dst = &D3DTextFormatA8R8G8B8;
-			break;
-
-		case 24:
-			dst = &D3DTextFormatR8G8B8;
-			break;
-
-		case 16:
-		case 15:
-			if (pf->dwBBitMask == 0xf)
-			{
-				dst = &D3DTextFormatX4R4G4B4;
-				if (alpha) dst = &D3DTextFormatA4R4G4B4;
-			}
-			else
-			{
-				if (pf->dwGBitMask == 0x7e0)
-				{
-					dst = &D3DTextFormatR5G6B5;
-				}
-				else
-				{
-					dst = &D3DTextFormatX1R5G5B5;
-					if (alpha) dst = &D3DTextFormatA1R5G5B5;
-				}
-			}
-		}
-
-		if (dst != NULL)
-		{
-			D3DTextFormatOK = true;
-			MemCopy(dst, pf, sizeof(DDPIXELFORMAT));
-			dst->dwSize = sizeof(DDPIXELFORMAT);
-		}
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// pøidání formátu Z-bufferu
-
-void D3DEnumZBufferFormat(DDPIXELFORMAT* pf)
-{
-	if ((pf->dwFlags & DDPF_ZBUFFER) != 0)
-	{
-		DDPIXELFORMAT* dst = NULL;
-
-		int zbits = pf->dwZBufferBitDepth;
-
-		if (pf->dwFlags & DDPF_STENCILBUFFER) zbits += 64 * pf->dwStencilBitDepth;
-
-		switch (zbits)
-		{
-		case 32 + 64*8:
-			dst = &D3DZBufferFormat24S8;
-			break;
-
-		case 32 + 64*4:
-			dst = &D3DZBufferFormat24S4;
-			break;
-
-		case 16 + 64*1:
-			dst = &D3DZBufferFormat15S1;
-			break;
-
-		default:
-
-			zbits &= 0x3f;
-
-			switch (zbits)
-			{
-			case 32:
-				dst = &D3DZBufferFormat32S0;
-				break;
-
-			case 24:
-				dst = &D3DZBufferFormat24S0;
-				break;
-
-			case 16:
-			case 15:
-				dst = &D3DZBufferFormat16S0;
-				break;
-
-			case 8:
-				dst = &D3DZBufferFormat8S0;
-				break;
-			}
-		}
-
-		if (dst != NULL)
-		{
-			D3DZBufferFormatOK = true;
-			MemCopy(dst, pf, sizeof(DDPIXELFORMAT));
-			dst->dwSize = sizeof(DDPIXELFORMAT);
-		}
-	}
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1655,45 +1344,16 @@ bool SelectD3DDevice(int inter, int dev)
 	D3DDevAkt = dev;
 	D3DRamp = (dev == NRampDev);
 
-	D3DTextFormatA8R8G8B8.dwRGBBitCount=0;
-	D3DTextFormatA4R4G4B4.dwRGBBitCount=0;
-	D3DTextFormatA1R5G5B5.dwRGBBitCount=0;
-	D3DTextFormatR8G8B8.dwRGBBitCount=0;
-	D3DTextFormatR5G6B5.dwRGBBitCount=0;
-	D3DTextFormatX1R5G5B5.dwRGBBitCount=0;
-	D3DTextFormatX8R8G8B8.dwRGBBitCount=0;
-	D3DTextFormatX4R4G4B4.dwRGBBitCount=0;
-
-	D3DTextFormatOK = false;
-
-	D3DZBufferFormat24S8.dwZBufferBitDepth = 0;
-	D3DZBufferFormat24S4.dwZBufferBitDepth = 0;
-	D3DZBufferFormat15S1.dwZBufferBitDepth = 0;
-	D3DZBufferFormat32S0.dwZBufferBitDepth = 0;
-	D3DZBufferFormat24S0.dwZBufferBitDepth = 0;
-	D3DZBufferFormat16S0.dwZBufferBitDepth = 0;
-	D3DZBufferFormat8S0.dwZBufferBitDepth = 0;
-
-	D3DZBufferFormatOK = false;
-
 	D3DSBufferFormatOK = false;
 	D3DSBufferDepth = 0;
 	D3DSBufferMax = 0;
 	D3DSBufferClear = false;
 
+// jediné rozhraní portu je vlastní (programový) renderer, zadání rozhraní a ovladaèe se pouze pøijímá
 	switch (inter)
 	{
-	case NGL0Int:	return D3GL0Start(dev);
-	case NGL1Int:	return D3GL1Start(dev);
-	case NGL2Int:	return D3GL2Start(dev);
-	case NDX3Int:	return D3DX3Start(dev);
-	case NDX5Int:	return D3DX5Start(dev);
-	case NDX6Int:	return D3DX6Start(dev);
-	case NDX7Int:	return D3DX7Start(dev);
-	case NDX8Int:	return D3DX8Start(dev);
-	default:
-		ASSERTERROR;
-		return false;
+	case NGL1Int:	return D3SoftStart(dev);
+	default:		return false;
 	}
 }
 
@@ -1702,14 +1362,7 @@ bool SelectD3DDevice(int inter, int dev)
 
 bool SelectD3DDeviceInt(int dev)
 {
-	return (
-		SelectD3DDevice(NDX8Int, dev) ||	// DirectX 8
-		SelectD3DDevice(NDX7Int, dev) ||	// DirectX 7
-		SelectD3DDevice(NDX6Int, dev) ||	// DirectX 6
-		SelectD3DDevice(NGL1Int, dev) ||	// OpenGL 1.1
-		SelectD3DDevice(NGL0Int, dev) ||	// OpenGL 1.0
-		SelectD3DDevice(NDX5Int, dev) ||	// DirectX 5
-		SelectD3DDevice(NDX3Int, dev));		// DirectX 3
+	return SelectD3DDevice(NGL1Int, dev);
 }
 
 
@@ -1726,9 +1379,6 @@ bool UserD3DDevice()
 
 // pøepoèet rozmìrù
 	if (!RecalcD3D()) return false;
-
-// vypnutí kurzoru myši
-	::ShowCursor(FALSE);
 
 // zadáno rozhraní
 	bool res = false;
@@ -1866,9 +1516,6 @@ bool UserD3DDevice()
 		pD3End();
 		FPUDouble();
 
-// zapnutí kurzoru myši
-		::ShowCursor(TRUE);
-
 		return true;
 	}
 
@@ -1877,9 +1524,6 @@ bool UserD3DDevice()
 	{
 		D3DIntAkt = 0;
 		D3DDevAkt = 0;
-
-// zapnutí kurzoru myši
-		::ShowCursor(TRUE);
 
 		return false;
 	}
@@ -2310,29 +1954,27 @@ void BGRFloat(DWORD src, D3DCOLORVALUE* dst)
 
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace klientských souøadnic (používá se také pro prvky)
-// POZOR - statusbar nemusí být ještì na správných pozicích!
-
-#pragma warning ( disable: 4701)	// hlášení - neinicializovaná položka "wnd"
 
 void InitClientRect(WINITEM* item)
 {
 
 // úschova rozmìrù a polohy okna
-	RECT wnd;
-
 	if ((item->Typ == WINITEM_WINDOW) || (item->Typ == WINITEM_WINDOWRO))
 	{
-		::GetWindowRect(item->Wnd, &wnd);
-		item->Left = wnd.left;
-		item->Top = wnd.top;
-		item->Width = wnd.right - wnd.left;
-		item->Height = wnd.bottom - wnd.top;
+		if (item == &Win[0])
+		{
+			PlatWindowRect(&item->Left, &item->Top, &item->Width, &item->Height);
+		}
+		else
+		{
+			WidgetGetRect(item, &item->Left, &item->Top, &item->Width, &item->Height);
+		}
 	}
 
 	if (item == &Win[0])
 	{
 
-// souøadnice pro DirectDraw
+// souøadnice celoobrazovkového módu
 		if (FullScreen)
 		{
 			ClientWidth = ScreenWidth;
@@ -2342,21 +1984,21 @@ void InitClientRect(WINITEM* item)
 			return;
 		}
 
-		if (::IsZoomed(MainFrame) == FALSE)
+		if (!PlatWindowMaximized())
 		{
-			MainFrameX = (wnd.left + wnd.right)/2;
-			MainFrameY = (wnd.top + wnd.bottom)/2;
+			MainFrameX = item->Left + item->Width/2;
+			MainFrameY = item->Top + item->Height/2;
 		}
 
 // naètení souøadnic klientské oblasti okna
-		::GetClientRect(item->Wnd, &ClientRect);
+		ClientRect.left = 0;
+		ClientRect.top = 0;
+		PlatClientSize((int*)&ClientRect.right, (int*)&ClientRect.bottom);
 
 // snížení výšky o stavový øádek
 		if (StatusVisible)
 		{
-			RECT rc;
-			::GetWindowRect(StatusBar, &rc);
-			ClientRect.bottom -= rc.bottom - rc.top;
+			ClientRect.bottom -= STATUSBARHEIGHT;
 		}
 
 // urèení výšky a šíøky klientské oblasti
@@ -2369,23 +2011,19 @@ void InitClientRect(WINITEM* item)
 // klientské rozmìry pro ostatní okna a pro ostatní prvky
 	else
 	{
-		::GetClientRect(item->Wnd, &wnd);
-		item->ClientWidth = wnd.right - wnd.left;
-		item->ClientHeight = wnd.bottom - wnd.top;
+		WidgetGetClient(item, &item->ClientWidth, &item->ClientHeight);
 	}
 }
 
-#pragma warning ( default: 4701)	// hlášení - neinicializovaná položka "wnd"
-
 /////////////////////////////////////////////////////////////////////////////
-// nastavení textu stavové lišty
+// nastavení textu stavové lišty (kreslí se v klientské oblasti okna)
 
 void SetStatusText(CString& text)
 {
 	if ((text != AktStatusText) && (StatusBar != NULL))
 	{
 		AktStatusText = text;
-		AktStatusText.SetWindowText(StatusBar);
+		StatusAkt = true;
 	}
 }
 
@@ -2398,52 +2036,30 @@ void SetStatusVisible(bool show)
 	{
 		StatusVisible = show;
 
-		RECT wnd;
-		::GetWindowRect(MainFrame, &wnd);
-
-		RECT rc;
-		::GetWindowRect(StatusBar, &rc);
+// okno se zvìtší nebo zmenší o výšku stavového øádku
+		int width, height;
+		PlatClientSize(&width, &height);
 
 		if (show)
 		{
-			wnd.bottom += rc.bottom - rc.top;
-			::MoveWindow(MainFrame, wnd.left, wnd.top,
-				wnd.right - wnd.left, wnd.bottom - wnd.top, TRUE);
-// JAKJAK		HFONT oldfont = StatusFont;
-//			StatusFont = GetFont(false, false, false, false, false, false, 0, 0, 0);
-//			::SendMessage(StatusBar, WM_SETFONT, (WPARAM)StatusFont, 0);
-			::ShowWindow(StatusBar, SW_SHOW);
-// JAKJAK		FreeFont(oldfont);
+			PlatSetClientSize(width, height + STATUSBARHEIGHT);
 		}
 		else
 		{
-			wnd.bottom -= rc.bottom - rc.top;
-			::ShowWindow(StatusBar, SW_HIDE);
-			::MoveWindow(MainFrame, wnd.left, wnd.top,
-				wnd.right - wnd.left, wnd.bottom - wnd.top, TRUE);
+			PlatSetClientSize(width, height - STATUSBARHEIGHT);
 		}
-//		InitClientRect(&Win[0]);
+
+		StatusAkt = true;
 		OnSize(&Win[0]);
 	}
 }
 
 
 /////////////////////////////////////////////////////////////////////////////
-// nastavení titulku pro konzolu
+// nastavení titulku pro konzolu (v konzole není titulek)
 
 void SetConsoleText()
 {
- 	if (ConsoleOn)
-	{
-//		::SetConsoleCP(437);
-//		int len = AktCaptionText.Length();
-//		char* buf = (char*)MemGet(len+1);
-//		::CharToOemBuff(AktCaptionText.DataData(), buf, len);
-//		buf[len] = 0;
-//		::SetConsoleTitle(buf);
-//		MemFree(buf);
-		::SetConsoleTitle(AktCaptionText);
-	}
 }
 
 
@@ -2455,7 +2071,7 @@ void SetCaptionText(CString& text)
 	if (text != AktCaptionText) 					// mìní se titulek ?
 	{
 		AktCaptionText = text;						// úschova nového titulku
-		AktCaptionText.SetWindowText(MainFrame);	// nastavení nového titulku
+		PlatSetCaption(AktCaptionText);				// nastavení nového titulku
 		Win[0].Text = AktCaptionText;
 		Win[0].TextValid = true;
 		SetConsoleText();
@@ -2463,34 +2079,27 @@ void SetCaptionText(CString& text)
 }
 
 
-/////////////////////////////////////////////////////////////////////////////
-// pøemapování klávesy
+// ============================ události z platformy ============================
 
-int MapKey(WPARAM wParam, LPARAM lParam)
+/////////////////////////////////////////////////////////////////////////////
+// pøemapování klávesy (vk = kód klávesy, ext = klávesa pravé strany nebo oddìlené kurzorové klávesy)
+
+int MapKey(int vk, BOOL ext)
 {
-	if ((lParam & 0x01000000) != 0)
+	if (ext)
 	{
-		switch (wParam)
+		switch (vk)
 		{
 		case VK_CONTROL:	return VK_RCONTROL;
 		case VK_MENU:		return VK_RMENU;
 		case VK_RETURN:		return VK_RETURN_NUM;
-
-		case VK_SHIFT:	if ((lParam & 0x00FF0000) == 0x00360000)
-							return VK_RSHIFT;
-						else
-							return VK_SHIFT;
-
-		default:			return wParam;
+		default:			return vk;
 		}
 	}
 	else
 	{
-		switch (wParam)
+		switch (vk)
 		{
-		case VK_CONTROL:	return VK_CONTROL;
-		case VK_MENU:		return VK_MENU;
-		case VK_RETURN:		return VK_RETURN;
 		case VK_HOME:		return VK_NUMPAD7;
 		case VK_UP:			return VK_NUMPAD8;
 		case VK_PRIOR:		return VK_NUMPAD9;
@@ -2502,1507 +2111,653 @@ int MapKey(WPARAM wParam, LPARAM lParam)
 		case VK_NEXT:		return VK_NUMPAD3;
 		case VK_INSERT:		return VK_NUMPAD0;
 		case VK_DELETE:		return VK_DECIMAL;
-		case VK_SHIFT:	if ((lParam & 0x00FF0000) == 0x00360000)
-							return VK_RSHIFT;
-						else
-							return VK_SHIFT;
-
-		default:			return wParam;
+		default:			return vk;
 		}
 	}
 }
 
-
 /////////////////////////////////////////////////////////////////////////////
-// obsluha zprávy pøed rozesláním do oken (TRUE = zpráva zpracována)
+// stisk klávesy v grafickém módu (provádí se i v dialogovém módu, pouze se ignoruje výsledek)
+// (vrací TRUE = klávesa zpracována)
 
-// obsluha v grafickém módu (provádí se i v dialogovém módu, pouze se ignoruje výsledek)
-BOOL PreTranslateMessageGraf(MSG* msg)
+static BOOL KeyGrafDown(int vk, BOOL ext)
 {
-	HWND hWnd = msg->hwnd;
-	WPARAM wParam = msg->wParam;
-	LPARAM lParam = msg->lParam;
-
-	switch (msg->message)
-	{
-	case WM_LBUTTONDBLCLK:
-		LMouseDClick = true;
-	case WM_LBUTTONDOWN:
-		LMouseClick = true;
-		goto MOUSECLICK;
-
-	case WM_RBUTTONDBLCLK:
-		RMouseDClick = true;
-	case WM_RBUTTONDOWN:
-		RMouseClick = true;
-
-	case WM_LBUTTONUP:
-	case WM_RBUTTONUP:
-	case WM_MOUSEMOVE:
-
-MOUSECLICK:
-		LMouseDown = (msg->wParam & MK_LBUTTON) != 0;
-		RMouseDown = (msg->wParam & MK_RBUTTON) != 0;
-
-		MouseScreen.x = LOWORD(lParam);
-		MouseScreen.y = HIWORD(lParam);
-
-		::ClientToScreen(hWnd, &MouseScreen);
-		MouseMain = MouseScreen;
-		::ScreenToClient(Win[DialogParent].Wnd, &MouseMain);
-		MouseValid = true;
-		break;
-
-	case WM_NCLBUTTONDBLCLK:
-	case WM_NCLBUTTONDOWN:
-//		LMouseDown = true;		// pøi kliknutí na nadpis se aktivuje, ale už neuvolní
-		goto NCMOUSECLICK;
-
-	case WM_NCRBUTTONDBLCLK:
-	case WM_NCRBUTTONDOWN:
-//		RMouseDown = true;
-		goto NCMOUSECLICK;
-
-	case WM_NCLBUTTONUP:
-		LMouseDown = false;
-		goto NCMOUSECLICK;
-
-	case WM_NCRBUTTONUP:
-		RMouseDown = false;
-
-NCMOUSECLICK:
-		MouseScreen.x = MAKEPOINTS(lParam).x;
-		MouseScreen.y = MAKEPOINTS(lParam).y;
-
-		MouseMain = MouseScreen;
-		::ScreenToClient(Win[DialogParent].Wnd, &MouseMain);
-		MouseValid = true;
-		break;
-
-
-	case WM_SYSCHAR:
-	case WM_CHAR:
-		{
-			TCHAR znak = (TCHAR)wParam;
-			CharBuf[CharBufWrite] = znak;
-			CharBufWrite++;
-			if (CharBufWrite >= KEYBUFSIZE) CharBufWrite = 0;
-			if (CharBufWrite == CharBufRead)
-			{
-				CharBufRead++;
-				if (CharBufRead >= KEYBUFSIZE) CharBufRead = 0;
-			}
-		}
-		return FALSE;
-
-	case WM_SYSKEYDOWN:
+// Alt+Enter pøepíná celoobrazovkový režim
 #ifndef _MINI
-		if ((msg->wParam == VK_RETURN) && !D3DReturn)
+	if ((vk == VK_RETURN) && PlatKeyState(VK_MENU) && !D3DReturn)
 #else
-		if (msg->wParam == VK_RETURN)
+	if ((vk == VK_RETURN) && PlatKeyState(VK_MENU))
 #endif
-		{
-			SetFullScreen(!FullScreen);
-			return TRUE;
-		}
+	{
+		SetFullScreen(!FullScreen);
+		return TRUE;
+	}
 
-	case WM_KEYDOWN:
-		{
-			int znak = MapKey(wParam, lParam);
+	int znak = MapKey(vk, ext);
 
-			if (Pause)
-			{
-				Pause = false;
-				break;
-			}				
+	if (Pause)
+	{
+		Pause = false;
+		return FALSE;
+	}
 
-			switch (znak)
-			{
-			case VK_CONTROL:
-				CtrlAgain = KeyMap[VK_CONTROL];
-				break;
+	switch (znak)
+	{
+	case VK_CONTROL:
+		CtrlAgain = KeyMap[VK_CONTROL];
+		break;
 
-			case VK_NUMLOCK:
-				if (!AktNumLock) NumLock = (::GetKeyState(VK_NUMLOCK) & 1) != 0;
-				break;
+	case VK_NUMLOCK:
+		if (!AktNumLock) NumLock = PlatToggleState(VK_NUMLOCK) != FALSE;
+		break;
 
-			case VK_CAPITAL:
-				if (!AktCapsLock) CapsLock = (::GetKeyState(VK_CAPITAL) & 1) != 0;
-				break;
+	case VK_CAPITAL:
+		if (!AktCapsLock) CapsLock = PlatToggleState(VK_CAPITAL) != FALSE;
+		break;
 
-			case VK_SCROLL:
-				if (!AktScrollLock) ScrollLock = (::GetKeyState(VK_SCROLL) & 1) != 0;
-				break;
+	case VK_SCROLL:
+		if (!AktScrollLock) ScrollLock = PlatToggleState(VK_SCROLL) != FALSE;
+		break;
 
-			case VK_INSERT:
-				if (!AktInsertLock) InsertLock = (::GetKeyState(VK_INSERT) & 1) != 0;
-				break;
+	case VK_INSERT:
+		if (!AktInsertLock) InsertLock = PlatToggleState(VK_INSERT) != FALSE;
+		break;
 
-			case VK_PAUSE:
-				Pause = TRUE;
-				return FALSE;
-
-			case VK_RMENU:
-				if (KeyBufWrite != KeyBufRead)
-				{
-					int write = KeyBufWrite - 1;
-					if (write < 0) write = KEYBUFSIZE-1;
-					if (KeyBuf[write] == VK_CONTROL)
-					{
-						KeyBufWrite = write;
-						if (!CtrlAgain)
-						{
-							if (KeyMap[VK_CONTROL])
-							{
-								KeyMap[VK_CONTROL] = false;
-								KeyMapNum--;
-							}
-						}
-					}
-				}
-			}
-
-			if ((DWORD)znak < KEYMAPSIZE)
-			{
-				if (!KeyMap[znak])
-				{
-					KeyMap[znak] = true;
-					KeyMapNum++;
-				}
-			}
-
-			KeyBuf[KeyBufWrite] = znak;
-			KeyBufWrite++;
-			if (KeyBufWrite >= KEYBUFSIZE) KeyBufWrite = 0;
-			if (KeyBufWrite == KeyBufRead)
-			{
-				KeyBufRead++;
-				if (KeyBufRead >= KEYBUFSIZE) KeyBufRead = 0;
-			}
-
-			if ((znak == VK_MENU) || (znak == VK_F10)) return TRUE;
-		}
+	case VK_PAUSE:
+		Pause = TRUE;
 		return FALSE;
 
-	case WM_SYSKEYUP:
-	case WM_KEYUP:
+	case VK_RMENU:
+		if (KeyBufWrite != KeyBufRead)
 		{
-			int znak = MapKey(wParam, lParam);
-
-			if ((DWORD)znak < KEYMAPSIZE)
+			int write = KeyBufWrite - 1;
+			if (write < 0) write = KEYBUFSIZE-1;
+			if (KeyBuf[write] == VK_CONTROL)
 			{
-				if (KeyMap[znak])
+				KeyBufWrite = write;
+				if (!CtrlAgain)
 				{
-					KeyMap[znak] = false;
-					KeyMapNum--;
-				}
-			}
-
-			switch (znak)
-			{
-			case VK_SHIFT:
-				if (KeyMap[VK_RSHIFT])
-				{
-					if (::GetAsyncKeyState(VK_SHIFT) >= 0)
+					if (KeyMap[VK_CONTROL])
 					{
-						KeyMap[VK_RSHIFT] = false;
+						KeyMap[VK_CONTROL] = false;
 						KeyMapNum--;
 					}
 				}
-				break;
-
-			case VK_RSHIFT:
-				if (KeyMap[VK_SHIFT])
-				{
-					if (::GetAsyncKeyState(VK_SHIFT) >= 0)
-					{
-						KeyMap[VK_SHIFT] = false;
-						KeyMapNum--;
-					}
-				}
-				break;
 			}
-			if ((znak == VK_MENU) || (znak == VK_F10)) return TRUE;
 		}
-		return FALSE;
-	}
-	return FALSE;
-}
-
-// obsluha v dialogovém módu
-BOOL PreTranslateMessageDialog(MSG* msg)
-{
-	if (msg->message == WM_SYSKEYDOWN)
-	{
-		if (DialogGraph && ((msg->wParam == VK_MENU) || (msg->wParam == VK_F10))) return TRUE;
 	}
 
-	if (msg->message == WM_KEYDOWN)
+	if ((DWORD)znak < KEYMAPSIZE)
 	{
-		switch (msg->wParam)
+		if (!KeyMap[znak])
 		{
-		case VK_TAB:
-			{
-				if (::GetAsyncKeyState(VK_SHIFT) >= 0)
-				{
-					if (Win.IsValid(WindowFocus) &&
-						(Win[WindowFocus].Typ == WINITEM_RICHMEMO) &&
-						(!Win[WindowFocus].Disable))
-					{
-						return FALSE;
-					}
-
-					FocusNext();
-				}
-				else
-				{
-					FocusPrev();
-				}
-				return TRUE;
-			}
-			break;
-
-		case VK_DOWN:
-			if (Win.IsValid(WindowFocus) &&
-				(Win[WindowFocus].Typ == WINITEM_EDIT))
-			{
-				return TRUE;
-			}
-
-		case VK_RIGHT:
-			if (Win.IsValid(WindowFocus))
-			{
-				switch (Win[WindowFocus].Typ)
-				{
-				case WINITEM_BUTTONRADIO:
-				case WINITEM_BUTTONRADIO2:
-				case WINITEM_BUTTON:
-				case WINITEM_BUTTONICON:
-				case WINITEM_BUTTONCHECK2:
-				case WINITEM_DEFBUTTON:
-					RadioNext();
-					return TRUE;
-				}
-			}
-			break;
-
-		case VK_UP:
-			if (Win.IsValid(WindowFocus) &&
-				(Win[WindowFocus].Typ == WINITEM_EDIT))
-			{
-				return TRUE;
-			}
-
-		case VK_LEFT:
-			if (Win.IsValid(WindowFocus))
-			{
-				switch (Win[WindowFocus].Typ)
-				{
-				case WINITEM_BUTTONRADIO:
-				case WINITEM_BUTTONRADIO2:
-				case WINITEM_BUTTON:
-				case WINITEM_BUTTONICON:
-				case WINITEM_BUTTONCHECK2:
-				case WINITEM_DEFBUTTON:
-					RadioPrev();
-					return TRUE;
-				}
-			}
-			break;
-
-		case VK_RETURN:
-			if (Win.IsValid(WindowFocus))
-			{
-				WINITEM* item = &Win[WindowFocus];
-
-				switch (item->Typ)
-				{
-				case WINITEM_BUTTON:
-				case WINITEM_BUTTONICON:
-				case WINITEM_BUTTONCHECK2:
-				case WINITEM_DEFBUTTON:
-					::SendMessage(item->Wnd, WM_KEYDOWN, VK_SPACE, 0);
-					::SendMessage(item->Wnd, WM_KEYUP, VK_SPACE, 0);
-					return TRUE;
-
-				case WINITEM_MEMO:
-				case WINITEM_RICHMEMO:
-				case WINITEM_RICHEDIT:
-					if (!Win[WindowFocus].Disable)
-					{
-						return FALSE;
-					}
-				}
-			}
-
-			{
-				for (int i = Win[DialogParent].Next; i != DialogParent; i = Win[i].Next)
-				{
-					if ((Win[i].Typ == WINITEM_DEFBUTTON) && !Win[i].Disable)
-					{
-						WindowFocus = i;
-						::SetFocus(Win[i].Wnd);
-						::SendMessage(Win[i].Wnd, WM_KEYDOWN, VK_SPACE, 0);
-						::SendMessage(Win[i].Wnd, WM_KEYUP, VK_SPACE, 0);
-						return TRUE;
-					}
-				}
-			}
-			break;
-
-		case 'F':
-			if (Win.IsValid(WindowFocus))
-			{
-				WINITEM* item = &Win[WindowFocus];
-
-				switch (item->Typ)
-				{
-				case WINITEM_RICHMEMO:
-				case WINITEM_RICHEDIT:
-					if (!item->Disable && (FindDialogBox == NULL))
-					{
-						if ((::GetAsyncKeyState(VK_CONTROL) < 0) &&
-							(::GetAsyncKeyState(VK_MENU) >= 0))
-						{
-							if (FindBuff == NULL)
-							{
-								FindBuff = (LPTSTR)MemGet(FINDBUFFSIZE*sizeof(TCHAR));
-								FindBuff[0] = 0;
-							}
-
-							if (FindMsgString == 0)
-							{
-								FindMsgString = ::RegisterWindowMessage(FINDMSGSTRING);
-							}
-
-							FindStruc.lStructSize = sizeof(FINDREPLACE);
-							FindStruc.hwndOwner = MainFrame;
-							FindStruc.Flags = FR_HIDEUPDOWN;
-							if (FindMatchCase) FindStruc.Flags |= FR_MATCHCASE;
-							if (FindWholeWord) FindStruc.Flags |= FR_WHOLEWORD;
-							FindStruc.lpstrFindWhat = FindBuff;
-							FindStruc.wFindWhatLen = FINDBUFFSIZE;
-							FindStruc.lCustData = WindowFocus;
-
-							FindDialogBox = ::FindText(&FindStruc);
-							return TRUE;
-						}
-					}
-				}
-			}
-			break;
-
-		case VK_F3:
-			if (Win.IsValid(WindowFocus))
-			{
-				WINITEM* item = &Win[WindowFocus];
-
-				switch (item->Typ)
-				{
-				case WINITEM_RICHMEMO:
-				case WINITEM_RICHEDIT:
-					if (!item->Disable &&
-						(::GetAsyncKeyState(VK_CONTROL) >= 0) &&
-						(::GetAsyncKeyState(VK_SHIFT) >= 0) &&
-						(::GetAsyncKeyState(VK_MENU) >= 0))
-					{
-						if ((FindBuff != NULL) && (FindBuff[0] != 0))
-						{
-							FINDTEXT ft;
-
-							::SendMessage(item->Wnd, EM_EXGETSEL, 0, (LPARAM)&(ft.chrg));
-							ft.lpstrText = FindBuff;
-							ft.chrg.cpMin++;
-							ft.chrg.cpMax = -1;
-
-							int pos = ::SendMessage(item->Wnd, EM_FINDTEXT, 
-							FindStruc.Flags & (FR_MATCHCASE | FR_WHOLEWORD), (LPARAM)&ft);
-
-							if (pos >= 0)
-							{
-								ft.chrg.cpMin = pos;
-								ft.chrg.cpMax = pos + ::lstrlen(FindBuff);
-								::SendMessage(item->Wnd, EM_EXSETSEL, 0, (LPARAM)&(ft.chrg));
-								::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
-							}
-
-						}
-						return TRUE;
-					}
-				}
-			}
-			break;
-
-
-		case VK_ESCAPE:
-			if (Win.IsValid(ButtonEsc) && !Win[ButtonEsc].Disable &&
-				(	
-					(Win[ButtonEsc].Typ == WINITEM_WINDOW) ||
-					(Win[ButtonEsc].Typ == WINITEM_WINDOWRO) ||
-					(Win[ButtonEsc].Typ == WINITEM_BUTTON) ||
-					(Win[ButtonEsc].Typ == WINITEM_DEFBUTTON) ||
-					(Win[ButtonEsc].Typ == WINITEM_BUTTONICON) ||
-					(Win[ButtonEsc].Typ == WINITEM_BUTTONCHECK2) ||
-					(Win[ButtonEsc].Typ == WINITEM_WINTEXT) ||
-					(Win[ButtonEsc].Typ == WINITEM_WINICON) ||
-					(Win[ButtonEsc].Typ == WINITEM_WINPIC)
-				)
-			  )
-			{
-				Win[ButtonEsc].Click = true;
-				return TRUE;
-			}
-			break;
+			KeyMap[znak] = true;
+			KeyMapNum++;
 		}
 	}
 
-	return FALSE;
-}
-
-// obsluha zpráv
-BOOL PreTranslateMessage(MSG* msg)
-{
-// obsluha dialogového módu
-	if (DialogMode || (DialogParent != 0))
+	KeyBuf[KeyBufWrite] = znak;
+	KeyBufWrite++;
+	if (KeyBufWrite >= KEYBUFSIZE) KeyBufWrite = 0;
+	if (KeyBufWrite == KeyBufRead)
 	{
-
-// pro tlaèítka náhrada dvojkliku myší obyèejným klikem
-		if (msg->message == WM_LBUTTONDBLCLK)
-		{
-			TCHAR buf[21];
-			::GetClassName(msg->hwnd, buf, 20);
-			if (ButtonClassName == buf)
-			{
-				msg->message = WM_LBUTTONDOWN;
-			}
-		}
-
-// obsluha zprávy
-		PreTranslateMessageGraf(msg);
-		return PreTranslateMessageDialog(msg);
+		KeyBufRead++;
+		if (KeyBufRead >= KEYBUFSIZE) KeyBufRead = 0;
 	}
 
-// obsluha grafického módu
-	return PreTranslateMessageGraf(msg);
+	return ((znak == VK_MENU) || (znak == VK_F10));
 }
 
 /////////////////////////////////////////////////////////////////////////////
-// aktualizace pøedešlého okna
+// uvolnìní klávesy
 
-void AktPrevWindow()
+static BOOL KeyGrafUp(int vk, BOOL ext)
 {
-	if ((MainFrame != NULL) && ::IsWindow(MainFrame))
+	int znak = MapKey(vk, ext);
+
+	if ((DWORD)znak < KEYMAPSIZE)
 	{
-		HWND wnd = MainFrame;
-		for (int i = 100; i > 0; i--)
+		if (KeyMap[znak])
 		{
-			wnd = ::GetNextWindow(wnd, GW_HWNDNEXT);
-			if (wnd == NULL) break;
-			LONG styl = ::GetWindowLong(wnd, GWL_STYLE);
-			if (styl != 0)
-			{
-				if ((styl & (WS_VISIBLE | WS_DISABLED | WS_OVERLAPPEDWINDOW | WS_POPUP | WS_CHILD)) == (WS_VISIBLE | WS_OVERLAPPEDWINDOW))
-				{
-					PrevWindow = wnd;
-					break;
-				}
-			}
+			KeyMap[znak] = false;
+			KeyMapNum--;
 		}
 	}
+
+	switch (znak)
+	{
+	case VK_SHIFT:
+		if (KeyMap[VK_RSHIFT])
+		{
+			if (!PlatKeyState(VK_SHIFT))
+			{
+				KeyMap[VK_RSHIFT] = false;
+				KeyMapNum--;
+			}
+		}
+		break;
+
+	case VK_RSHIFT:
+		if (KeyMap[VK_SHIFT])
+		{
+			if (!PlatKeyState(VK_SHIFT))
+			{
+				KeyMap[VK_SHIFT] = false;
+				KeyMapNum--;
+			}
+		}
+		break;
+	}
+
+	return ((znak == VK_MENU) || (znak == VK_F10));
 }
 
-
 /////////////////////////////////////////////////////////////////////////////
-// obsluha zpráv okna
+// stisk klávesy v dialogovém módu (vrací TRUE = zpracováno, klávesa se nepøedá prvku)
 
-LRESULT CALLBACK WindowProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
+static BOOL KeyDialogDown(int vk)
 {
-	if (!MemoryOK)
+	switch (vk)
 	{
-		return ::DefWindowProc(hWnd, nMsg, wParam, lParam);
-	}
+	case VK_MENU:
+	case VK_F10:
+		if (DialogGraph) return TRUE;
+		break;
 
-	int inx = ::GetWindowLong(hWnd, 0);
-
-// OpenGL okno
-/*
-	if (inx == -1)
-	{
-		switch (nMsg)
+	case VK_TAB:
 		{
-		case WM_PAINT:
+			if (!PlatKeyState(VK_SHIFT))
 			{
-				PAINTSTRUCT ps;
-				::BeginPaint(hWnd, &ps);
-				::EndPaint(hWnd, &ps);
-			}
-			return 0;
-
-		case WM_SETCURSOR:
-			{
-				POINT pt;
-				::GetCursorPos(&pt);	// naètení souøadnic myši
-				::ScreenToClient(Win[DialogParent].Wnd, &pt); // pøevod na klientské souøadnice
-				if (OnSetCursor(pt.x, pt.y))
+				if (Win.IsValid(WindowFocus) &&
+					(Win[WindowFocus].Typ == WINITEM_RICHMEMO) &&
+					(!Win[WindowFocus].Disable))
 				{
-					return TRUE;
+					return FALSE;
 				}
-			}
-			break;
-		}
 
-		return ::DefWindowProc(hWnd, nMsg, wParam, lParam);
-	}
-*/
-
-	if (Win.IsNotValid(inx))
-	{
-		return ::DefWindowProc(hWnd, nMsg, wParam, lParam);
-	}
-	WINITEM* item = &Win[inx];
-
-	if ((nMsg == FindMsgString) &&
-		(FindMsgString != 0) &&
-		((FINDREPLACE*)lParam == &FindStruc) &&
-		(Win.IsValid(FindStruc.lCustData)))
-	{
-		WINITEM* it = &Win[FindStruc.lCustData];
-
-		FindMatchCase = ((FindStruc.Flags & FR_MATCHCASE) != 0);
-		FindWholeWord = ((FindStruc.Flags & FR_WHOLEWORD) != 0);
-
-		if (FindStruc.Flags & FR_DIALOGTERM)
-		{
-			FindDialogBox = NULL;
-		}
-
-		if (FindStruc.Flags & FR_FINDNEXT)
-		{
-			::SendMessage(FindDialogBox, WM_CLOSE, 0, 0);
-
-			FINDTEXT ft;
-
-			::SendMessage(it->Wnd, EM_EXGETSEL, 0, (LPARAM)&(ft.chrg));
-			ft.lpstrText = FindStruc.lpstrFindWhat;
-			ft.chrg.cpMax = -1;
-
-			int pos = ::SendMessage(it->Wnd, EM_FINDTEXT, 
-					FindStruc.Flags & (FR_MATCHCASE | FR_WHOLEWORD), (LPARAM)&ft);
-
-			if (pos >= 0)
-			{
-				ft.chrg.cpMin = pos;
-				ft.chrg.cpMax = pos + ::lstrlen(FindStruc.lpstrFindWhat);
-				::SendMessage(it->Wnd, EM_EXSETSEL, 0, (LPARAM)&(ft.chrg));
-				::SendMessage(it->Wnd, EM_SCROLLCARET, 0, 0);
-			}
-
-		}
-
-		return 0;
-	}
-
-	switch (nMsg)
-	{
-	case WM_CLOSE:
-		if (item->MayClose)
-		{
-			if (inx == 0)
-			{
-				AktPrevWindow();
-				::PostQuitMessage(0);
+				FocusNext();
 			}
 			else
 			{
-				WindowDel(inx);
+				FocusPrev();
 			}
-		}
-		else
-		{
-			ReqClose = true;
-		}
-		return 0;
-
-	case WM_PAINT:
-		OnPaint(item, inx);
-		return 0;
-
-	case WM_SIZE:
-		if (!Resizing)
-		{
-			AppMinim = (wParam == SIZE_MINIMIZED);
-			OnSize(item);
-
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-			if (D3D && (item == &Win[0]))
-			{
-				ReSet3DCount = 0;				// resetování opakované inicializace
-				ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
-
-				RecalcD3D();
-				FPUFloat();
-				pD3SizeView();
-				pD3AktPalette(MainFrame);
-				FPUDouble();
-			}
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-		}
-		return 0;
-
-	case WM_MOVE:
-		if (!Resizing)
-		{
-			InitClientRect(item);
-
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-			if (D3D && (item == &Win[0]))
-			{
-				ReSet3DCount = 0;				// resetování opakované inicializace
-				ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
-
-				RecalcD3D();
-				FPUFloat();
-				pD3MoveView();
-				pD3AktPalette(MainFrame);
-				FPUDouble();
-			}
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-		}
-		return 0;
-
-	case WM_SIZING:
-		if (inx == 0) OnSizing((RECT*)lParam, wParam);
-		return TRUE;
-
-	case WM_QUERYNEWPALETTE:
-		pD3AktPalette(item->Wnd);
-
-//		{
-//			HDC dc = ::GetDC(item->Wnd);
-//			HPALETTE oldPal;
-
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-//			if (GLPalette && GLContext && pwglMakeCurrent)
-//			{
-//				pwglMakeCurrent(dc, GLContext);
-//				::UnrealizeObject(GLPalette);
-//				oldPal = ::SelectPalette(dc, GLPalette, FALSE);
-//			}
-//			if (D3GL0Pal && D3GL0Cont && pwglMakeCurrent)
-//			{
-//				pwglMakeCurrent(dc, D3GL0Cont);
-//				::UnrealizeObject(D3GL0Pal);
-//				oldPal = ::SelectPalette(dc, D3GL0Pal, FALSE);
-//			}
-//			else
-
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-//			{
-//				::UnrealizeObject(StdPalette);
-//				oldPal = ::SelectPalette(dc, StdPalette, FALSE);
-//			}
-//
-//			::RealizePalette(dc);
-//			::SelectPalette(dc, oldPal, FALSE);
-//			::ReleaseDC(item->Wnd, dc);
-
-			RePaint(item);
-			return TRUE;
-//		}
-//		break;
-
-	case WM_PALETTECHANGED:
-		if ((HWND)wParam != item->Wnd)
-		{
-//			HDC dc = ::GetDC(item->Wnd);
-
-//			HPALETTE oldPal;
-
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-//			if (GLPalette && GLContext && pwglMakeCurrent)
-//			{
-//				pwglMakeCurrent(dc, GLContext);
-//				::UnrealizeObject(GLPalette);
-//				oldPal = ::SelectPalette(dc, GLPalette, FALSE);
-//			}
-//			if (D3GL0Pal && D3GL0Cont && pwglMakeCurrent)
-//			{
-//				pwglMakeCurrent(dc, D3GL0Cont);
-//				::UnrealizeObject(D3GL0Pal);
-//				oldPal = ::SelectPalette(dc, D3GL0Pal, FALSE);
-//			}
-//			else
-
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-//			{
-//				::UnrealizeObject(StdPalette);
-//				oldPal = ::SelectPalette(dc, StdPalette, FALSE);
-//			}
-  //
-//			::RealizePalette(dc);
-//			::SelectPalette(dc, oldPal, FALSE);
-//			::ReleaseDC(item->Wnd, dc);
-
-			pD3AktPalette(item->Wnd);
-
-			RePaint(item);
 			return TRUE;
 		}
-		return FALSE;
 
-	case MM_MCINOTIFY:
-		if (inx == 0)
-		if (((UINT)lParam == MusicDevice) && (wParam == MCI_NOTIFY_SUCCESSFUL))
+	case VK_DOWN:
+		if (Win.IsValid(WindowFocus) &&
+			(Win[WindowFocus].Typ == WINITEM_EDIT))
 		{
-			if (MusicEnd) OnMusicEnd();
-			MusicEnd = true;			// pøíznak ukonèení hudby
+			return TRUE;
 		}
-		return 0;
 
-	case WM_NOTIFY:
+	case VK_RIGHT:
+		if (Win.IsValid(WindowFocus))
 		{
-			NMHDR* hdr = (NMHDR*)lParam;
-			int id = hdr->idFrom;
-
-			if (Win.IsValid(id))
+			switch (Win[WindowFocus].Typ)
 			{
-				WINITEM* item = &Win[id];
-				if (item->Wnd == hdr->hwndFrom)
+			case WINITEM_BUTTONRADIO:
+			case WINITEM_BUTTONRADIO2:
+			case WINITEM_BUTTON:
+			case WINITEM_BUTTONICON:
+			case WINITEM_BUTTONCHECK2:
+			case WINITEM_DEFBUTTON:
+				RadioNext();
+				return TRUE;
+			}
+		}
+		break;
+
+	case VK_UP:
+		if (Win.IsValid(WindowFocus) &&
+			(Win[WindowFocus].Typ == WINITEM_EDIT))
+		{
+			return TRUE;
+		}
+
+	case VK_LEFT:
+		if (Win.IsValid(WindowFocus))
+		{
+			switch (Win[WindowFocus].Typ)
+			{
+			case WINITEM_BUTTONRADIO:
+			case WINITEM_BUTTONRADIO2:
+			case WINITEM_BUTTON:
+			case WINITEM_BUTTONICON:
+			case WINITEM_BUTTONCHECK2:
+			case WINITEM_DEFBUTTON:
+				RadioPrev();
+				return TRUE;
+			}
+		}
+		break;
+
+	case VK_RETURN:
+		if (Win.IsValid(WindowFocus))
+		{
+			WINITEM* item = &Win[WindowFocus];
+
+			switch (item->Typ)
+			{
+			case WINITEM_BUTTON:
+			case WINITEM_BUTTONICON:
+			case WINITEM_BUTTONCHECK2:
+			case WINITEM_DEFBUTTON:
+				WidgetPress(item);
+				return TRUE;
+
+			case WINITEM_MEMO:
+			case WINITEM_RICHMEMO:
+			case WINITEM_RICHEDIT:
+				if (!Win[WindowFocus].Disable)
 				{
-					switch (hdr->code)
-					{
-					case TCN_SELCHANGE:
-						if (item->Typ == WINITEM_TABS)
-						{
-							item->Click = true;
-
-							id = item->Parent;
-							if (Win.IsValid(id))
-							{
-								Win[id].Click = true;
-							}
-						}
-						break;
-
-					case NM_CLICK:
-						if (item->Typ == WINITEM_TABS)
-						{
-							if (item->Wnd == ::GetFocus())
-							{
-								WindowFocus = id;
-							}
-						}
-						break;
-
-					case LVN_GETDISPINFO:
-						if (item->Typ == WINITEM_TABLE)
-						{
-							NMLVDISPINFO* di = (NMLVDISPINFO*)lParam;
-
-							LVITEM* lvi = &(di->item);
-
-							int i = lvi->iItem;
-							int s = lvi->iSubItem;
-							int cols = item->TabCols;
-
-							if (((DWORD)i < (DWORD)item->TabRows) &&
-								((DWORD)s < (DWORD)cols))
-							{
-								lvi->pszText = (LPTSTR)(LPCTSTR)(item->TabData[i * cols + s]);
-							}
-							else
-							{
-								lvi->pszText = NULL;
-							}
-						}
-						break;
-
-					case NM_SETFOCUS:
-						WindowFocus = id;
-						break;
-
-					case NM_CUSTOMDRAW:
-						if (item->Typ == WINITEM_TABLE)
-						{
-							NMLVCUSTOMDRAW* cd = (NMLVCUSTOMDRAW*)lParam;
-
-							if (cd->nmcd.dwDrawStage == CDDS_PREPAINT)
-							{
-								return CDRF_NOTIFYITEMDRAW;
-							}
-
-							if (cd->nmcd.dwDrawStage == CDDS_ITEMPREPAINT)
-							{
-								HDC dc = cd->nmcd.hdc;
-								RECT rc;
-								RECT rc2;
-								int n = cd->nmcd.dwItemSpec;
-								HWND wnd = item->Wnd;
-
-							// pøíznak aktivní položky
-								int state = ::SendMessage(wnd, LVM_GETITEMSTATE, n, LVIS_SELECTED);
-								BOOL sel = (state & LVIS_SELECTED);
-								BOOL focus = (::GetFocus() == wnd);
-
-							// vymazání podkladu celé položky
-								rc.left = LVIR_BOUNDS;
-								::SendMessage(wnd, LVM_GETITEMRECT, n, (LPARAM)&rc);
-								::FillRect(dc, &rc, (sel ? (focus ? StdBrushHighlight : StdBrushBtn) : item->FontBrush));
-
-							// zobrazení oddìlovacích èar a textù
-								if ((DWORD)n < (DWORD)item->TabRows)
-								{
-									::SetTextColor(dc, (sel ? (focus ? StdColorHighlightText : StdColorBtnText) : item->FontCol));
-
-									HBRUSH brush = (HBRUSH)::GetStockObject(GRAY_BRUSH);
-
-									int cols = item->TabCols;
-
-									CString* txt = &(item->TabData[n*cols]);
-
-									for (int j = 0; j < cols; j++)
-									{										
-										rc.top = j;
-										rc.left = LVIR_LABEL;
-										::SendMessage(wnd, LVM_GETSUBITEMRECT, n, (LPARAM)&rc);
-
-										rc2 = rc;
-										rc2.left--;
-										rc2.top = rc2.bottom - 1;
-										::FillRect(dc, &rc2, brush);
-		
-										rc2 = rc;
-										rc2.left = rc2.right - 1;
-										::FillRect(dc, &rc2, brush);
-
-										int alg;
-
-										switch (item->TabAlign[j])
-										{
-										case 1:
-											alg = DT_RIGHT;
-											break;
-
-										case 2:
-											alg = DT_CENTER;
-											break;
-
-										default:
-											alg = DT_LEFT;
-										}
-
-										::DrawText(dc, (LPCTSTR)txt[0], txt[0].Length(), &rc, alg);
-
-										txt++;
-									}
-								}
-
-								if (sel)
-								{
-									if((DWORD)item->TabCol < (DWORD)item->TabCols) item->TabRow = n;
-
-									if (n != item->TabRowF)
-									{
-										item->TabRowF = n;
-										item->Click = true;
-										item->TextValid = false;
-									}
-								}
-
-								return CDRF_SKIPDEFAULT;
-							}
-						}
-						break;
-					}
+					return FALSE;
 				}
 			}
 		}
-		return 0;
 
-	case WM_COMMAND:
-		if (!ProgramFill)
+// implicitní tlaèítko
 		{
-			switch (HIWORD(wParam))
-			{
-			case LBN_SELCHANGE:		// == CBN_SELCHANGE
-//			case TCN_SELCHANGE:
-			case EN_CHANGE:
-			case CBN_EDITCHANGE:
-				{
-					int id = LOWORD(wParam);
-					if (Win.IsValid(id))
-					{
-						Win[id].TextValid = false;
-					}
-				}
-// pokraèuje BN_CLICKED !!!
-			case BN_CLICKED:		// == STN_CLICKED
-				{
-					int id = LOWORD(wParam);
-					if (Win.IsValid(id))
-					{
-						WINITEM* item = &Win[id];
-
-						bool click = false;
-
-						if ((item->Typ == WINITEM_BUTTONRADIO) ||
-							(item->Typ == WINITEM_BUTTONRADIO2))
-						{
-							int check = ::SendMessage(item->Wnd, BM_GETCHECK, 0, 0);
-							item->Check = (check == BST_CHECKED);
-							item->Check3 = (check == BST_INDETERMINATE);
-
-							if (item->Check)
-							{
-								click = true;
-							}
-						}
-						else
-						{
-							click = true;
-						}
-		
-						if ((item->Typ == WINITEM_BUTTONCHECK) || 
-							(item->Typ == WINITEM_BUTTONCHECK2) || 
-							(item->Typ == WINITEM_BUTTONICON) ||
-							(item->Typ == WINITEM_BUTTON3))
-						{
-							int check = ::SendMessage(item->Wnd, BM_GETCHECK, 0, 0);
-							item->Check = (check == BST_CHECKED);
-							item->Check3 = (check == BST_INDETERMINATE);
-						}
-
-						if (click)
-						{
-							item->Click = true;
-
-							id = item->Parent;
-							if (Win.IsValid(id))
-							{
-								Win[id].Click = true;
-							}
-						}
-					}
-				}
-				break;
-
-			case BN_SETFOCUS:
-			case EN_SETFOCUS:
-			case LBN_SETFOCUS:
-			case CBN_SETFOCUS:
-				{
-					int id = LOWORD(wParam);
-					if (Win.IsValid(id))
-					{
-						WindowFocus = id;
-					}
-				}
-				break;
-			}
-		}
-		return 0;
-
-	case WM_HSCROLL:
-	case WM_VSCROLL:
-		{
-			HWND wnd = (HWND)lParam;
-
 			for (int i = Win[DialogParent].Next; i != DialogParent; i = Win[i].Next)
 			{
-				if (Win[i].Wnd == wnd)
+				if ((Win[i].Typ == WINITEM_DEFBUTTON) && !Win[i].Disable)
 				{
-					WINITEM* item = &Win[i];
-
-					if ((item->Typ == WINITEM_HSCROLLBAR) ||
-						(item->Typ == WINITEM_VSCROLLBAR))
-					{
-						int oldpos = Round(item->ScrollMax * item->ScrollPos);
-						int newpos = oldpos;
-						int page = Round(SCROLLRANGE * item->ScrollPage);
-						int line = Round(SCROLLRANGE * item->ScrollPage / 10);
-						int maxpos = item->ScrollMax;
-
-						if (line < 1) line = 1;
-
-						switch (LOWORD(wParam))
-						{
-						case SB_TOP:
-							newpos = 0;
-							break;
-
-						case SB_BOTTOM:
-							newpos = maxpos;
-							break;
-
-						case SB_LINELEFT:
-//						case SB_LINEUP:
-							newpos -= line;
-							break;
-
-						case SB_LINERIGHT:
-//						case SB_LINEDOWN:
-							newpos += line;
-							break;
-
-						case SB_PAGELEFT:
-//						case SB_PAGEUP:
-							newpos -= page;
-							break;
-
-						case SB_PAGERIGHT:
-//						case SB_PAGEDOWN:
-							newpos += page;
-							break;
-
-						case SB_THUMBPOSITION:
-						case SB_THUMBTRACK:
-							newpos = HIWORD(wParam);
-							break;
-						}
-
-						if (newpos > maxpos) newpos = maxpos;
-						if (newpos < 0) newpos = 0;
-
-						if (newpos != oldpos)
-						{
-							item->Click = true;
-							Win[DialogParent].Click = true;
-
-							if (maxpos <= 0) maxpos = 1;
-							item->ScrollPos = (double)newpos / maxpos;
-
-							::SetScrollPos(item->Wnd, SB_CTL, newpos, TRUE);
-						}
-
-						return 0;
-					}
-
-					else
-
-					if ((item->Typ == WINITEM_HTRACKBAR) ||
-						(item->Typ == WINITEM_VTRACKBAR))
-					{
-						item->Click = true;
-						Win[DialogParent].Click = true;
-
-					}
-
-					break;
+					WindowFocus = i;
+					WidgetFocus(&Win[i]);
+					WidgetPress(&Win[i]);
+					return TRUE;
 				}
 			}
 		}
 		break;
 
-	case WM_SETFOCUS:
-		if (Win.IsValid(WindowFocus) &&
-			(Win[WindowFocus].Parent == inx))
+	case VK_ESCAPE:
+		if (Win.IsValid(ButtonEsc) && !Win[ButtonEsc].Disable &&
+			(	
+				(Win[ButtonEsc].Typ == WINITEM_WINDOW) ||
+				(Win[ButtonEsc].Typ == WINITEM_WINDOWRO) ||
+				(Win[ButtonEsc].Typ == WINITEM_BUTTON) ||
+				(Win[ButtonEsc].Typ == WINITEM_DEFBUTTON) ||
+				(Win[ButtonEsc].Typ == WINITEM_BUTTONICON) ||
+				(Win[ButtonEsc].Typ == WINITEM_BUTTONCHECK2) ||
+				(Win[ButtonEsc].Typ == WINITEM_WINTEXT) ||
+				(Win[ButtonEsc].Typ == WINITEM_WINICON) ||
+				(Win[ButtonEsc].Typ == WINITEM_WINPIC)
+			)
+		  )
 		{
-			::SetFocus(Win[WindowFocus].Wnd);
+			Win[ButtonEsc].Click = true;
+			return TRUE;
+		}
+		break;
+	}
+
+	return FALSE;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// klávesa stisknuta nebo uvolnìna (vrací TRUE = zpracováno, klávesa se nepøedá prvku)
+
+BOOL OnPlatKey(int vk, BOOL down, BOOL ext)
+{
+	BOOL res;
+
+	if (down)
+	{
+		res = KeyGrafDown(vk, ext);
+		if (DialogMode || (DialogParent != 0)) res = KeyDialogDown(vk);
+	}
+	else
+	{
+		res = KeyGrafUp(vk, ext);
+	}
+
+	return res;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// znak napsaný z klávesnice (ve znakové sadì programu)
+
+void OnPlatChar(int znak)
+{
+	CharBuf[CharBufWrite] = (TCHAR)znak;
+	CharBufWrite++;
+	if (CharBufWrite >= KEYBUFSIZE) CharBufWrite = 0;
+	if (CharBufWrite == CharBufRead)
+	{
+		CharBufRead++;
+		if (CharBufRead >= KEYBUFSIZE) CharBufRead = 0;
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// událost myši (x a y v klientské oblasti okna, buttons: bit 0 levé tlaèítko, bit 1 pravé tlaèítko)
+
+void OnPlatMouse(int x, int y, int buttons, int what)
+{
+	switch (what)
+	{
+	case PLAT_MOUSE_LDBL:
+		LMouseDClick = true;
+	case PLAT_MOUSE_LDOWN:
+		LMouseClick = true;
+		break;
+
+	case PLAT_MOUSE_RDBL:
+		RMouseDClick = true;
+	case PLAT_MOUSE_RDOWN:
+		RMouseClick = true;
+		break;
+	}
+
+	LMouseDown = (buttons & 1) != 0;
+	RMouseDown = (buttons & 2) != 0;
+
+	MouseScreen.x = x;
+	MouseScreen.y = y;
+	MouseMain.x = x - Win[DialogParent].Left;
+	MouseMain.y = y - Win[DialogParent].Top;
+	MouseValid = true;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// zavøení okna uživatelem (inx = index okna, 0 = hlavní okno)
+
+void OnWinClose(int inx)
+{
+	if (Win.IsNotValid(inx)) return;
+
+	if (Win[inx].MayClose)
+	{
+		if (inx == 0)
+		{
+			PlatCloseWindow();
 		}
 		else
 		{
-			WindowFocus = inx;
+			WindowDel(inx);
 		}
+	}
+	else
+	{
+		ReqClose = true;
+	}
+}
 
-		if (inx == 0)
-		{
-			MemFill(KeyMap, KEYMAPSIZE, false);
-			KeyMapNum = 0;
-			
-			if (!AktNumLock) NumLock = (::GetKeyState(VK_NUMLOCK) & 1) != 0;
-			if (!AktCapsLock) CapsLock = (::GetKeyState(VK_CAPITAL) & 1) != 0;
-			if (!AktScrollLock) ScrollLock = (::GetKeyState(VK_SCROLL) & 1) != 0;
-			if (!AktInsertLock) InsertLock = (::GetKeyState(VK_INSERT) & 1) != 0;
-		}
-		break;
+/////////////////////////////////////////////////////////////////////////////
+// pøekreslení okna
 
-	case WM_DISPLAYCHANGE:			// 0x07E
-		if (!Resizing)
-		{
-			AktDispInfo();
+void OnWinPaint(int inx)
+{
+	if (Win.IsValid(inx)) OnPaint(&Win[inx], inx);
+}
 
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
+/////////////////////////////////////////////////////////////////////////////
+// zmìna velikosti okna (state: 0 normální, 1 minimalizované, 2 maximalizované)
 
-			if (D3D)
-			{
-				if (!FullScreen)
-				{
-					Resizing = true;
-					UserD3DDevice();
-					Resizing = false;
-				}
-			}
+void OnWinSize(int inx, int state)
+{
+	if (Win.IsNotValid(inx)) return;
+	WINITEM* item = &Win[inx];
 
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-		}
-		break;
-
-	case WM_ACTIVATEAPP:			// 0x01C
-		AppActive = (wParam != FALSE);
-
-		LMouseDown = false;
-		RMouseDown = false;
-
-		if (FullScreen)
-		{
-			if (AppActive)
-			{
-				::ShowWindow(MainFrame, SW_SHOWMAXIMIZED);
-
-				DEVMODE dm;
-				MemFill(&dm, sizeof(dm), 0);
-				dm.dmSize = sizeof(dm);
-				dm.dmBitsPerPel = FullScreenBits;
-				dm.dmPelsWidth = FullScreenWidth;
-				dm.dmPelsHeight = FullScreenHeight;
-				dm.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL;
-
-				::ChangeDisplaySettings(&dm, CDS_FULLSCREEN);
+	if (!Resizing)
+	{
+		AppMinim = (state == 1);
+		OnSize(item);
 
 #ifndef _MINI
-				D3DM_Reset();
-				D3DF_Reset();
-				D3DL_Reset();
-				D3DT_Reset();
+		if (D3D && (item == &Win[0]))
+		{
+			ReSet3DCount = 0;				// resetování opakované inicializace
+			ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
 
-				ReSet3DCount = 0;				// resetování opakované inicializace
-				ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
+			RecalcD3D();
+			FPUFloat();
+			pD3SizeView();
+			pD3AktPalette(MainFrame);
+			FPUDouble();
+		}
 #endif // _MINI
-			}
-			else
-			{
-				::ChangeDisplaySettings(NULL, 0);
-				::ShowWindow(MainFrame, SW_SHOWMINIMIZED);
-			}
-		}
+	}
+}
 
-//		if (FullScreen && (DirectSurface != NULL))
-//		{
-//			DirectSurface->Restore();
-//		}
+/////////////////////////////////////////////////////////////////////////////
+// pøesun okna
 
-	// obnovení palet - jen podle nìkterých programù, nevím zda je nutné
-//		if ((DirectSurface != NULL) && (DirectPalette != NULL))
-//		{
-//			DirectSurface->SetPalette(DirectPalette);
-//		}
+void OnWinMove(int inx)
+{
+	if (Win.IsNotValid(inx)) return;
+	WINITEM* item = &Win[inx];
 
-		pD3AktPalette(MainFrame);
+	if (!Resizing)
+	{
+		InitClientRect(item);
 
-		AktPrevWindow();
-		break;
-
-/*
-	case WM_ACTIVATE:
-		if (D3D && (Direct3DRMDev2 != NULL))
-		{
-			LPDIRECT3DRMWINDEVICE windev = NULL;
-			if ((Direct3DRMDev2->QueryInterface(IID_IDirect3DRMWinDevice, (void**)&windev) == DD_OK) &&
-				(windev != NULL))
-			{
-				windev->HandleActivate((WORD)wParam);
-				windev->Release();
-			}
-		}
-		break;
-*/
-
-	case WM_SYSCOMMAND:
-		if (wParam == SC_SCREENSAVE)
-		{
-			if (FullScreen ||
-				(Win[0].AlwaysTop &&
-				!Win[0].HasBorder &&
-				!Win[0].HasCaption))
-			{
-				return FALSE;
-			}
-		}
-
-//		if (FullScreen)
-//		{
-//			switch (wParam)
-//			{
-//			case SC_MOVE:
-//			case SC_SIZE:
-//			case SC_MAXIMIZE:
-//			case SC_KEYMENU:
-//			case SC_MONITORPOWER:
-//				return TRUE;
-//			}
-//		}
-		break;
-
-	case WM_SETCURSOR:
-		{
-			POINT pt;
-			::GetCursorPos(&pt);	// naètení souøadnic myši
-			::ScreenToClient(Win[DialogParent].Wnd, &pt); // pøevod na klientské souøadnice
-			if (OnSetCursor(pt.x, pt.y))
-			{
-				return TRUE;
-			}
-		}
-		break;
-
-	case WM_ERASEBKGND:
-		if (item != &Win[0])
-		{
-			HDC dc = (HDC)wParam;
-			RECT rc;
-			rc.left = 0;
-			rc.top = 0;
-			rc.right = item->ClientWidth;
-			rc.bottom = item->ClientHeight;
-			::FillRect(dc, &rc, item->FontBrush);
-		}
-		return TRUE;
-
-	case WM_CTLCOLORSTATIC:
-	case WM_CTLCOLOREDIT:
-	case WM_CTLCOLORBTN:
-	case WM_CTLCOLORDLG:
-	case WM_CTLCOLORLISTBOX:
-	case WM_CTLCOLORMSGBOX:
-	case WM_CTLCOLORSCROLLBAR:
-		{
-			HDC dc = (HDC)wParam;
-			HWND wnd = (HWND)lParam;
-
-			int id = ::GetWindowLong(wnd, GWL_ID);
-			if (Win.IsValid(id))
-			{
-				WINITEM* item = &Win[id];
-				if (item->Wnd == wnd)
-				{
-					::SetTextColor(dc, item->FontCol);
-					::SetBkColor(dc, item->FontBack);
-					return (LRESULT) item->FontBrush;
-				}
-			}
-		}
-		break;
-
-	case WM_DRAWITEM:
-		{
-			int id = LOWORD(wParam);
-			LPDRAWITEMSTRUCT dis = (LPDRAWITEMSTRUCT)lParam;
-
-			if ((dis->CtlType == ODT_STATIC) && Win.IsValid(id))
-			{
-				WINITEM* item = &Win[id];
-				HDC dc = dis->hDC;
-
-				switch (item->Typ)
-				{
-				case WINITEM_WINPIC:
-					{
-						CPicture pic = item->Picture;
-						pic.DeComp();
-
-						HPALETTE OldPal = ::SelectPalette(dc, StdPalette, FALSE);
-						::RealizePalette(dc);
-
-						int width = pic.Width();
-						int height = pic.Height();
-
-						StdBitmapInfo->bmiHeader.biWidth = width;
-						StdBitmapInfo->bmiHeader.biHeight = height;
-
-						BYTE* data = pic.DataData();
-
-						int widthbyte = (width + 3) & ~3;
-
-						if (widthbyte != width)
-						{
-							if (item->PictureData == NULL)
-							{
-								BYTE* src = data;
-								BYTE* dst = (BYTE*)MemGet(widthbyte * height);
-								item->PictureData = dst;
-
-								for (int i = height; i > 0; i--)
-								{
-									MemCopy(dst, src, width);
-									src += width;
-									dst += widthbyte;
-								}
-							}
-							data = item->PictureData;
-						}
-
-						::SetStretchBltMode(dc, COLORONCOLOR);
-
-						::StretchDIBits(dc,
-							dis->rcItem.left, dis->rcItem.top,
-							(dis->rcItem.right - dis->rcItem.left),
-							(dis->rcItem.bottom - dis->rcItem.top),
-							0, 0, width, height, 
-							data, StdBitmapInfo,
-							DIB_RGB_COLORS, SRCCOPY);
-
-						::SelectPalette(dc, OldPal, FALSE);
-					}
-					break;
-				}
-			}
-		}
-		break;
-
-// obsluha DDE
 #ifndef _MINI
-
-	case WM_DDE_ACK:
+		if (D3D && (item == &Win[0]))
 		{
-			HWND serv = (HWND)wParam;
+			ReSet3DCount = 0;				// resetování opakované inicializace
+			ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
 
-			if (DDEAppLoad && (serv != MainFrame))
+			RecalcD3D();
+			FPUFloat();
+			pD3MoveView();
+			pD3AktPalette(MainFrame);
+			FPUDouble();
+		}
+#endif // _MINI
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// zmìna rozlišení displeje
+
+void OnPlatDisplayChange()
+{
+	if (!Resizing)
+	{
+		AktDispInfo();
+
+#ifndef _MINI
+		if (D3D)
+		{
+			if (!FullScreen)
 			{
-				ATOM app = LOWORD(lParam);
-				ATOM top = HIWORD(lParam);
-
-				LPTSTR buf = (LPTSTR)MemGet(256);
-				CString appname(buf, ::GlobalGetAtomName(app, buf, 256));
-				CString topname(buf, ::GlobalGetAtomName(top, buf, 256));
-
-				if (appname.Length() > 0)
-				{
-					int iapp;
-					int iserv = -1;
-
-		// vyhledání aplikace stejného jména
-					DDEAPPITEM* appitem = DDEAppList;
-
-					for (iapp = 0; iapp < DDEAppNum; iapp++)
-					{
-						if (appitem->AppName == appname)
-						{
-							iserv = appitem->ServFirst;
-							break;
-						}
-
-						appitem++;
-					}
-
-		// nová aplikace
-					if (iapp == DDEAppNum)
-					{
-						if (iapp >= DDEAppMax)
-						{
-							if (DDEAppMax == 0) DDEAppMax = 8;
-							DDEAppMax *= 2;
-							MemBuf(DDEAppList, DDEAppMax);
-						}
-
-						DDEAppNum = iapp + 1;
-						appitem = DDEAppList + iapp;
-
-						appitem->AppName.Init(appname);
-						appitem->ServFirst = DDEServNum;
-					}
-
-		// vyhledání serveru s tímto handle
-					DDESERVITEM* servitem;
-					int itop;
-
-					while (iserv >= 0)
-					{
-						servitem = DDEServList + iserv;
-
-						if (servitem->ServHandle == serv)
-						{
-							itop = servitem->TopicFirst;
-
-							while (itop >= 0);
-							{
-								DDETOPITEM* topitem = DDETopList + itop;
-
-								itop = topitem->TopicNext;
-
-								if (itop < 0) topitem->TopicNext = DDETopNum;
-							}
-
-							break;
-						}
-
-						iserv = servitem->ServNext;
-						if (iserv < 0) servitem->ServNext = DDEServNum;
-					}
-
-		// nový server
-					if (iserv < 0)
-					{
-						iserv = DDEServNum;
-
-						if (iserv >= DDEServMax)
-						{
-							if (DDEServMax == 0) DDEServMax = 8;
-							DDEServMax *= 2;
-							MemBuf(DDEServList, DDEServMax);
-						}
-
-						DDEServNum = iserv + 1;
-
-						servitem = DDEServList + iserv;
-
-						servitem->AppIndex = iapp;
-
-						CString hx;
-						hx.Hex((DWORD)serv);
-						CString servname('[');
-						servname += hx;
-						servname.Add("] ", 2);
-						servname += appname;
-
-						servitem->ServName.Init(servname);
-						servitem->ServNext = -1;
-						servitem->ServHandle = serv;
-						servitem->ServServ = 0;
-						servitem->Execute.Init();
-						servitem->TopicFirst = DDETopNum;
-					}
-
-		// pøidání tématu
-					itop = DDETopNum;
-
-					if (itop >= DDETopMax)
-					{
-						if (DDETopMax == 0) DDETopMax = 8;
-						DDETopMax *= 2;
-						MemBuf(DDETopList, DDETopMax);
-					}
-
-					DDETopNum = itop + 1;
-
-					DDETOPITEM* topitem = DDETopList + itop;
-
-					topitem->ServIndex = iserv;
-					topitem->TopicName.Init(topname);
-					topitem->TopicNext = -1;
-					topitem->TopicServ = 0;
-					topitem->DataFirst = -1;
-				}
+				Resizing = true;
+				UserD3DDevice();
+				Resizing = false;
 			}
 		}
-		break;
+#endif // _MINI
+	}
+}
 
+/////////////////////////////////////////////////////////////////////////////
+// aktivace a deaktivace programu
+
+void OnPlatActivate(BOOL active)
+{
+	AppActive = (active != FALSE);
+
+	LMouseDown = false;
+	RMouseDown = false;
+
+#ifndef _MINI
+	if (AppActive && FullScreen)
+	{
+		D3DM_Reset();
+		D3DF_Reset();
+		D3DL_Reset();
+		D3DT_Reset();
+
+		ReSet3DCount = 0;				// resetování opakované inicializace
+		ReSet3DCountN = 1;				// inicializace pøíštího èítaèe
+	}
 #endif // _MINI
 
+	pD3AktPalette(MainFrame);
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// hlavní okno dostalo fokus z klávesnice
+
+void OnPlatFocus()
+{
+	MemFill(KeyMap, KEYMAPSIZE, false);
+	KeyMapNum = 0;
+
+	if (!AktNumLock) NumLock = PlatToggleState(VK_NUMLOCK) != FALSE;
+	if (!AktCapsLock) CapsLock = PlatToggleState(VK_CAPITAL) != FALSE;
+	if (!AktScrollLock) ScrollLock = PlatToggleState(VK_SCROLL) != FALSE;
+	if (!AktInsertLock) InsertLock = PlatToggleState(VK_INSERT) != FALSE;
+}
+
+
+// ============================ události prvkù ============================
+
+void OnWidgetClick(int id);
+
+/////////////////////////////////////////////////////////////////////////////
+// zmìna obsahu prvku (text, výbìr v seznamu)
+
+void OnWidgetChange(int id)
+{
+	if (!ProgramFill && Win.IsValid(id))
+	{
+		Win[id].TextValid = false;
+		OnWidgetClick(id);			// zmìna se pro program tváøí jako kliknutí
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// kliknutí na prvek (prvek už má aktualizovaný stav Check a Check3)
+
+void OnWidgetClick(int id)
+{
+	if (ProgramFill || Win.IsNotValid(id)) return;
+
+	WINITEM* item = &Win[id];
+
+	bool click = true;
+
+	if ((item->Typ == WINITEM_BUTTONRADIO) ||
+		(item->Typ == WINITEM_BUTTONRADIO2))
+	{
+		click = (item->Check != false);
 	}
 
-	return ::DefWindowProc(hWnd, nMsg, wParam, lParam);
+	if (click)
+	{
+		item->Click = true;
+
+		id = item->Parent;
+		if (Win.IsValid(id))
+		{
+			Win[id].Click = true;
+		}
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// prvek dostal fokus
+
+void OnWidgetFocus(int id)
+{
+	if (!ProgramFill && Win.IsValid(id))
+	{
+		WindowFocus = id;
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// akce posuvníku (action: WG_SCROLL_*, pos = pozice pøi tažení)
+
+void OnWidgetScroll(int id, int action, int pos)
+{
+	if (Win.IsNotValid(id)) return;
+
+	WINITEM* item = &Win[id];
+
+	if ((item->Typ == WINITEM_HSCROLLBAR) ||
+		(item->Typ == WINITEM_VSCROLLBAR))
+	{
+		int oldpos = Round(item->ScrollMax * item->ScrollPos);
+		int newpos = oldpos;
+		int page = Round(SCROLLRANGE * item->ScrollPage);
+		int line = Round(SCROLLRANGE * item->ScrollPage / 10);
+		int maxpos = item->ScrollMax;
+
+		if (line < 1) line = 1;
+
+		switch (action)
+		{
+		case WG_SCROLL_TOP:
+			newpos = 0;
+			break;
+
+		case WG_SCROLL_BOTTOM:
+			newpos = maxpos;
+			break;
+
+		case WG_SCROLL_LINEUP:
+			newpos -= line;
+			break;
+
+		case WG_SCROLL_LINEDOWN:
+			newpos += line;
+			break;
+
+		case WG_SCROLL_PAGEUP:
+			newpos -= page;
+			break;
+
+		case WG_SCROLL_PAGEDOWN:
+			newpos += page;
+			break;
+
+		case WG_SCROLL_THUMB:
+			newpos = pos;
+			break;
+		}
+
+		if (newpos > maxpos) newpos = maxpos;
+		if (newpos < 0) newpos = 0;
+
+		if (newpos != oldpos)
+		{
+			item->Click = true;
+			Win[DialogParent].Click = true;
+
+			if (maxpos <= 0) maxpos = 1;
+			item->ScrollPos = (double)newpos / maxpos;
+
+			WidgetSetScroll(item, newpos, Round(SCROLLRANGE * item->ScrollPage));
+		}
+	}
+	else
+
+	if ((item->Typ == WINITEM_HTRACKBAR) ||
+		(item->Typ == WINITEM_VTRACKBAR))
+	{
+		item->Click = true;
+		Win[DialogParent].Click = true;
+	}
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// zmìna listu (záložek)
+
+void OnWidgetTabChange(int id)
+{
+	if (Win.IsValid(id) && (Win[id].Typ == WINITEM_TABS))
+	{
+		WINITEM* item = &Win[id];
+		item->Click = true;
+
+		id = item->Parent;
+		if (Win.IsValid(id))
+		{
+			Win[id].Click = true;
+		}
+	}
 }

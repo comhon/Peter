@@ -164,6 +164,26 @@ void PlatPresent();										// makes what was drawn visible
 const DWORD* PlatScreen(int* width, int* height);		// the pixels drawn so far (0x00RRGGBB), for tests and screenshots
 void PlatSetCaption(const char* text);
 
+void PlatScreenInfo(int* width, int* height, int* fullWidth, int* fullHeight, int* bits);	// usable area, whole display, bits per pixel
+int PlatCodePage();										// the Windows code page of the system (1250, 1252 ...)
+void PlatExit(int code);								// ends the program
+
+BOOL PlatCreateWindow(const char* title, int clientWidth, int clientHeight);	// the window of the program (not shown yet)
+BOOL PlatSetFullScreen(BOOL full, int* width, int* height);	// the window over the whole display; gives the size of the display
+int PlatVideoModes(int* width, int* height, int* bits, int max);	// the sizes the display offers (the desktop at least)
+void PlatWindowRect(int* left, int* top, int* width, int* height);	// the window with its frame on the display
+BOOL PlatKeyState(int vk);								// the key is down now (VK_SHIFT, VK_CONTROL, VK_MENU ...)
+BOOL PlatToggleState(int vk);							// the toggle key is on (VK_NUMLOCK, VK_CAPITAL, VK_SCROLL, VK_INSERT)
+
+// mouse events of the window (what)
+#define PLAT_MOUSE_MOVE		0
+#define PLAT_MOUSE_LDOWN	1
+#define PLAT_MOUSE_LDBL		2
+#define PLAT_MOUSE_LUP		3
+#define PLAT_MOUSE_RDOWN	4
+#define PLAT_MOUSE_RDBL		5
+#define PLAT_MOUSE_RUP		6
+
 // the state of the window of the program
 #define PLAT_WIN_HIDE		0
 #define PLAT_WIN_SHOW		1

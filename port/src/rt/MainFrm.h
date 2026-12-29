@@ -87,34 +87,7 @@ typedef enum _D3DFORMAT
 } D3DFORMAT;
 #endif
 
-#if (DIRECT3D_VERSION < 0x0800)
-typedef struct _D3DMATERIAL8 {
-    D3DCOLORVALUE   Diffuse;        /* Diffuse color RGBA */
-    D3DCOLORVALUE   Ambient;        /* Ambient color RGB */
-    D3DCOLORVALUE   Specular;       /* Specular 'shininess' */
-    D3DCOLORVALUE   Emissive;       /* Emissive color RGB */
-    float           Power;          /* Sharpness if specular highlight */
-} D3DMATERIAL8;
 
-typedef struct _D3DLIGHT8 {
-    D3DLIGHTTYPE    Type;            /* Type of light source */
-    D3DCOLORVALUE   Diffuse;         /* Diffuse color of light */
-    D3DCOLORVALUE   Specular;        /* Specular color of light */
-    D3DCOLORVALUE   Ambient;         /* Ambient color of light */
-    D3DVECTOR       Position;         /* Position in world space */
-    D3DVECTOR       Direction;        /* Direction in world space */
-    float           Range;            /* Cutoff range */
-    float           Falloff;          /* Falloff */
-    float           Attenuation0;     /* Constant attenuation */
-    float           Attenuation1;     /* Linear attenuation */
-    float           Attenuation2;     /* Quadratic attenuation */
-    float           Theta;            /* Inner angle of spotlight cone */
-    float           Phi;              /* Outer angle of spotlight cone */
-} D3DLIGHT8;
-
-
-
-#endif
 
 // definice roviny
 typedef struct PLANE_
@@ -185,8 +158,6 @@ enum D3INTERFACE {
 	D3INTERFACES = 9,		// poèet typù rozhraní
 };
 
-// tabulka ID kódù ovladaèù Direct3D 
-extern	const GUID* Dev3DTab[D3DEVICES];
 
 // videomód Direct3D
 extern	bool				D3DFullScreen;		// je celoobrazovkový režim s Direct3D
@@ -461,11 +432,6 @@ extern	int D3DAverageFreqI;						// frekvence Integer
 // globální promìnné
 
 extern	void*		MainFrame;				// hlavní okno aplikace
-extern	TCHAR		MainFrameClass[];		// název tøídy hlavního okna
-
-extern	int			MainFrameStyleEx;		// rozšíøený styl
-extern	int			MainFrameStyle;			// styl okna
-
 //extern	TCHAR		MainFrameSubClass[];	// název tøídy podokna
 extern	bool		MainFrameVisible;		// hlavní okno zobrazeno
 extern	void*		StatusBar;				// stavová lišta
@@ -504,17 +470,13 @@ extern	bool		MouseValid;				// pøíznak aktualizace souøadnice myši
 
 extern	bool		ProgramFill;			// plnìní prvku okna programem
 
-// buffer hledaného textu v oknì RichEdit
-extern	LPTSTR		FindBuff;				// buffer hledaného textu (v oknì RichEdit)
-extern	bool		FindMatchCase;			// pøi hledání rozlišena velká a malá písmena
-extern	bool		FindWholeWord;			// hledat jen celá slova
-extern	void*		FindDialogBox;			// handle na dialog hledání (NULL=není)
-extern	UINT		FindMsgString;			// identifikátor zprávy hledání
 
 /////////////////////////////////////////////////////////////////////////////
 // pøíprava požadovaných rozmìrù okna
 
-void AdjustMainFrame(RECT* wrc);
+#define STATUSBARHEIGHT 22				// výška stavového øádku (kreslí ho program v dolní èásti klientské oblasti)
+
+void AdjustMainFrame(int* width, int* height);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -749,6 +711,18 @@ void SetCaptionText(CString& text);
 
 
 /////////////////////////////////////////////////////////////////////////////
-// aktualizace pøedešlého okna
+// události z platformy (volá je okno platformy, PlatPump)
 
-void AktPrevWindow();
+BOOL OnPlatKey(int vk, BOOL down, BOOL ext);					// klávesa stisknuta/uvolnìna, TRUE = zpracováno
+void OnPlatChar(int znak);										// napsaný znak (ve znakové sadì programu)
+void OnPlatMouse(int x, int y, int buttons, int what);			// myš v klientské oblasti (PLAT_MOUSE_*)
+void OnWinClose(int inx);										// uživatel zavírá okno
+void OnWinPaint(int inx);										// okno se má pøekreslit
+void OnWinSize(int inx, int state);								// zmìna velikosti okna (0 normální, 1 minimalizované, 2 maximalizované)
+void OnWinMove(int inx);										// pøesun okna
+void OnPlatDisplayChange();										// zmìna rozlišení displeje
+void OnPlatActivate(BOOL active);								// aktivace a deaktivace programu
+void OnPlatFocus();												// hlavní okno dostalo fokus z klávesnice
+
+// 3D renderer portu (D3Soft.cpp), dev = typ ovladaèe (jen informace)
+bool D3SoftStart(int dev);

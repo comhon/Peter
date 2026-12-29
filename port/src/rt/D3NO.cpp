@@ -49,14 +49,13 @@ bool D3NoStartVMode(VIDEOMODEITEM* item)
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace palet
 
-void D3NoAktPalette(HWND wnd)
+void D3NoAktPalette(void* wnd)
 {
-	HDC dc = ::GetDC(wnd);
-//	::UnrealizeObject(StdPalette);
-	HPALETTE oldPal = ::SelectPalette(dc, StdPalette, FALSE);
-	::RealizePalette(dc);
-	::SelectPalette(dc, oldPal, FALSE);
-	::ReleaseDC(wnd, dc);
-
 }
 
+
+// The renderer of the port (D3Soft.cpp) is not here yet: no 3D interface is available.
+bool D3SoftStart(int dev)
+{
+	return false;
+}

@@ -152,10 +152,7 @@ void PlatMessage(const char* title, const char* text)
 }
 
 // the built-in data (filled in when the runtime needs them, see PlatRes.cpp when it exists)
-BOOL PlatResource(int id, const char* type, const BYTE** data, int* size)
-{
-	return FALSE;
-}
+
 
 void PlatDestroyIcon(void* icon) {}
 void PlatDestroyCursor(void* cursor) {}
@@ -798,4 +795,11 @@ int PlatMessageBox(const char* text, const char* title, int flags)
 	case 5: return 4;		// retry, cancel: retry
 	}
 	return 1;
+}
+
+void PlatExit(int code)
+{
+	fflush(stdout);
+	fflush(stderr);
+	exit(code);
 }

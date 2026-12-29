@@ -268,7 +268,7 @@ inline void D3NoShadows() { D3No(); }
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace palet
 
-void D3NoAktPalette(HWND wnd);
+void D3NoAktPalette(void* wnd);
 
 #ifdef _MINI
 #define pD3AktPalette D3NoAktPalette

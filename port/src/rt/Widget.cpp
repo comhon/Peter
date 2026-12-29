@@ -49,3 +49,6 @@ void WidgetFrame(WINITEM* item) { }
 void WidgetSetIcon(WINITEM* item, void* icon) { }
 void WidgetSetTop(WINITEM* item, bool top) { }
 void WidgetState(WINITEM* item, int state) { }
+void WidgetGetRect(WINITEM* item, int* left, int* top, int* width, int* height) { *left = item->Left; *top = item->Top; *width = item->Width; *height = item->Height; }
+void WidgetGetClient(WINITEM* item, int* width, int* height) { *width = item->Width; *height = item->Height; }
+void WidgetPress(WINITEM* item) { }

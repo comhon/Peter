@@ -119,10 +119,17 @@ struct D3DXVECTOR3 { float x, y, z; };
 struct D3DXVECTOR4 { float x, y, z, w; };
 struct D3DMATRIX
 {
-	float _11, _12, _13, _14;
-	float _21, _22, _23, _24;
-	float _31, _32, _33, _34;
-	float _41, _42, _43, _44;
+	union
+	{
+		struct
+		{
+			float _11, _12, _13, _14;
+			float _21, _22, _23, _24;
+			float _31, _32, _33, _34;
+			float _41, _42, _43, _44;
+		};
+		float m[4][4];
+	};
 };
 struct D3DCOLORVALUE { float r, g, b, a; };
 
@@ -143,6 +150,16 @@ struct DDPIXELFORMAT
 	DWORD dwSize, dwFlags, dwFourCC, dwRGBBitCount, dwRBitMask, dwGBitMask, dwBBitMask, dwRGBAlphaBitMask;
 };
 enum D3DLIGHTTYPE { D3DLIGHT_POINT = 1, D3DLIGHT_SPOT = 2, D3DLIGHT_DIRECTIONAL = 3, D3DLIGHT_FORCE_DWORD = 0x7fffffff };
+
+struct D3DMATERIAL8 { D3DCOLORVALUE Diffuse, Ambient, Specular, Emissive; float Power; };
+struct D3DLIGHT8
+{
+	D3DLIGHTTYPE Type;
+	D3DCOLORVALUE Diffuse, Specular, Ambient;
+	D3DVECTOR Position, Direction;
+	float Range, Falloff, Attenuation0, Attenuation1, Attenuation2, Theta, Phi;
+};
+typedef DWORD D3DCOLOR;
 
 typedef long long		hyper;
 typedef int				D3DRENDERSTATETYPE;
@@ -337,5 +354,19 @@ typedef DWORD COLORREF;
 #define D3DTOP_BLENDFACTORALPHA 14
 #define D3DTOP_BLENDTEXTUREALPHAPM 15
 #define D3DTOP_BLENDCURRENTALPHA 16
+
+
+// OpenGL blending constants (the numbers of the OpenGL specification), used in tables of the 3D objects
+#define GL_ZERO 0
+#define GL_ONE 1
+#define GL_SRC_COLOR 0x300
+#define GL_ONE_MINUS_SRC_COLOR 0x301
+#define GL_SRC_ALPHA 0x302
+#define GL_ONE_MINUS_SRC_ALPHA 0x303
+#define GL_DST_ALPHA 0x304
+#define GL_ONE_MINUS_DST_ALPHA 0x305
+#define GL_DST_COLOR 0x306
+#define GL_ONE_MINUS_DST_COLOR 0x307
+#define GL_SRC_ALPHA_SATURATE 0x308
 
 #endif
