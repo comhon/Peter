@@ -202,6 +202,15 @@ bool				D3DStateAkt			= false;	// aktualizovat stav
 
 bool				D3DReturn			= false;	// blokování Alt+Enter pøi D3D módu
 
+// formáty textur (dwRGBBitCount=0 pro neplatný formát)
+DDPIXELFORMAT		D3DTextFormatA8R8G8B8;			// formát textury D3DFMT_A8R8G8B8
+DDPIXELFORMAT		D3DTextFormatA4R4G4B4;			// formát textury D3DFMT_A4R4G4B4
+DDPIXELFORMAT		D3DTextFormatA1R5G5B5;			// formát textury D3DFMT_A1R5G5B5
+DDPIXELFORMAT		D3DTextFormatR8G8B8;			// formát textury D3DFMT_R8G8B8
+DDPIXELFORMAT		D3DTextFormatR5G6B5;			// formát textury D3DFMT_R5G6B5
+DDPIXELFORMAT		D3DTextFormatX1R5G5B5;			// formát textury D3DFMT_X1R5G5B5
+DDPIXELFORMAT		D3DTextFormatX8R8G8B8;			// formát textury D3DFMT_X8R8G8B8
+DDPIXELFORMAT		D3DTextFormatX4R4G4B4;			// formát textury D3DFMT_X4R4G4B4
 bool				D3DLowText			= false;	// používat nižší kvalitu textur
 bool				D3DTextFormatOK		= false;	// nalezen platný formát textur
 
@@ -1344,16 +1353,45 @@ bool SelectD3DDevice(int inter, int dev)
 	D3DDevAkt = dev;
 	D3DRamp = (dev == NRampDev);
 
+	D3DTextFormatA8R8G8B8.dwRGBBitCount=0;
+	D3DTextFormatA4R4G4B4.dwRGBBitCount=0;
+	D3DTextFormatA1R5G5B5.dwRGBBitCount=0;
+	D3DTextFormatR8G8B8.dwRGBBitCount=0;
+	D3DTextFormatR5G6B5.dwRGBBitCount=0;
+	D3DTextFormatX1R5G5B5.dwRGBBitCount=0;
+	D3DTextFormatX8R8G8B8.dwRGBBitCount=0;
+	D3DTextFormatX4R4G4B4.dwRGBBitCount=0;
+
+	D3DTextFormatOK = false;
+
+	D3DZBufferFormat24S8.dwZBufferBitDepth = 0;
+	D3DZBufferFormat24S4.dwZBufferBitDepth = 0;
+	D3DZBufferFormat15S1.dwZBufferBitDepth = 0;
+	D3DZBufferFormat32S0.dwZBufferBitDepth = 0;
+	D3DZBufferFormat24S0.dwZBufferBitDepth = 0;
+	D3DZBufferFormat16S0.dwZBufferBitDepth = 0;
+	D3DZBufferFormat8S0.dwZBufferBitDepth = 0;
+
+	D3DZBufferFormatOK = false;
+
 	D3DSBufferFormatOK = false;
 	D3DSBufferDepth = 0;
 	D3DSBufferMax = 0;
 	D3DSBufferClear = false;
 
-// jediné rozhraní portu je vlastní (programový) renderer, zadání rozhraní a ovladaèe se pouze pøijímá
 	switch (inter)
 	{
-	case NGL1Int:	return D3SoftStart(dev);
-	default:		return false;
+	case NGL0Int:	return D3GL0Start(dev);
+	case NGL1Int:	return D3GL1Start(dev);
+	case NGL2Int:	return D3GL2Start(dev);
+	case NDX3Int:	return D3DX3Start(dev);
+	case NDX5Int:	return D3DX5Start(dev);
+	case NDX6Int:	return D3DX6Start(dev);
+	case NDX7Int:	return D3DX7Start(dev);
+	case NDX8Int:	return D3DX8Start(dev);
+	default:
+		ASSERTERROR;
+		return false;
 	}
 }
 
@@ -1362,7 +1400,14 @@ bool SelectD3DDevice(int inter, int dev)
 
 bool SelectD3DDeviceInt(int dev)
 {
-	return SelectD3DDevice(NGL1Int, dev);
+	return (
+		SelectD3DDevice(NDX8Int, dev) ||	// DirectX 8
+		SelectD3DDevice(NDX7Int, dev) ||	// DirectX 7
+		SelectD3DDevice(NDX6Int, dev) ||	// DirectX 6
+		SelectD3DDevice(NGL1Int, dev) ||	// OpenGL 1.1
+		SelectD3DDevice(NGL0Int, dev) ||	// OpenGL 1.0
+		SelectD3DDevice(NDX5Int, dev) ||	// DirectX 5
+		SelectD3DDevice(NDX3Int, dev));		// DirectX 3
 }
 
 

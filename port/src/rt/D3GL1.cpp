@@ -35,6 +35,7 @@ bool				D3GL1OK				= false;	// rozhraní OpenGL 1.1 vytvoøeno OK
 /////////////////////////////////////////////////////////////////////////////
 // inicializace rozhraní OpenGL 1.1 (vrací TRUE=rozhraní je vytvoøeno)
 
+#ifdef PET_WIN32_ORIGINAL
 bool D3GL1InitD3()
 {
 // test, zda inicializace již probìhla
@@ -86,6 +87,50 @@ bool D3GL1InitD3()
 // test, zda je rozhraní OpenGL 1.1 funkèní
 	return D3GL1OK;
 }
+#else
+// the functions of OpenGL 1.1: the software ones, or the ones of the OpenGL of the platform (loaded when its context exists)
+static bool D3GL1LoadPlat()
+{
+	if (D3GL0Soft)
+	{
+		SoftGLBind11();
+		return true;
+	}
+	struct { const char* name; void** proc; } tab[] =
+	{
+		{ "glArrayElement", (void**)&pglArrayElement },
+		{ "glBindTexture", (void**)&pglBindTexture },
+		{ "glColorPointer", (void**)&pglColorPointer },
+		{ "glDeleteTextures", (void**)&pglDeleteTextures },
+		{ "glDisableClientState", (void**)&pglDisableClientState },
+		{ "glDrawArrays", (void**)&pglDrawArrays },
+		{ "glDrawElements", (void**)&pglDrawElements },
+		{ "glEnableClientState", (void**)&pglEnableClientState },
+		{ "glGenTextures", (void**)&pglGenTextures },
+		{ "glIndexPointer", (void**)&pglIndexPointer },
+		{ "glNormalPointer", (void**)&pglNormalPointer },
+		{ "glTexCoordPointer", (void**)&pglTexCoordPointer },
+		{ "glVertexPointer", (void**)&pglVertexPointer },
+	};
+	bool ok = true;
+	for (int i = 0; i < (int)(sizeof(tab)/sizeof(tab[0])); i++)
+	{
+		*tab[i].proc = PlatGLProc(tab[i].name);
+		if (*tab[i].proc == NULL) ok = false;
+	}
+	return ok;
+}
+
+bool D3GL1InitD3()
+{
+	if (!D3GL1D3Test)
+	{
+		D3GL1D3Test = true;
+		if (D3GL0InitD3()) D3GL1OK = true;
+	}
+	return D3GL1OK;
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // ukonèení rozhraní OpenGL 1.1
@@ -122,9 +167,15 @@ void D3GL1TermD3()
 
 bool D3GL1Start(int type)
 {
+#ifndef PET_WIN32_ORIGINAL
+	if (!D3GL0SetDevice(type)) return false;
+#endif
 	if (!D3GL1InitD3()) return false;
 
 	if (!D3GL0Start(type)) return false;
+#ifndef PET_WIN32_ORIGINAL
+	if (!D3GL1LoadPlat()) { D3GL0Stop(); return false; }
+#endif
 
 // opakovaná inicializace, pokud byla uvolnìna knihovna OpenGL
 	D3GL1InitD3();

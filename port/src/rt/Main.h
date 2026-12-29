@@ -466,15 +466,19 @@ enum PICPARAM {
 #include "Compress.h"					// obsluha komprese dat
 #include "Load.h"						// naèítání programu
 
-#include "D3NO.h"						// ovladaè 3D - není (ostatní ovladaèe originálu se nepøebírají, port má vlastní renderer)
-//#include "D3GL0.h"						// ovladaè 3D - OpenGL 1.0  (the port: the 3D drivers are written new)
-//#include "D3GL1.h"						// ovladaè 3D - OpenGL 1.1  (the port: the 3D drivers are written new)
-//#include "D3GL2.h"						// ovladaè 3D - OpenGL 2.0  (the port: the 3D drivers are written new)
-//#include "D3DX4.h"						// ovladaè 3D - DirectX 4  (the port: the 3D drivers are written new)
-//#include "D3DX5.h"						// ovladaè 3D - DirectX 5  (the port: the 3D drivers are written new)
-//#include "D3DX6.h"						// ovladaè 3D - DirectX 6  (the port: the 3D drivers are written new)
-//#include "D3DX7.h"						// ovladaè 3D - DirectX 7  (the port: the 3D drivers are written new)
-//#include "D3DX8.h"						// ovladaè 3D - DirectX 8  (the port: the 3D drivers are written new)
+#include "D3NO.h"						// ovladaè 3D - není
+#include "D3GL0.h"						// ovladaè 3D - OpenGL 1.0
+#include "D3GL1.h"						// ovladaè 3D - OpenGL 1.1
+#include "D3GL2.h"						// ovladaè 3D - OpenGL 2.0
+#ifdef PET_WIN32_ORIGINAL
+#include "D3DX4.h"						// ovladaè 3D - DirectX 4
+#include "D3DX5.h"						// ovladaè 3D - DirectX 5
+#include "D3DX6.h"						// ovladaè 3D - DirectX 6
+#include "D3DX7.h"						// ovladaè 3D - DirectX 7
+#include "D3DX8.h"						// ovladaè 3D - DirectX 8
+#else
+#include "D3DXPort.h"					// the DirectX drivers exist only in the Windows build
+#endif // PET_WIN32_ORIGINAL
 
 //////////////////////////////////////////////////////////////////////////////
 // modely funkcí

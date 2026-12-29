@@ -27,6 +27,8 @@ namespace
 	std::string				Title;
 	int						WinW = 640, WinH = 480;
 	std::vector<DWORD>		Screen;				// 0x00RRGGBB, rows from the top
+	std::vector<DWORD>		Overlay;			// the picture of the 3D renderer (shown over the screen)
+	int						OvLeft = 0, OvTop = 0, OvW = 0, OvH = 0;
 	bool					Shown = false;
 	bool					Maximized = false;
 	bool					Full = false;
@@ -113,6 +115,17 @@ namespace
 	void DumpFile(const std::string& name)
 	{
 		std::vector<DWORD> shown(Screen);
+		for (int y = 0; y < OvH; y++)
+		{
+			int dy = OvTop + y;
+			if (dy < 0 || dy >= WinH) continue;
+			for (int x = 0; x < OvW; x++)
+			{
+				int dx = OvLeft + x;
+				if (dx < 0 || dx >= WinW) continue;
+				shown[(size_t)dy * WinW + dx] = Overlay[(size_t)y * OvW + x] & 0xffffff;
+			}
+		}
 		WidgetCompose(shown.data(), WinW, WinH);
 		FILE* f = fopen(name.c_str(), "wb");
 		if (!f) return;
@@ -285,6 +298,29 @@ void PlatFillRect(int left, int top, int width, int height, DWORD rgb)
 }
 
 void PlatPresent() { }
+
+void PlatOverlay(int left, int top, int width, int height, const DWORD* pixels)
+{
+	if (!pixels || width <= 0 || height <= 0)
+	{
+		OvW = OvH = 0;
+		Overlay.clear();
+		return;
+	}
+	OvLeft = left; OvTop = top; OvW = width; OvH = height;
+	Overlay.assign(pixels, pixels + (size_t)width * height);
+
+	// a program that renders in a loop without waiting is paced by the display: a frame takes 1/60 s of the virtual time
+	if (PlatClockIsVirtual()) PlatClockAdvanceTo(PlatClockNs() + 16000000LL);
+}
+
+// no hardware OpenGL without a display
+BOOL PlatGLAvailable() { return FALSE; }
+BOOL PlatGLOpen(int left, int top, int width, int height, int colorBits, int stencilBits) { return FALSE; }
+void PlatGLClose() { }
+void PlatGLSize(int left, int top, int width, int height) { }
+void PlatGLSwap() { }
+void* PlatGLProc(const char* name) { return NULL; }
 
 const DWORD* PlatScreen(int* width, int* height)
 {

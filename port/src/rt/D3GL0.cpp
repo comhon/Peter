@@ -14,10 +14,12 @@
 // data
 
 // funkce OpenGL 1.0
+#ifdef PET_WIN32_ORIGINAL
 WGLCREATECONTEXT	pwglCreateContext	= NULL;
 WGLDELETECONTEXT	pwglDeleteContext	= NULL;
 WGLGETCURRENTDC		pwglGetCurrentDC	= NULL;
 WGLMAKECURRENT		pwglMakeCurrent		= NULL;
+#endif // PET_WIN32_ORIGINAL
 
 GLALPHAFUNC			pglAlphaFunc		= NULL;
 GLBEGIN				pglBegin			= NULL;
@@ -70,6 +72,7 @@ GLSTENCILMASK		pglStencilMask		= NULL;
 
 // OpenGL 1.0
 bool				D3GL0D3Test			= false;	// probìhl test rozhraní OpenGL 1.0
+#ifdef PET_WIN32_ORIGINAL
 HINSTANCE			D3GL0Lib			= NULL;		// handle modulu OPENGL32.DLL
 bool				D3GL0OK				= false;	// rozhraní OpenGL 1.0 vytvoøeno OK
 
@@ -82,6 +85,14 @@ HWND				D3GL0Win			= NULL;		// renderovací okno
 int					D3GL0AktScreenBits	= -1;		// aktivní poèet bitù
 
 TCHAR		OpenGLClass[] = _T("OpenGLWindowClass");	// název tøídy hlavního okna
+#else
+bool				D3GL0OK				= false;	// the interface is created OK
+
+bool				D3GL0Soft			= false;	// the software OpenGL is used
+bool				D3GL0Open			= false;	// the render target exists
+
+int					D3GL0AktScreenBits	= -1;		// active number of bits
+#endif // PET_WIN32_ORIGINAL
 
 ////////////////////////////////////////////////////////////////////
 // tabulka stencil operací
@@ -102,6 +113,7 @@ int	StencilTabOGL[9] =
 /////////////////////////////////////////////////////////////////////////////
 // inicializace rozhraní OpenGL 1.0 (vrací TRUE=rozhraní je vytvoøeno)
 
+#ifdef PET_WIN32_ORIGINAL
 bool D3GL0InitD3()
 {
 // test, zda inicializace již probìhla
@@ -240,10 +252,107 @@ bool D3GL0InitD3()
 // test, zda je rozhraní OpenGL 1.0 funkèní
 	return D3GL0OK;
 }
+#else
+// the functions of the OpenGL of the platform (in the original the library OPENGL32.DLL)
+static bool D3GL0LoadPlat()
+{
+	struct { const char* name; void** proc; } tab[] =
+	{
+		{ "glAlphaFunc", (void**)&pglAlphaFunc },
+		{ "glBegin", (void**)&pglBegin },
+		{ "glBlendFunc", (void**)&pglBlendFunc },
+		{ "glClear", (void**)&pglClear },
+		{ "glClearColor", (void**)&pglClearColor },
+		{ "glClearStencil", (void**)&pglClearStencil },
+		{ "glColorMask", (void**)&pglColorMask },
+		{ "glColor3f", (void**)&pglColor3f },
+		{ "glColor3fv", (void**)&pglColor3fv },
+		{ "glColor4f", (void**)&pglColor4f },
+		{ "glColor4fv", (void**)&pglColor4fv },
+		{ "glCullFace", (void**)&pglCullFace },
+		{ "glDepthFunc", (void**)&pglDepthFunc },
+		{ "glDepthMask", (void**)&pglDepthMask },
+		{ "glDepthRange", (void**)&pglDepthRange },
+		{ "glDisable", (void**)&pglDisable },
+		{ "glEnable", (void**)&pglEnable },
+		{ "glEnd", (void**)&pglEnd },
+		{ "glFogfv", (void**)&pglFogfv },
+		{ "glFrontFace", (void**)&pglFrontFace },
+		{ "glGetIntegerv", (void**)&pglGetIntegerv },
+		{ "glHint", (void**)&pglHint },
+		{ "glLightfv", (void**)&pglLightfv },
+		{ "glLightModelfv", (void**)&pglLightModelfv },
+		{ "glLoadIdentity", (void**)&pglLoadIdentity },
+		{ "glLoadMatrixf", (void**)&pglLoadMatrixf },
+		{ "glMaterialfv", (void**)&pglMaterialfv },
+		{ "glMatrixMode", (void**)&pglMatrixMode },
+		{ "glMultMatrixf", (void**)&pglMultMatrixf },
+		{ "glNormal3fv", (void**)&pglNormal3fv },
+		{ "glPixelStorei", (void**)&pglPixelStorei },
+		{ "glPolygonMode", (void**)&pglPolygonMode },
+		{ "glPopMatrix", (void**)&pglPopMatrix },
+		{ "glPushMatrix", (void**)&pglPushMatrix },
+		{ "glShadeModel", (void**)&pglShadeModel },
+		{ "glTexCoord2fv", (void**)&pglTexCoord2fv },
+		{ "glTexEnvi", (void**)&pglTexEnvi },
+		{ "glTexGeni", (void**)&pglTexGeni },
+		{ "glTexImage2D", (void**)&pglTexImage2D },
+		{ "glTexParameteri", (void**)&pglTexParameteri },
+		{ "glVertex2i", (void**)&pglVertex2i },
+		{ "glVertex2f", (void**)&pglVertex2f },
+		{ "glVertex3f", (void**)&pglVertex3f },
+		{ "glVertex3fv", (void**)&pglVertex3fv },
+		{ "glViewport", (void**)&pglViewport },
+		{ "glStencilOp", (void**)&pglStencilOp },
+		{ "glStencilFunc", (void**)&pglStencilFunc },
+		{ "glStencilMask", (void**)&pglStencilMask },
+	};
+	bool ok = true;
+	for (int i = 0; i < (int)(sizeof(tab)/sizeof(tab[0])); i++)
+	{
+		*tab[i].proc = PlatGLProc(tab[i].name);
+		if (*tab[i].proc == NULL) ok = false;
+	}
+	return ok;
+}
+
+// the hardware drivers (HAL, TnLHal) use the OpenGL of the platform, the others the software OpenGL
+bool D3GL0SetDevice(int type)
+{
+	switch (type)
+	{
+	case NHALDev:
+	case NTnLHalDev:	D3GL0Soft = false; return true;
+	case NMMXDev:
+	case NRGBDev:
+	case NRefDev:		D3GL0Soft = true; return true;
+	}
+	return false;
+}
+
+bool D3GL0InitD3()
+{
+	if (!D3GL0D3Test)
+	{
+		D3GL0D3Test = true;
+		if (D3GL0Soft)
+		{
+			SoftGLBind();
+			D3GL0OK = true;
+		}
+		else
+		{
+			D3GL0OK = (PlatGLAvailable() != FALSE);	// the functions are loaded after the context is made
+		}
+	}
+	return D3GL0OK;
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // ukonèení rozhraní OpenGL 1.0
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0TermD3()
 {
 // zrušení závislého rozhraní
@@ -328,10 +437,22 @@ void D3GL0TermD3()
 
 	FPUDouble();
 }
+#else
+void D3GL0TermD3()
+{
+	D3GL1TermD3();
+	D3GL0TermCont();
+
+	D3GL0D3Test = false;
+	D3GL0OK = false;
+	D3GL0AktScreenBits = -1;
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení viewportu
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0SetView()
 {
 	if ((D3GL0Win == NULL) || (D3GL0Cont == NULL)) return;
@@ -346,6 +467,19 @@ void D3GL0SetView()
 		pglViewport(0, 0, D3DWidth, D3DHeight);
 	}
 }
+#else
+void D3GL0SetView()
+{
+	if (!D3GL0Open) return;
+
+	if (D3GL0Soft) SoftGLSetSize(D3DWidth, D3DHeight); else PlatGLSize(D3DLeft, D3DTop, D3DWidth, D3DHeight);
+
+	if (pglViewport != NULL)
+	{
+		pglViewport(0, 0, D3DWidth, D3DHeight);
+	}
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace viewportu po zmìnì velikosti
@@ -363,6 +497,7 @@ void D3GL0MoveView() { }
 /////////////////////////////////////////////////////////////////////////////
 // inicializace palet pro OpenGL
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0InitPal(HDC dc)
 {
 
@@ -415,10 +550,12 @@ void D3GL0InitPal(HDC dc)
 		::RealizePalette(dc);
 	}
 }
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // zrušení palet
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0TermPal()
 {
 	if (D3GL0Pal != NULL)
@@ -428,10 +565,12 @@ void D3GL0TermPal()
 		D3GL0Pal = NULL;
 	}
 }
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // pokusné nastavení kontextu OpenGL (vrací TRUE=inicializace OK)
 
+#ifdef PET_WIN32_ORIGINAL
 bool D3GL0TestGL(HDC dc, BYTE cColorBits, BYTE cDepthBits, BYTE cStencBits, DWORD flags)
 {
 // pøíprava popisovaèe formátu
@@ -472,7 +611,9 @@ bool D3GL0TestGL(HDC dc, BYTE cColorBits, BYTE cDepthBits, BYTE cStencBits, DWOR
 
 	return false;
 }
+#endif // PET_WIN32_ORIGINAL
 
+#ifdef PET_WIN32_ORIGINAL
 bool D3GL0TestGL2(HDC dc, BYTE cColorBits)
 {
 	if (cColorBits <= 16)
@@ -500,10 +641,12 @@ bool D3GL0TestGL2(HDC dc, BYTE cColorBits)
 		);
 	}
 }
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // vytvoøení kontextu zaøízení (vrací TRUE=OK)
 
+#ifdef PET_WIN32_ORIGINAL
 bool D3GL0InitCont()
 {
 // zrušení starého kontextu
@@ -559,10 +702,32 @@ bool D3GL0InitCont()
 	D3GL0Stop();
 	return false;
 }
+#else
+bool D3GL0InitCont()
+{
+	D3GL0TermCont();
+
+	if (!D3GL0InitD3()) return false;
+
+	if (D3GL0Soft)
+	{
+		if (!SoftGLSetSize(D3DWidth, D3DHeight)) return false;
+	}
+	else
+	{
+		if (!PlatGLOpen(D3DLeft, D3DTop, D3DWidth, D3DHeight, 24, 8)) return false;
+		if (!D3GL0LoadPlat()) { PlatGLClose(); return false; }
+	}
+
+	D3GL0Open = true;
+	return true;
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // zrušení renderovacího povrchu
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0TermCont()
 {
 	if (D3GL0Cont != NULL)
@@ -574,10 +739,20 @@ void D3GL0TermCont()
 		::ReleaseDC(D3GL0Win, dc);
 	}
 }
+#else
+void D3GL0TermCont()
+{
+	if (!D3GL0Open) return;
+	D3GL0Open = false;
+	PlatOverlay(0, 0, 0, 0, NULL);
+	if (D3GL0Soft) SoftGLFree(); else PlatGLClose();
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // obsluha zpráv okna
 
+#ifdef PET_WIN32_ORIGINAL
 LRESULT CALLBACK OpenGLWindowProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (nMsg)
@@ -605,6 +780,7 @@ LRESULT CALLBACK OpenGLWindowProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lP
 
 	return ::DefWindowProc(hWnd, nMsg, wParam, lParam);
 }
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // zahájení funkce zaøízení (vrací TRUE=inicializace OK)
@@ -613,9 +789,17 @@ LRESULT CALLBACK OpenGLWindowProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lP
 bool D3GL0Start(int type)
 {
 // kontrola typu zaøízení
+#ifdef PET_WIN32_ORIGINAL
 	if (type != NHALDev) return false;
+#else
+	// the hardware drivers use the OpenGL of the platform, the others the software OpenGL
+	D3GL0TermD3();
+	if (!D3GL0SetDevice(type)) return false;
+	if (!D3GL0Soft && !PlatGLAvailable()) return false;
+#endif // PET_WIN32_ORIGINAL
 
 // test, zda není zmìna poètu bitù obrazovky (po naètení již nelze mìnit)
+#ifdef PET_WIN32_ORIGINAL
 	int bits = ScreenBits;
 
 	HDC dc = ::GetDC(MainFrame);
@@ -630,11 +814,13 @@ bool D3GL0Start(int type)
 		D3GL0TermD3();
 	}
 	D3GL0AktScreenBits = bits;
+#endif // PET_WIN32_ORIGINAL
 
 // inicializace rozhraní
 	if (!D3GL0InitD3()) return false;
 
 // vytvoøení renderovacího okna
+#ifdef PET_WIN32_ORIGINAL
 	if (D3GL0Win != NULL)
 	{
 		::ShowWindow(D3GL0Win, SW_SHOW);
@@ -671,6 +857,7 @@ bool D3GL0Start(int type)
 
 		if (D3GL0Win == NULL) return false;
 	}
+#endif // PET_WIN32_ORIGINAL
 
 // inicializace ovladaèe OpenGL
 	if (!D3GL0InitCont())
@@ -741,6 +928,9 @@ bool D3GL0Start(int type)
 	IsMinFilter = true;
 	IsMipMap = true;
 	IsHWRaster = true;
+#ifndef PET_WIN32_ORIGINAL
+	IsHWRaster = !D3GL0Soft;
+#endif
 	IsHWTransLight = false;
 	IsPureDevice = false;
 	AlphaGreaterEqual = true;
@@ -756,6 +946,7 @@ bool D3GL0Start(int type)
 /////////////////////////////////////////////////////////////////////////////
 // ukonèení funkce zaøízení
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0Stop()
 {
 	// s oknem se musí nejdøíve pohnout, jinak se mùže ve FullScreen zaseknout zobrazování na displej
@@ -776,6 +967,12 @@ void D3GL0Stop()
 
 	FPUDouble();			// návrat pøesnosti koprocesoru
 }
+#else
+void D3GL0Stop()
+{
+	D3GL0TermCont();
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // vymazání renderovací plochy
@@ -853,6 +1050,7 @@ void D3GL0Clear()
 /////////////////////////////////////////////////////////////////////////////
 // zobrazení renderovacího bufferu
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0Disp()
 {
 	if ((D3GL0Win == NULL) || (D3GL0Cont == NULL)) return;
@@ -860,6 +1058,13 @@ void D3GL0Disp()
 	SwapBuffers(dc);
 	::ReleaseDC(D3GL0Win, dc);
 }
+#else
+void D3GL0Disp()
+{
+	if (!D3GL0Open) return;
+	if (D3GL0Soft) SoftGLPresent(D3DLeft, D3DTop); else PlatGLSwap();
+}
+#endif // PET_WIN32_ORIGINAL
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1549,6 +1754,7 @@ void D3GL0SetAddress(int adru, int adrv, int stage)
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace palet
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0AktPalette(HWND wnd)
 {
 	if (D3GL0Cont == NULL) return;
@@ -1572,6 +1778,12 @@ void D3GL0AktPalette(HWND wnd)
 		::ReleaseDC(D3GL0Win, dc);
 	}
 }
+#else
+void D3GL0AktPalette(void* wnd)
+{
+	D3NoAktPalette(wnd);
+}
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení Z funkce (1 až 8, v kódu DirectX, 0=vypnuto)

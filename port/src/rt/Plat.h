@@ -215,4 +215,18 @@ void PlatScreenCapture(int x, int y, int width, int height, BYTE* rgb);	// 24 bi
 void PlatTextMask(const char* text, int x, int y, int height, double width, double angle, int flags, BYTE* mask, int maskWidth, int maskHeight);
 int PlatTextWidth(const char* text, int height, double width, int flags);
 
+// --- the output of the 3D rendering ---
+// The renderer of the original program lives in its own child window above the screen.  The software renderer hands the picture to the
+// platform here: the pixels (the low 24 bits 0xRRGGBB, rows from the top) are shown over the drawn screen (and under the controls).
+// NULL pixels (or an empty size) remove the picture.
+void PlatOverlay(int left, int top, int width, int height, const DWORD* pixels);
+
+// the OpenGL of the platform, for the hardware rendering (the functions are the ones of OpenGL 1.0/1.1 or the equivalents of them)
+BOOL PlatGLAvailable();
+BOOL PlatGLOpen(int left, int top, int width, int height, int colorBits, int stencilBits);	// makes the rendering surface (the area of the window) and the context current
+void PlatGLClose();
+void PlatGLSize(int left, int top, int width, int height);
+void PlatGLSwap();										// shows what was rendered
+void* PlatGLProc(const char* name);						// the address of a function of OpenGL
+
 #endif

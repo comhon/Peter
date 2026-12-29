@@ -8,13 +8,19 @@
 // --------------------- vypnuto pro MINI verzi --------------------
 #ifndef _MINI
 
+#ifndef PET_WIN32_ORIGINAL
+#include "GLApi.h"				// the types and constants of OpenGL (the original had them from <GL/gl.h>)
+#endif
+
 /////////////////////////////////////////////////////////////////////////////
 // definice funkcí OpenGL 1.0
 
+#ifdef PET_WIN32_ORIGINAL
 typedef	WINGDIAPI HGLRC (WINAPI *WGLCREATECONTEXT) (HDC);
 typedef	WINGDIAPI BOOL (WINAPI *WGLDELETECONTEXT) (HGLRC);
 typedef WINGDIAPI HDC (WINAPI *WGLGETCURRENTDC) (void);
 typedef	WINGDIAPI BOOL (WINAPI *WGLMAKECURRENT) (HDC, HGLRC);
+#endif // PET_WIN32_ORIGINAL
 
 typedef WINGDIAPI void (APIENTRY *GLALPHAFUNC) (GLenum func, GLclampf ref);
 typedef	WINGDIAPI void (APIENTRY *GLBEGIN) (GLenum mode);
@@ -69,10 +75,12 @@ typedef WINGDIAPI void (APIENTRY *GLSTENCILMASK) (GLuint mask);
 /////////////////////////////////////////////////////////////////////////////
 // funkce OpenGL 1.0
 
+#ifdef PET_WIN32_ORIGINAL
 extern	WGLCREATECONTEXT	pwglCreateContext;
 extern	WGLDELETECONTEXT	pwglDeleteContext;
 extern	WGLGETCURRENTDC		pwglGetCurrentDC;
 extern	WGLMAKECURRENT		pwglMakeCurrent;
+#endif // PET_WIN32_ORIGINAL
 
 extern	GLALPHAFUNC			pglAlphaFunc;
 extern	GLBEGIN				pglBegin;
@@ -126,11 +134,17 @@ extern	GLSTENCILMASK		pglStencilMask;
 // data
 
 // OpenGL 1.0
+#ifdef PET_WIN32_ORIGINAL
 extern	HINSTANCE			D3GL0Lib;		// handle modulu OPENGL32.DLL
 
 // renderovací povrch
 extern	HGLRC				D3GL0Cont;		// renderovací povrch
 extern	HPALETTE			D3GL0Pal;		// palety OpenGL
+#else
+bool D3GL0SetDevice(int type);		// selects the hardware or the software OpenGL by the type of the device (FALSE = not supported)
+extern	bool				D3GL0Soft;		// the software OpenGL is used
+extern	bool				D3GL0Open;		// the render target exists
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // inicializace rozhraní OpenGL 1.0 (vrací TRUE=rozhraní je vytvoøeno)
@@ -148,7 +162,9 @@ void D3GL0MoveView();
 /////////////////////////////////////////////////////////////////////////////
 // inicializace palet pro OpenGL
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0InitPal(HDC dc);
+#endif // PET_WIN32_ORIGINAL
 void D3GL0TermPal();
 
 /////////////////////////////////////////////////////////////////////////////
@@ -332,7 +348,11 @@ void D3GL0SetAddress(int adru, int adrv, int stage);
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace palet
 
+#ifdef PET_WIN32_ORIGINAL
 void D3GL0AktPalette(HWND wnd);
+#else
+void D3GL0AktPalette(void* wnd);
+#endif // PET_WIN32_ORIGINAL
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení Z funkce (1 až 8, v kódu DirectX, 0=vypnuto)

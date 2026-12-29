@@ -52,10 +52,3 @@ bool D3NoStartVMode(VIDEOMODEITEM* item)
 void D3NoAktPalette(void* wnd)
 {
 }
-
-
-// The renderer of the port (D3Soft.cpp) is not here yet: no 3D interface is available.
-bool D3SoftStart(int dev)
-{
-	return false;
-}

@@ -724,5 +724,3 @@ void OnPlatDisplayChange();										// zmìna rozlišení displeje
 void OnPlatActivate(BOOL active);								// aktivace a deaktivace programu
 void OnPlatFocus();												// hlavní okno dostalo fokus z klávesnice
 
-// 3D renderer portu (D3Soft.cpp), dev = typ ovladaèe (jen informace)
-bool D3SoftStart(int dev);

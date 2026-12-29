@@ -53,6 +53,8 @@ typedef int				INT;
 #define __fastcall
 #define WINAPI
 #define CALLBACK
+#define APIENTRY
+#define WINGDIAPI
 
 // --- file format structures (the layout is the file format; they have to stay packed) ---
 #pragma pack(push, 1)
@@ -148,6 +150,7 @@ struct GUID { DWORD Data1; WORD Data2, Data3; BYTE Data4[8]; };
 struct DDPIXELFORMAT
 {
 	DWORD dwSize, dwFlags, dwFourCC, dwRGBBitCount, dwRBitMask, dwGBitMask, dwBBitMask, dwRGBAlphaBitMask;
+	DWORD dwZBufferBitDepth;	// (in ddraw.h the same place as dwRGBBitCount; the port keeps them apart, nothing reads them here)
 };
 enum D3DLIGHTTYPE { D3DLIGHT_POINT = 1, D3DLIGHT_SPOT = 2, D3DLIGHT_DIRECTIONAL = 3, D3DLIGHT_FORCE_DWORD = 0x7fffffff };
 
