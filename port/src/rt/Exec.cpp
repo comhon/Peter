@@ -583,7 +583,7 @@ void WindowItemNew(int typ, CString& classname, int width, int height, int style
 	}
 
 // vytvoření prvku
-	item->Wnd = WidgetCreate(item, false);
+	item->Wnd = WidgetCreate(item, false, style, exstyle);
 
 // inicializace prvku
 	if (item->Wnd != NULL)
