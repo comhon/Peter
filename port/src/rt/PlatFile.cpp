@@ -759,3 +759,16 @@ int PlatLanguage()
 BOOL PlatTextDialog(const char*, const char*, const char*, const char*, const char*, char*, int) { return FALSE; }
 
 void PlatEnumFonts(CString& list) { list.Empty(); }
+
+int PlatMessageBox(const char* text, const char* title, int flags)
+{
+	fprintf(stderr, "[%s] %s\n", title ? title : "", text ? text : "");
+	switch (flags & 0xf)
+	{
+	case 2: return 3;		// abort, retry, ignore: abort
+	case 3: return 6;		// yes, no, cancel: yes
+	case 4: return 6;		// yes, no: yes
+	case 5: return 4;		// retry, cancel: retry
+	}
+	return 1;
+}

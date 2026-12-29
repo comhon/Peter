@@ -15,7 +15,7 @@ set(PET_CORE_SOURCES
 	src/rt/Comp.cpp src/rt/CompCom.cpp src/rt/CompIco.cpp src/rt/CompLog.cpp src/rt/CompMap.cpp src/rt/CompMus.cpp
 	src/rt/CompPic.cpp src/rt/CompSnd.cpp src/rt/CompSpr.cpp src/rt/CompTxt.cpp
 	src/rt/CompNum.cpp src/rt/BufXFile.cpp src/rt/PlatAudio.cpp src/rt/Widget.cpp
-	src/rt/ExecIco.cpp src/rt/ExecMap.cpp src/rt/ExecPic.cpp src/rt/ExecSpr.cpp src/rt/ExecMus.cpp src/rt/ExecTxt.cpp src/rt/ExecLog.cpp src/rt/ExecSnd.cpp
+	src/rt/Exec.cpp src/rt/ExecIco.cpp src/rt/ExecMap.cpp src/rt/ExecPic.cpp src/rt/ExecSpr.cpp src/rt/ExecMus.cpp src/rt/ExecTxt.cpp src/rt/ExecLog.cpp src/rt/ExecSnd.cpp
 )
 
 add_library(petcore STATIC ${PET_CORE_SOURCES})

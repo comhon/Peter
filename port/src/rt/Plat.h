@@ -113,6 +113,9 @@ BOOL PlatTextDialog(const char* title, const char* text1, const char* text2, con
 class CString;
 void PlatEnumFonts(CString& list);
 
+// message box asked by a program: flags as MB_* (low 4 bits the buttons), result as ID* (1 OK, 2 Cancel, 3 Abort, 4 Retry, 5 Ignore, 6 Yes, 7 No)
+int PlatMessageBox(const char* text, const char* title, int flags);
+
 // --- other programs: not supported on all systems ---
 BOOL PlatRunProgram(const char* commandLine, BOOL wait, int* exitCode);
 
@@ -133,5 +136,30 @@ BOOL PlatAudioWrite(const void* data, int size);		// queues a buffer; FALSE = er
 int PlatAudioPending();									// number of the queued buffers not yet played
 void PlatAudioPause(BOOL pause);
 DWORD PlatAudioPosition();								// samples played since the open or the reset
+
+
+// --- events and the timer of the program ---
+#define PLAT_TICK	1			// the timer ticked
+#define PLAT_QUIT	2			// the window was closed
+void PlatSetTimer(int ms);				// the timer of the program: a tick every ms milliseconds
+void PlatKillTimer();
+BOOL PlatTickPending();					// a tick came and has not been taken by PlatPump
+int PlatPump(BOOL wait);				// handles the events of the window (the input events call the On... functions of the runtime);
+										// wait = until the next tick; returns PLAT_* flags of what happened
+void PlatCloseWindow();
+void PlatMousePos(int* x, int* y);		// the mouse in the client area of the window
+
+
+// --- the window and its display (the client area, 32-bit pixels) ---
+BOOL PlatWindowMaximized();
+void PlatClientSize(int* width, int* height);			// the size of the client area of the window
+// draws a rectangle of a bitmap into the client area.  The bitmap is in the layout of a DIB: the rows go from the bottom up,
+// 'data' points to the first row (the lowest one) of the rectangle, 'srcLeft' is the offset of its left edge in the row,
+// 'stride' is the length of a row in bytes; 8 bits per pixel use 'palette' (256 entries B,G,R,0), 32 bits are B,G,R,0.
+void PlatBlit(int left, int top, int width, int height, const BYTE* data, int srcLeft, int stride, int bpp, const BYTE* palette);
+void PlatFillRect(int left, int top, int width, int height, DWORD rgb);	// 0x00RRGGBB
+void PlatPresent();										// makes what was drawn visible
+const DWORD* PlatScreen(int* width, int* height);		// the pixels drawn so far (0x00RRGGBB), for tests and screenshots
+void PlatSetCaption(const char* text);
 
 #endif
