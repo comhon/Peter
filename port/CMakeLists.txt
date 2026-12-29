@@ -14,16 +14,35 @@ set(PET_CORE_SOURCES
 	src/rt/BufText.cpp src/rt/BufIcon.cpp src/rt/BufPic.cpp src/rt/BufSnd.cpp src/rt/Bufwin.cpp
 	src/rt/Comp.cpp src/rt/CompCom.cpp src/rt/CompIco.cpp src/rt/CompLog.cpp src/rt/CompMap.cpp src/rt/CompMus.cpp
 	src/rt/CompPic.cpp src/rt/CompSnd.cpp src/rt/CompSpr.cpp src/rt/CompTxt.cpp
-	src/rt/CompNum.cpp src/rt/BufXFile.cpp src/rt/PlatAudio.cpp src/rt/Widget.cpp
+	src/rt/CompNum.cpp src/rt/BufXFile.cpp src/rt/Widget.cpp
 	src/rt/Exec.cpp src/rt/ExecIco.cpp src/rt/ExecMap.cpp src/rt/ExecPic.cpp src/rt/ExecSpr.cpp src/rt/ExecMus.cpp src/rt/ExecTxt.cpp src/rt/ExecLog.cpp src/rt/ExecSnd.cpp src/rt/ExecNum.cpp src/rt/ExecCom.cpp
 	src/rt/Main.cpp src/rt/MainFrm.cpp src/rt/BufD3D.cpp src/rt/D3NO.cpp src/rt/PlatRes.cpp src/rt/ExecNoNet.cpp src/rt/PlatFont.cpp src/rt/VMem.cpp src/rt/PlatAudioDecode.cpp
 	src/rt/SoftGL.cpp src/rt/GLFixed.cpp src/rt/FxGLES.cpp src/rt/D3GL0.cpp src/rt/D3GL1.cpp src/rt/D3GL2.cpp src/rt/D3DXPort.cpp
 )
 
-# The platform backend: headless (no window, virtual time, scripted input) is the first one; SDL2 comes for Linux, Windows and Android.
-set(PET_BACKEND "headless" CACHE STRING "platform backend: headless")
+# The platform backend: headless (no window, virtual time, scripted input; for tests) or sdl2 (window, keyboard, mouse, sound, hardware 3D
+# for Linux and Windows; the native Android backend comes separately).
+#   cmake -DPET_BACKEND=sdl2 [-DSDL2_INCLUDE_DIR=.../include/SDL2 -DSDL2_LIBRARY=.../libSDL2.so]
+set(PET_BACKEND "headless" CACHE STRING "platform backend: headless | sdl2")
+set(PET_EXTRA_LIBS "")
 if(PET_BACKEND STREQUAL "headless")
-	list(APPEND PET_CORE_SOURCES src/rt/PlatHeadless.cpp src/rt/PlatGLEgl.cpp)
+	list(APPEND PET_CORE_SOURCES src/rt/PlatHeadless.cpp src/rt/PlatGLEgl.cpp src/rt/PlatAudio.cpp)
+elseif(PET_BACKEND STREQUAL "sdl2")
+	list(APPEND PET_CORE_SOURCES src/rt/PlatSDL.cpp src/rt/PlatAudioSDL.cpp src/rt/PlatGLSDL.cpp)
+	if(SDL2_INCLUDE_DIR AND SDL2_LIBRARY)
+		set(PET_SDL_INCLUDE ${SDL2_INCLUDE_DIR})
+		set(PET_EXTRA_LIBS ${SDL2_LIBRARY})
+	else()
+		find_package(SDL2 CONFIG REQUIRED)
+		if(TARGET SDL2::SDL2)
+			set(PET_EXTRA_LIBS SDL2::SDL2)
+		else()
+			set(PET_SDL_INCLUDE ${SDL2_INCLUDE_DIRS})
+			set(PET_EXTRA_LIBS ${SDL2_LIBRARIES})
+		endif()
+	endif()
+else()
+	message(FATAL_ERROR "PET_BACKEND must be headless or sdl2")
 endif()
 
 add_library(petcore STATIC ${PET_CORE_SOURCES})
@@ -31,7 +50,19 @@ add_library(petcore STATIC ${PET_CORE_SOURCES})
 set_source_files_properties(src/rt/PlatFont.cpp PROPERTIES COMPILE_DEFINITIONS PET_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fonts")
 target_include_directories(petcore PUBLIC src/rt)
 target_compile_options(petcore PRIVATE -fpermissive -w)
+if(PET_BACKEND STREQUAL "sdl2")
+	target_compile_definitions(petcore PRIVATE PET_BACKEND_MESSAGES=1)
+	if(PET_SDL_INCLUDE)
+		target_include_directories(petcore PRIVATE ${PET_SDL_INCLUDE})
+	endif()
+	target_link_libraries(petcore PUBLIC ${PET_EXTRA_LIBS})
+endif()
 
-# The headless runner of the tests
-add_executable(peterrt src/peterrt/main.cpp)
-target_link_libraries(peterrt petcore ${CMAKE_DL_LIBS})
+# The runner of the tests (headless) or the player (sdl2)
+if(PET_BACKEND STREQUAL "sdl2")
+	add_executable(peter src/peterrt/main.cpp)
+	target_link_libraries(peter petcore ${CMAKE_DL_LIBS})
+else()
+	add_executable(peterrt src/peterrt/main.cpp)
+	target_link_libraries(peterrt petcore ${CMAKE_DL_LIBS})
+endif()

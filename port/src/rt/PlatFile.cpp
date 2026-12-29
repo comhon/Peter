@@ -169,10 +169,12 @@ DWORD PlatTicks()
 	return (DWORD)(PlatClockNs() / 1000000LL);
 }
 
+#ifndef PET_BACKEND_MESSAGES			// a backend with a window (PlatSDL.cpp) shows the messages in a box
 void PlatMessage(const char* title, const char* text)
 {
 	fprintf(stderr, "%s: %s\n", title, text);
 }
+#endif
 
 // the built-in data (filled in when the runtime needs them, see PlatRes.cpp when it exists)
 
@@ -815,6 +817,7 @@ BOOL PlatTextDialog(const char*, const char*, const char*, const char*, const ch
 
 void PlatEnumFonts(CString& list) { list.Empty(); }
 
+#ifndef PET_BACKEND_MESSAGES
 int PlatMessageBox(const char* text, const char* title, int flags)
 {
 	fprintf(stderr, "[%s] %s\n", title ? title : "", text ? text : "");
@@ -827,6 +830,7 @@ int PlatMessageBox(const char* text, const char* title, int flags)
 	}
 	return 1;
 }
+#endif
 
 void PlatExit(int code)
 {

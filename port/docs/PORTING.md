@@ -117,13 +117,37 @@ Choose the renderer when running tests:
   line rasterisation rules, the 3D demos of the original distribution all render).
 * The demo programs of the original distribution are test data and are not in this repository.
 
+## Backends and how to build
+
+* **headless** (default, `-DPET_BACKEND=headless`): `peterrt`, no window, virtual clock, scripted input, PPM dumps; used for tests.
+* **sdl2** (`-DPET_BACKEND=sdl2`): `peter`, a window with keyboard, mouse, sound and hardware 3D, for Linux and Windows.
+
+      cmake -S port -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DPET_BACKEND=sdl2
+      # without the SDL2 development files in the usual places:
+      #   -DSDL2_INCLUDE_DIR="<dir>/include/SDL2" -DSDL2_LIBRARY=<path>/libSDL2.so
+      cmake --build build
+      build/peter program.exe
+
+  `PlatSDL.cpp`: the window (the client area is the display buffer; the user can resize it, the runtime scales its picture as it did
+  in Windows), the keys (SDL to Windows virtual keys, typed text to the code page of the program), the mouse, the timer, message boxes.
+  `PlatAudioSDL.cpp`: the queue of mixed buffers played by the audio thread.  `PlatGLSDL.cpp`: a context on a hidden window,
+  rendering into a frame buffer object, read back and shown as the 3D picture of the display (`PlatOverlay`); `PETER_GL=compat|core|es`
+  chooses the kind (default compatibility, then core, then ES), `PETER_GL=off` switches the hardware off.
+  Tests on a virtual display: `Xvfb :99 &`, `DISPLAY=:99 SDL_AUDIODRIVER=disk SDL_DISKAUDIOFILE=out.raw build/peter prog.exe`,
+  `PETER_SDLDUMP=file.ppm` writes the shown picture, `PETER_SDLDEBUG=1` traces the events.
+* SDL makes its own OpenGL context for the window surface unless `SDL_HINT_FRAMEBUFFER_ACCELERATION` is 0; the backend sets it,
+  otherwise the context of the 3D renderer is taken away behind the back of the runtime.
+
+The window icon is the original one of Peter (`Peter250src/Res/Peter4.ico`, rabbit Petrik), made into `PlatIcon.inc` by `tools/mkicon.py`.
+(`peter.png` in the root of the repository is a screenshot of the editor, not an icon; it is the reference for the look of the editor.)
+
 ## Order of work
 
 1. Data layer: strings, buffers, files, compression, JPEG, program loader (`Load.cpp`).  *done*
 2. Compiler of the program to executable items (`Comp*`) and the executor (`Exec*`).  *done*
 3. Headless runner `peterrt`; all demo programs of the distribution run.  *done*
 4. Text, controls (widgets), sound mixer, 3D (software + hardware OpenGL/ES).  *done in the headless backend*
-5. Backends with a window: SDL2 (Linux, Windows) with audio, native Android activity; native OpenGL context for `PlatGLKind() == 0`.
+5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the native Android activity; the first run on Windows.
 6. Original DirectX drivers compiled on Windows; Vulkan back end.
 7. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor and app (Material Design 3).
 
