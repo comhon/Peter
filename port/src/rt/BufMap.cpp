@@ -20,7 +20,7 @@ MAPDATA*	EmptyMapData =	NULL;
 void InitMap()
 {
 #pragma warning ( disable: 4127)				// hlášení - konstantní podmínka
-	ASSERT(SIZEOFMAPITEM == 8);
+	ASSERT(SIZEOFMAPITEM == sizeof(DWORD) + sizeof(CIcon));
 #pragma warning ( default: 4127)				// hlášení - konstantní podmínka
 	EmptyMapData = (MAPDATA*)MemGet(SIZEOFMAPDATA + SIZEOFMAPITEM);
 	EmptyMapData->Refer = 1;			// počet referencí

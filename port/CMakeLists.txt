@@ -16,9 +16,19 @@ set(PET_CORE_SOURCES
 	src/rt/CompPic.cpp src/rt/CompSnd.cpp src/rt/CompSpr.cpp src/rt/CompTxt.cpp
 	src/rt/CompNum.cpp src/rt/BufXFile.cpp src/rt/PlatAudio.cpp src/rt/Widget.cpp
 	src/rt/Exec.cpp src/rt/ExecIco.cpp src/rt/ExecMap.cpp src/rt/ExecPic.cpp src/rt/ExecSpr.cpp src/rt/ExecMus.cpp src/rt/ExecTxt.cpp src/rt/ExecLog.cpp src/rt/ExecSnd.cpp src/rt/ExecNum.cpp src/rt/ExecCom.cpp
-	src/rt/Main.cpp src/rt/MainFrm.cpp src/rt/BufD3D.cpp src/rt/D3NO.cpp src/rt/PlatRes.cpp
+	src/rt/Main.cpp src/rt/MainFrm.cpp src/rt/BufD3D.cpp src/rt/D3NO.cpp src/rt/PlatRes.cpp src/rt/ExecNoNet.cpp
 )
+
+# The platform backend: headless (no window, virtual time, scripted input) is the first one; SDL2 comes for Linux, Windows and Android.
+set(PET_BACKEND "headless" CACHE STRING "platform backend: headless")
+if(PET_BACKEND STREQUAL "headless")
+	list(APPEND PET_CORE_SOURCES src/rt/PlatHeadless.cpp)
+endif()
 
 add_library(petcore STATIC ${PET_CORE_SOURCES})
 target_include_directories(petcore PUBLIC src/rt)
 target_compile_options(petcore PRIVATE -fpermissive -w)
+
+# The headless runner of the tests
+add_executable(peterrt src/peterrt/main.cpp)
+target_link_libraries(peterrt petcore)

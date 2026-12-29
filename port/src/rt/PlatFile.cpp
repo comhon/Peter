@@ -139,11 +139,34 @@ BOOL PlatFileSetSize(void* file, int size)
 	return ftruncate(fileno(f), size) == 0;
 }
 
-DWORD PlatTicks()
+// the clock of the runtime in nanoseconds: the real one, or a virtual one for tests (it moves only when the program waits
+// or asks for the time, so a test runs as fast as it can and always the same)
+static bool VirtualClock = false;
+static __int64 VirtualNs = 1000000000LL;
+
+void PlatClockVirtual(BOOL virt) { VirtualClock = (virt != FALSE); }
+BOOL PlatClockIsVirtual() { return VirtualClock; }
+
+__int64 PlatClockNs()
 {
+	if (VirtualClock)
+	{
+		VirtualNs += 20000;				// asking for the time costs a little
+		return VirtualNs;
+	}
 	struct timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return (DWORD)(ts.tv_sec * 1000ULL + ts.tv_nsec / 1000000ULL);
+	return (__int64)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+}
+
+void PlatClockAdvanceTo(__int64 ns)
+{
+	if (VirtualClock && (ns > VirtualNs)) VirtualNs = ns;
+}
+
+DWORD PlatTicks()
+{
+	return (DWORD)(PlatClockNs() / 1000000LL);
 }
 
 void PlatMessage(const char* title, const char* text)
@@ -738,9 +761,7 @@ BOOL PlatSetLocalTime(const SYSTEMTIME*) { return FALSE; }		// a program must no
 
 __int64 PlatCounter()
 {
-	struct timespec ts;
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return (__int64)ts.tv_sec * 1000000000LL + ts.tv_nsec;
+	return PlatClockNs();
 }
 __int64 PlatCounterFreq() { return 1000000000LL; }
 

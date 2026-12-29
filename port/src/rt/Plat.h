@@ -6,6 +6,12 @@
 // milliseconds from an arbitrary start (monotonic)
 DWORD PlatTicks();
 
+// the clock in nanoseconds; tests use a virtual clock that moves only when the program waits or asks for the time
+__int64 PlatClockNs();
+void PlatClockVirtual(BOOL virt);
+BOOL PlatClockIsVirtual();
+void PlatClockAdvanceTo(__int64 ns);					// virtual clock only
+
 // a message the user has to read (before the program ends)
 void PlatMessage(const char* title, const char* text);
 
