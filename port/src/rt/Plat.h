@@ -223,6 +223,7 @@ void PlatOverlay(int left, int top, int width, int height, const DWORD* pixels);
 
 // the OpenGL of the platform, for the hardware rendering (the functions are the ones of OpenGL 1.0/1.1 or the equivalents of them)
 BOOL PlatGLAvailable();
+int PlatGLKind();										// 0 = OpenGL with the fixed pipeline, 1 = OpenGL ES 2+ (shaders only), 2 = desktop core profile (shaders only)
 BOOL PlatGLOpen(int left, int top, int width, int height, int colorBits, int stencilBits);	// makes the rendering surface (the area of the window) and the context current
 void PlatGLClose();
 void PlatGLSize(int left, int top, int width, int height);

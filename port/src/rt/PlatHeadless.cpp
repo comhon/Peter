@@ -314,14 +314,7 @@ void PlatOverlay(int left, int top, int width, int height, const DWORD* pixels)
 	if (PlatClockIsVirtual()) PlatClockAdvanceTo(PlatClockNs() + 16000000LL);
 }
 
-// no hardware OpenGL without a display
-BOOL PlatGLAvailable() { return FALSE; }
-BOOL PlatGLOpen(int left, int top, int width, int height, int colorBits, int stencilBits) { return FALSE; }
-void PlatGLClose() { }
-void PlatGLSize(int left, int top, int width, int height) { }
-void PlatGLSwap() { }
-void* PlatGLProc(const char* name) { return NULL; }
-
+// the OpenGL of the platform (hardware rendering): PlatGLEgl.cpp
 const DWORD* PlatScreen(int* width, int* height)
 {
 	*width = WinW; *height = WinH;

@@ -10,6 +10,7 @@
 
 #ifndef PET_WIN32_ORIGINAL
 #include "GLApi.h"				// the types and constants of OpenGL (the original had them from <GL/gl.h>)
+#include "GLFixed.h"				// the fixed pipeline of OpenGL 1.x on the platforms with the shaders only
 #endif
 
 /////////////////////////////////////////////////////////////////////////////

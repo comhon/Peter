@@ -472,7 +472,12 @@ void D3GL0SetView()
 {
 	if (!D3GL0Open) return;
 
-	if (D3GL0Soft) SoftGLSetSize(D3DWidth, D3DHeight); else PlatGLSize(D3DLeft, D3DTop, D3DWidth, D3DHeight);
+	if (D3GL0Soft) SoftGLSetSize(D3DWidth, D3DHeight);
+	else
+	{
+		PlatGLSize(D3DLeft, D3DTop, D3DWidth, D3DHeight);
+		if (PlatGLKind() != 0) GLFixedSetSize(D3DWidth, D3DHeight);
+	}
 
 	if (pglViewport != NULL)
 	{
@@ -716,7 +721,17 @@ bool D3GL0InitCont()
 	else
 	{
 		if (!PlatGLOpen(D3DLeft, D3DTop, D3DWidth, D3DHeight, 24, 8)) return false;
-		if (!D3GL0LoadPlat()) { PlatGLClose(); return false; }
+		if (PlatGLKind() != 0)
+		{
+			// a platform with the shaders only: the fixed pipeline of OpenGL 1.x is made by GLFixed
+			if (!GLFixedBind(FxCreateGLES(PlatGLKind() == 2)) || !GLFixedSetSize(D3DWidth, D3DHeight))
+			{
+				GLFixedFree();
+				PlatGLClose();
+				return false;
+			}
+		}
+		else if (!D3GL0LoadPlat()) { PlatGLClose(); return false; }
 	}
 
 	D3GL0Open = true;
@@ -745,7 +760,12 @@ void D3GL0TermCont()
 	if (!D3GL0Open) return;
 	D3GL0Open = false;
 	PlatOverlay(0, 0, 0, 0, NULL);
-	if (D3GL0Soft) SoftGLFree(); else PlatGLClose();
+	if (D3GL0Soft) SoftGLFree();
+	else
+	{
+		if (PlatGLKind() != 0) GLFixedFree();
+		PlatGLClose();
+	}
 }
 #endif // PET_WIN32_ORIGINAL
 

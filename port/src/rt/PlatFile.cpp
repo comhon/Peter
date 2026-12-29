@@ -738,6 +738,22 @@ void PlatLocalTime(SYSTEMTIME* st)
 {
 	struct timespec ts;
 	clock_gettime(CLOCK_REALTIME, &ts);
+	// PETER_TIME=seconds since 1970: a fixed start of the clock (the tests are then repeatable); it goes on with the clock of the program
+	static long long fixedStart = -2;
+	static long long realStart = 0;
+	if (fixedStart == -2)
+	{
+		const char* e = getenv("PETER_TIME");
+		fixedStart = (e && *e) ? atoll(e) : -1;
+		realStart = PlatClockNs();
+	}
+	if (fixedStart >= 0)
+	{
+		// the virtual clock starts at one second, so it is the same in every run
+		long long ns = fixedStart * 1000000000LL + (PlatClockIsVirtual() ? PlatClockNs() - 1000000000LL : PlatClockNs() - realStart);
+		ts.tv_sec = (time_t)(ns / 1000000000LL);
+		ts.tv_nsec = (long)(ns % 1000000000LL);
+	}
 	time_t t = ts.tv_sec;
 	struct tm tmv;
 	localtime_r(&t, &tmv);

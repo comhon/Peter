@@ -9,60 +9,125 @@
 * **No Win32 library and no emulation of one.**  The original code is rewritten against a small interface of our own
   (`src/rt/Plat.h`).  Plain data structures of file formats (BMP, WAV, the header of an `.exe`) are kept, nothing that
   needs an operating system API.
+* **As much of Nemecek's code as possible stays as it was**, so that `git diff` and `git blame` still show the original
+  author and the original lines (see "Keeping the original code visible").
+* 3D has a software renderer, hardware OpenGL (desktop and ES), Direct3D on Windows (the original drivers stay) and, last,
+  Vulkan, all behind the one driver interface of the original (`pD3*` function pointers).
 
 ## Layout
 
-    Peter250src/     the original sources, never modified (reference)
-    port/src/rt/     the runtime (port of Peter250src/Loader): buffers, compiler, executor
+    Peter250src/     the original sources, never modified (reference; on main)
+    port/src/rt/     the runtime: git mv of Peter250src/Loader, then edited (the port)
     port/src/rt/Plat*.{h,cpp}   platform interface and its backends
     port/tools/      import_loader.py (one-shot import), survey.sh / errs.sh (state of the port)
+    port/fonts       Liberation fonts (SIL OFL) for the text rendering
+    port/third_party stb_truetype, dr_mp3 (public domain)
 
-`tools/import_loader.py` copied the Loader sources as UTF-8 with LF line ends; the files are edited by hand from there.
+## Keeping the original code visible
+
+* The runtime files that come from `Peter250src/Loader` are **Windows-1250 with CRLF line ends**, as the author wrote them.
+  `port/.gitattributes` has `* -text`, so git never converts anything.  Edit them with a tool that works on bytes (not an
+  editor that re-encodes), and keep the line ends.
+* Our own files (`Plat*.cpp`, `SoftGL.cpp`, `GLFixed.*`, `FxGLES.cpp`, `D3DXPort.*`, `Widget.*`, `VMem.cpp`, `PetBase.h`,
+  `Plat.h`, `CMakeLists.txt`) are UTF-8 with LF.
+* Changes in an original file are added lines: the original code is switched with
+  `#ifdef PET_WIN32_ORIGINAL ... #else ... portable ... #endif`.  The macro is never defined, so the original lines stay
+  in place, untouched, and blame still points at them.
+* Renames are separate commits that change nothing else (`d980e08` lower-cased the names of the 3D drivers, `a5db885` moved
+  the Loader).  To follow lines across such moves and copies:
+
+      git blame -C -C -C port/src/rt/Exec.cpp
+      git log --follow -p port/src/rt/Exec.cpp
+      git diff main:Peter250src/Loader/Exec.cpp HEAD:port/src/rt/Exec.cpp     # what the port changed in one file
+
+* UTF-8 for future builds is only an idea so far: one isolated re-encode commit (cp1250 to UTF-8, keeping CRLF) listed in
+  `.git-blame-ignore-revs`.  Not done; the files keep their bytes.
 
 ## Decisions
 
 * **Types.**  `PetBase.h` has the integer types of the original (`BYTE`, `WORD`, `DWORD`, `LONG` = 32 bits).  The original
   assumed 32 bit pointers in a few places: `long` became `LONG`, `SIZEOF...DATA` macros that summed field sizes became
-  `sizeof(...)`.  Places that cast pointers to `DWORD`/`int` are being found by the compiler (`-m64`).
-* **Memory.**  The original allocator (own pages over the system heap, 32 bit addresses) is replaced by `malloc`.
+  `sizeof(...)`.
+* **Memory.**  The original allocator (own pages over the system heap, 32 bit addresses) is replaced by `malloc`;
+  `VMem.cpp` has the virtual memory blocks.
 * **Files.**  `CFile` is `FILE*` over `PlatFOpen`, which turns Windows paths (`C:\DIR\FILE.BMP`) into real ones and finds
   files ignoring case.  Programs are read from their `.exe` by the PE section parser in `CBuf::NTHeader/NTSection`.
 * **Resources** (palettes, standard icons, cursors) were in the program file; they are built into the runtime
-  (`PlatResource`).
-* **3D.**  The DirectX 3-8 and OpenGL 1.0/1.1 drivers (`D3DX*`, `D3GL0/1`) are not ported.  The scene description
-  (`BufD3D`) stays; one new driver is written for OpenGL (desktop) / OpenGL ES 2+ (Android) with shaders replacing the fixed
-  pipeline.
-* **Sound.**  The own software mixer of `ExecSnd` is kept; output goes through a platform audio callback.  DirectSound,
-  waveOut, MCI (CD), the mixer API and ACM are dropped.
+  (`PlatRes.cpp`).
+* **Sound.**  The own software mixer of `ExecSnd` is kept; output goes through a platform audio callback
+  (`PlatAudio.cpp`; MS ADPCM, IMA ADPCM and MP3 decoding in `PlatAudioDecode.cpp`).  DirectSound, waveOut, MCI (CD), the
+  mixer API and ACM are dropped.
 * **Not supported** (functions of the language answer "not supported"): COM ports, DDE, DLL calls, DirectPlay and the
   WSA/UDP layer (a socket layer of the platform interface can come later), printers, the registry (replaced by an INI
   style store), CD audio.
-* **Window controls** (buttons, edit boxes, lists, tabs ... that programs can create) were real Win32 controls.  They
-  become widgets drawn by the runtime itself on top of the platform window.
+* **Window controls** (buttons, edit boxes, lists, tabs ... that programs can create) were real Win32 controls.  They are
+  widgets drawn by the runtime itself on top of the platform window (`Widget.cpp`).
 * **Text.**  Strings hold bytes of the code page of the language (1250 for Czech ...).  Conversion and case/collation go
-  through code page tables generated from the standard code pages (`PlatText`), fonts through a bundled TrueType font and a
-  rasteriser instead of GDI.
+  through code page tables generated from the standard code pages (`PlatText`, `tools/gen_codepages.py`), fonts through the
+  bundled Liberation fonts and `stb_truetype` instead of GDI (`PlatFont.cpp`).
 * **Backends.**  `PlatHeadless` (no window; frames to PPM; used by tests and by the comparison with the Pascal
   interpreter `Petr`), SDL2 for Linux and Windows, a native activity (no Java, `hasCode=false`) for Android, so that
   an APK is only a zip with the runtime library, the manifest and the program, which a program on the phone can build.
 
+## 3D
+
+The scene manager (`BufD3D.cpp`) and the drivers of the original keep their structure; a driver fills in the `pD3*` pointers.
+
+| original driver | in the port |
+| --- | --- |
+| `D3GL0` (OpenGL 1.0, immediate mode), `D3GL1` (OpenGL 1.1, arrays, texture objects) | used as they are; they call `pgl*` functions, which the port binds to one of the back ends below |
+| `D3GL2` | a stub in the original, a stub here |
+| `D3DX4`..`D3DX8` (DirectX 3, 5, 6, 7, 8) | original code, compiled only on Windows; on other systems `D3DXPort.cpp` has stubs that report "not available" |
+
+The order in which the original tries the interfaces is kept (DX8, DX7, DX6, GL1, GL0, DX5, DX3), so on Linux and Android
+GL1 is the first that answers.  The device types of the original map to renderers: HAL / TnLHal = hardware,
+MMX / RGB / REF = software.
+
+The back ends behind the `pgl*` functions:
+
+* **Software** (`SoftGL.cpp`, the default): an OpenGL 1.1 of our own on the CPU (matrices, per vertex lighting, clipping,
+  perspective correct textures with mip maps, fog, alpha test, stencil, blending, vertex arrays, texture objects).  Slow
+  (about 1 microsecond per pixel) but exact and the same on every system.  The picture goes over the 2D screen through
+  `PlatOverlay`.
+* **Hardware, fixed pipeline** (`PlatGLKind() == 0`): the platform supplies a real OpenGL 1.1+ compatibility context
+  (Windows, X11 with Mesa/NVIDIA) and the `pgl*` calls go straight to it, as in the original.
+* **Hardware through shaders** (`PlatGLKind() == 1` GLES2, `2` desktop core 3.3): `GLFixed.cpp` is a fixed-function OpenGL
+  front end (state tracking, Begin/End, vertex arrays, conversion of all primitives to triangles/lines/points), and
+  `FxGLES.cpp` is its back end: generated shaders (lighting, colour material, texture environment, fog, alpha test) per
+  state combination.  This is what Android needs and what core-profile systems (macOS, Wayland-only) need.
+* **Planned:** a Vulkan back end for the same `FxBackend` interface (the shaders are generated by the same code).
+
+Platform side (`Plat.h`): `PlatGLAvailable/Open/Close/Size/Swap/Proc/Kind`.  The headless backend gets its context from
+`PlatGLEgl.cpp` (EGL with a pbuffer, libEGL/libGLESv2/libOpenGL loaded with dlopen; Mesa llvmpipe works without a GPU).
+
+Choose the renderer when running tests:
+
+    PETER_GL=es|core|compat|auto   (unset = software only; es/core go through GLFixed + FxGLES, compat is the pass-through)
+    PETER_GLDEBUG=1                shader and GL errors to stderr
+    PETER_GLSTATS=1                triangles and pixels of each presented frame (software)
+
+## Tests
+
+* `peterrt PROGRAM.EXE` runs a program without a window.  Environment: `PETER_FRAMES=n` (stop after n frames),
+  `PETER_DUMP=prefix` and `PETER_DUMP_EVERY=k` (write PPM pictures), `PETER_INPUT=script` (keys, characters and mouse by
+  tick), `PETER_AUDIO_DUMP`, `PETER_REALTIME=1` (the real clock instead of the virtual one), `PETER_TIME=seconds since 1970`
+  (the program sees this date and time, so a program that seeds its random numbers from the clock is repeatable).
+* Run the same demo with a fixed `PETER_TIME` twice and the pictures are identical; run it with `PETER_GL=es|core|compat` and
+  it is the software picture with an average difference below 1 of 255 (the wire frame lines of DESCRIPT differ by the
+  line rasterisation rules, the 3D demos of the original distribution all render).
+* The demo programs of the original distribution are test data and are not in this repository.
+
 ## Order of work
 
-1. Data layer: strings, buffers, files, compression, JPEG, program loader (`Load.cpp`).  <- here
-2. Compiler of the program to executable items (`Comp*`) and the executor (`Exec*`) without windows, sound and 3D.
-3. Headless runner `peterrt` that runs a program for N frames and writes the pictures; compare with the originals.
-4. Display, input, timer (SDL2 backend), audio, window controls.
-5. 3D driver.
-6. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor.
+1. Data layer: strings, buffers, files, compression, JPEG, program loader (`Load.cpp`).  *done*
+2. Compiler of the program to executable items (`Comp*`) and the executor (`Exec*`).  *done*
+3. Headless runner `peterrt`; all demo programs of the distribution run.  *done*
+4. Text, controls (widgets), sound mixer, 3D (software + hardware OpenGL/ES).  *done in the headless backend*
+5. Backends with a window: SDL2 (Linux, Windows) with audio, native Android activity; native OpenGL context for `PlatGLKind() == 0`.
+6. Original DirectX drivers compiled on Windows; Vulkan back end.
+7. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor and app (Material Design 3).
 
-## State of the sources (tools/survey.sh counts compiler errors per file; 0 = compiles with g++ -m64)
+## Not ported yet
 
-Compile (and are in CMakeLists.txt): `Memory`, `File`, `PlatFile`, `PlatText`, `Bitmap`, `Compress`, `JPEG` (stb_image instead of
-the IJG library), `Load`, all `Buf*` except `BufD3D`/`BufXFile`, all `Comp*` except `CompNum`, `ExecIco`, `ExecMap`,
-`ExecPic`, `ExecSpr`.
-
-Errors left: `CompNum` 56, `BufXFile` 7, `BufD3D` 79, `ExecMus` 54, `ExecTxt` 98, `ExecLog` 99, `ExecSnd` 142, `Main` 145,
-`MainFrm` 287, `ExecNum` 369, `ExecCom` 601, `Exec` 834.  These are the files with the windows, files, time, sound and
-3D calls; they are what the next rounds are about.
-
-Not ported (the originals stay in `Peter250src/Loader`): DirectX drivers `D3DX4..8`, `D3GL0/1`, `TRIANGLE`, `Stubs.c`, `Trans.c`.
+Console mode rendering, MIDI (`PlatMusic*` are stubs), cursors from icons, the editor.  `Peter.dsp` and `Resource.rc` of the
+original are kept for reference.

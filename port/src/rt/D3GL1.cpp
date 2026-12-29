@@ -96,6 +96,7 @@ static bool D3GL1LoadPlat()
 		SoftGLBind11();
 		return true;
 	}
+	if (PlatGLKind() != 0) return true;		// GLFixed has set the functions together with the ones of OpenGL 1.0
 	struct { const char* name; void** proc; } tab[] =
 	{
 		{ "glArrayElement", (void**)&pglArrayElement },
