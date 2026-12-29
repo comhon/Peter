@@ -593,11 +593,11 @@ bool CIcon::SaveFile(CString jmeno)
 	DeComp();
 
 // otevøení souboru
-	HANDLE hFile = ::CreateFile(jmeno, GENERIC_WRITE,
-		0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	CFile file;
+	file.Name(jmeno);
 
 // test, zda byl soubor vytvoøen
-	if (hFile == INVALID_HANDLE_VALUE)
+	if (!file.Create())
 	{
 		return false;
 	}
@@ -670,19 +670,18 @@ bool CIcon::SaveFile(CString jmeno)
 	}
 
 // uložení souboru
-	DWORD write;
-	BOOL result = ::WriteFile(hFile, buf, size, &write, NULL);
+	BOOL result = file.Write(buf, size);
 
 // uzavøení souboru
-	::CloseHandle(hFile);
+	file.Close();
 
 // zrušení bufferu
 	MemFree(buf);
 
 // pøi chybì zrušení ikony
-	if (!result || (write != (DWORD)size))
+	if (!result)
 	{
-		::DeleteFile(jmeno);
+		file.Delete();
 		return false;
 	}
 
@@ -694,30 +693,9 @@ bool CIcon::SaveFile(CString jmeno)
 /////////////////////////////////////////////////////////////////////////////
 // vytvoøení ikony WINDOWS
 
-HICON CIcon::HIcon()
+void* CIcon::HIcon()
 {
-// není ikona vytvoøena?
-	if (pData->HIcon == NULL)
-	{
-
-// pøíprava jména pøechodného souboru
-		CString name;
-		name.TempName();
-
-// uložení ikony do souboru
-		if (SaveFile(name))
-		{
-
-// vytvoøení ikony
-			pData->HIcon = ::ExtractIcon(hInstance, name, 0);
-
-// chyba
-			if ((int)pData->HIcon == 1) pData->HIcon = NULL;
-
-// zrušení pøechodného souboru
-			::DeleteFile(name);
-		}
-	}
+// (the icon of a window: the platform layer makes it from the data of the icon when it needs it)
 	return pData->HIcon;
 }
 
@@ -725,115 +703,9 @@ HICON CIcon::HIcon()
 /////////////////////////////////////////////////////////////////////////////
 // vytvoøení kurzoru myši
 
-HCURSOR CIcon::Cursor()
+void* CIcon::Cursor()
 {
-// není kurzor vytvoøen?
-	if (pData->Cursor == NULL)
-	{
-
-// dekomprimace ikony
-		DeComp();
-
-// vytvoøení pracovních bufferù
-		BYTE* src = pData->Data;					// zdrojová adresa dat
-		BYTE* dstAND = (BYTE*)MemGet(ICONSIZE/8);	// maska AND
-		BYTE* dstand = dstAND + (ICONHEIGHT-1)*ICONWIDTH/8;	// adresa poslední linky AND
-		BYTE* dstXOR = (BYTE*)MemGet(ICONSIZE/8);	// maska XOR
-		BYTE* dstxor = dstXOR + (ICONHEIGHT-1)*ICONWIDTH/8; // adresa poslední linky XOR
-		int hotX = ICONWIDTH/2;						// horký bod X
-		int hotY = ICONHEIGHT/2;					// horký bod Y
-
-// cyklus pøes všechny linky
-		for (int i = ICONHEIGHT - 1; i >= 0; i--)
-		{
-
-// cyklus pøes všechny bajty na lince
-			for (int j = ICONWIDTH/8 - 1; j >= 0; j--)
-			{
-
-// pøíprava støadaèù a masky
-				BYTE stradacAND = 0xff;					// støadaè bitù AND
-				BYTE stradacXOR = 0;					// støadaè bitù XOR
-				BYTE maska = 0x80;						// bitová maska bodu
-
-// cyklus pøes bity bajtu
-				for (int k = 7; k >= 0; k--)
-				{
-
-// naètení barvy
-					BYTE barva = *src;
-					src++;
-
-// není prùhledná barva ?
-					if (barva != BackCol)
-					{
-
-// bílá a èerná barva - bìžná barva
-						if (barva >= WhiteCol)
-						{
-							stradacAND ^= maska;		// bude AND
-							if (barva < (StdColors-ColLev))
-							{
-								stradacXOR |= maska;	// bude XOR (bílá barva)
-							}
-						}
-						else
-						{
-
-// žlutá, zelená a modrá barva - horký bod
-							if (barva >= YellowCol - ColLev)
-							{
-								hotX = ICONWIDTH - j*8 - k;
-								hotY = i;
-							}
-
-// èervená a žlutá barva - inverze
-							if (barva <= YellowCol + ColLev)
-							{
-								stradacXOR |= maska;	// bude XOR
-							}
-							
-							else
-							{
-
-// zelená barva - platná data (svìtlá/tmavá), modrá barva - prùhledná
-								if (barva < BlueCol - ColLev)
-								{
-									stradacAND ^= maska;	// bude AND
-									if (((barva - ResCols) % ColLev) < (ColLev/2))
-									{
-										stradacXOR |= maska;	// bude XOR (bílá barva)
-									}
-								}
-							}
-						}
-					}
-
-// posun masky na další bit
-					maska >>= 1;
-				}
-
-// uložení bajtu (osmice bodù)
-				*dstand = stradacAND;
-				dstand++;
-				*dstxor = stradacXOR;
-				dstxor++;
-
-			}
-
-// posun adresy na další linku
-			dstand -= 2*ICONWIDTH/8;
-			dstxor -= 2*ICONWIDTH/8;
-		}
-
-// vytvoøení kurzoru
-		pData->Cursor = ::CreateCursor(hInstance, hotX, hotY, ICONWIDTH, ICONHEIGHT, dstAND, dstXOR);
-		ASSERT(pData->Cursor != NULL);
-
-// zrušení bufferù
-		MemFree(dstAND);
-		MemFree(dstXOR);
-	}
+// (the mouse cursor made from the icon: the platform layer makes it from the data of the icon when it needs it)
 	return pData->Cursor;
 }
 

@@ -133,3 +133,35 @@ BOOL PlatResource(int id, const char* type, const BYTE** data, int* size)
 void PlatDestroyIcon(void* icon) {}
 void PlatDestroyCursor(void* cursor) {}
 void PlatSoundFree(void* buffer) {}
+
+int PlatString(int id, char* buf, int size) { buf[0] = 0; return 0; }
+
+void PlatTempName(char* buf, int size)
+{
+	snprintf(buf, size, "/tmp/PETXXXXXX");
+	int fd = mkstemp(buf);
+	if (fd >= 0) close(fd);
+}
+
+int PlatGetCwd(char* buf, int size)
+{
+	if (getcwd(buf, size) == NULL) { buf[0] = 0; return 0; }
+	return (int)strlen(buf);
+}
+
+int PlatFileSize(void* file)
+{
+	FILE* f = (FILE*)file;
+	if (f == NULL) return -1;
+	long pos = ftell(f);
+	if (fseek(f, 0, SEEK_END) != 0) return -1;
+	long size = ftell(f);
+	fseek(f, pos < 0 ? 0 : pos, SEEK_SET);
+	return (int)size;
+}
+
+// TODO: MS ADPCM, IMA ADPCM and MP3 (the original asked the Windows codecs for it)
+BOOL PlatAudioDecode(int format, const BYTE* data, int size, int sizeHead, BYTE** out, int* outSize, int* rate, int* channels, int* bits)
+{
+	return FALSE;
+}

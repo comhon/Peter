@@ -260,7 +260,8 @@ void CSound::LoadFile()
 // pøeskoèení záhlaví ID3
 		if (((*(DWORD*)&hd) & 0xffffff) == '3DI')
 		{
-			for (int ii = 3000; ii > 0; ii--)
+			int ii;
+			for (ii = 3000; ii > 0; ii--)
 			{
 				int off = FileReadOff;
 
@@ -300,7 +301,7 @@ void CSound::LoadFile()
 
 // pøíprava velikosti souboru
 			FileReadOff = oldoff;
-			size = ::GetFileSize(FileReadHandle, NULL) - FileReadOff;
+			size = PlatFileSize(FileReadHandle) - FileReadOff;
 			if (size < 0) size = 0;
 
 // vytvoøení bufferu souboru
@@ -402,7 +403,7 @@ void CSound::LoadFile()
 
 // pøíprava velikosti souboru
 			FileReadOff = oldoff;
-			size = ::GetFileSize(FileReadHandle, NULL) - FileReadOff;
+			size = PlatFileSize(FileReadHandle) - FileReadOff;
 			if (size < 0) size = 0;
 
 // vytvoøení bufferu souboru
@@ -903,92 +904,22 @@ void _fastcall CSound::DeComp()
 // pokud je již PCM, nic se neprovede
 	if (Format() == WAVE_FORMAT_PCM) return;
 
-// standardní cílový formát
-	WAVEFORMATEX wf;
-	wf.wFormatTag = WAVE_FORMAT_PCM;
-	wf.nChannels = 2;
-	wf.nSamplesPerSec = 22050;
-	wf.wBitsPerSample = 16;
-	wf.cbSize = 0;
+// dekódování provede platforma (ADPCM, MP3 ...); pøi chybì zùstane zvuk beze zmìny
+	BYTE* buf = NULL;
+	int bytes = 0, rate = 0, chan = 0, bits = 0;
+	if (!PlatAudioDecode(Format(), DataData(), Size(), SizeHead(), &buf, &bytes, &rate, &chan, &bits)) return;
 
-// doporuèený cílový formát
-	::acmFormatSuggest(
-		NULL,								// handle proudu
-		(WAVEFORMATEX*)DataData(),			// popisovaè formátu zdroje
-		&wf,								// popisovaè formátu cíle
-		sizeof(WAVEFORMATEX),				// velikost popisovaèe formátu cíle
-		ACM_FORMATSUGGESTF_WBITSPERSAMPLE |	// je požadováno 16 bitù na vzorek
-		ACM_FORMATSUGGESTF_WFORMATTAG);		// je požadován formát PCM
-
-// korekce cílového formátu
-	if (wf.nChannels != 2) wf.nChannels = 1;
-	if (wf.wBitsPerSample != 8) wf.wBitsPerSample = 16;
-	wf.nBlockAlign = (WORD)(wf.nChannels * (wf.wBitsPerSample/8));
-	wf.nAvgBytesPerSec = wf.nSamplesPerSec * wf.nBlockAlign;
-
-// otevøení konverzního proudu
-	HACMSTREAM has;
-
-	if (::acmStreamOpen(
-		&has,								// handle proudu
-		NULL,								// handle ovladaèe ACM
-		(WAVEFORMATEX*)DataData(),			// popisovaè formátu zdroje
-		&wf,								// popisovaè formátu cíle
-		NULL,								// popisovaè filtru
-		0,									// není callback funkce pro hlášení
-		0,									// data pro callback funkci
-		ACM_STREAMOPENF_NONREALTIME)		// pøíznaky konverze
-		!= 0) return;
-
-// urèení velikosti bufferu
-	int size = (Size() - SizeHead()) * 4;
-	::acmStreamSize(has, Size() - SizeHead(), (DWORD*)&size, ACM_STREAMSIZEF_SOURCE);
-
-// vytvoøení bufferu pro cíl konverze
-	BYTE* buf = (BYTE*)MemGet(size);
-
-// záhlaví proudu
-	ACMSTREAMHEADER ash;
-	MemFill(&ash, sizeof(ash), 0);
-	ash.cbStruct = sizeof(ACMSTREAMHEADER);
-	ash.pbSrc = DataData() + SizeHead();
-	ash.cbSrcLength = Size() - SizeHead();
-	ash.pbDst = buf;
-	ash.cbDstLength = size;
-
-// inicializace záhlaví proudu
-	::acmStreamPrepareHeader(has, &ash, 0);
-
-// provedení konverze
-	MMRESULT res = ::acmStreamConvert(has, &ash, 0);
-
-// deinicializace záhlaví proudu
-	::acmStreamUnprepareHeader(has, &ash, 0);
-
-// uzavøení konverzního proudu
-	::acmStreamClose(has, 0);
-
-// pokud probìhla konverze v poøádku, použijí se nová data
-	if (res == 0)
-	{
-		Detach();
-		pData = (SOUNDDATA*)MemGet(SIZEOFSOUNDDATA);
-		pData->Refer = 1;
-		pData->Size = ash.cbDstLengthUsed;
-		pData->Samples = wf.nSamplesPerSec;
-		pData->Format = WAVE_FORMAT_PCM;
-		pData->Channels = (short)wf.nChannels;
-		pData->Bits = (short)wf.wBitsPerSample;
-		pData->SizeHead = 0;
-		pData->DSBuffer = NULL;
-		pData->Data = buf;
-	}
-
-// jinak se zruší cílový buffer
-	else
-	{
-		MemFree(buf);
-	}
+	Detach();
+	pData = (SOUNDDATA*)MemGet(SIZEOFSOUNDDATA);
+	pData->Refer = 1;
+	pData->Size = bytes;
+	pData->Samples = rate;
+	pData->Format = WAVE_FORMAT_PCM;
+	pData->Channels = (short)chan;
+	pData->Bits = (short)bits;
+	pData->SizeHead = 0;
+	pData->DSBuffer = NULL;
+	pData->Data = buf;
 }
 
 

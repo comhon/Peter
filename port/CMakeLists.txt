@@ -8,15 +8,13 @@ set(CMAKE_CXX_EXTENSIONS ON)
 
 # Sources that compile (the list grows as the files are ported; tools/survey.sh shows the state of all of them).
 set(PET_CORE_SOURCES
-	src/rt/Memory.cpp
-	src/rt/File.cpp
-	src/rt/PlatFile.cpp
-	src/rt/BufInt.cpp
-	src/rt/BufReal.cpp
-	src/rt/BufList.cpp
-	src/rt/BufMap.cpp
-	src/rt/BufMus.cpp
-	src/rt/BufSprt.cpp
+	src/rt/Memory.cpp src/rt/File.cpp src/rt/PlatFile.cpp src/rt/PlatText.cpp
+	src/rt/Bitmap.cpp src/rt/Compress.cpp src/rt/JPEG.cpp src/rt/Load.cpp
+	src/rt/BufInt.cpp src/rt/BufReal.cpp src/rt/BufList.cpp src/rt/BufMap.cpp src/rt/BufMus.cpp src/rt/BufSprt.cpp
+	src/rt/BufText.cpp src/rt/BufIcon.cpp src/rt/BufPic.cpp src/rt/BufSnd.cpp src/rt/Bufwin.cpp
+	src/rt/Comp.cpp src/rt/CompCom.cpp src/rt/CompIco.cpp src/rt/CompLog.cpp src/rt/CompMap.cpp src/rt/CompMus.cpp
+	src/rt/CompPic.cpp src/rt/CompSnd.cpp src/rt/CompSpr.cpp src/rt/CompTxt.cpp
+	src/rt/ExecIco.cpp src/rt/ExecMap.cpp src/rt/ExecPic.cpp src/rt/ExecSpr.cpp
 )
 
 add_library(petcore STATIC ${PET_CORE_SOURCES})

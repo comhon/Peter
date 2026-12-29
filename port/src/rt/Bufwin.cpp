@@ -102,12 +102,7 @@ void _fastcall CBufWin::Del(const int index)
 		item->Picture.Term();
 		MemFree(item->PictureData);
 
-		if ((item->FontBrush != StdBrushBtn) &&
-			(item->FontBrush != StdBrushWindow) &&
-			(item->FontBrush != NULL))
-		{
-			::DeleteObject(item->FontBrush);
-		}
+		item->FontBrush = NULL;				// (the brushes of the original were GDI objects)
 
 		FreeFont(item->Font);				// uvolnìní fontu
 
