@@ -41,6 +41,11 @@ void* MemSize(void* adr, int size);
 /////////////////////////////////////////////////////////////////////////////
 // zmìna velikosti bufferu prvkù (zadává se reference na ukazatel a poèet prvkù)
 
+// The element of a growing buffer: the buffer pointer is read after the index has been calculated, because the calculation may
+// move the buffer (data[NewItem()] reads the pointer first with the current C++ rules, the original compiler did it the other
+// way round).
+template <class T> inline T& GrowAt(T*& base, int index) { return base[index]; }
+
 #define MemBuf(adr, items)	*((void**)&adr) = MemSize((void*)adr, (items) * sizeof(adr[0]))
 
 
