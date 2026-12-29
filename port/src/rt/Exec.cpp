@@ -139,14 +139,14 @@ int		FileTextNLen = 10;		// délka textu s pevnou délkou
 bool	FileTextUnicode = false; // text je v kódu UNICODE
 
 CString	FileRead;				// jméno souboru pro ètení
-HANDLE	FileReadHandle = NULL;	// handle souboru pro ètení (NULL=není)
+void*	FileReadHandle = NULL;	// handle souboru pro ètení (NULL=není)
 int		FileReadOff = 0;		// offset v souboru pro ètení
 BYTE*	FileReadBuf = NULL;		// buffer pro ètení
 int		FileReadBufOff = 0;		// offset bufferu pro ètení
 int		FileReadBufN = 0;		// poèet bajtù v bufferu pro ètení
 
 CString	FileWrite;				// jméno souboru pro zápis
-HANDLE	FileWriteHandle = NULL;	// handle souboru pro zápis (NULL=není)
+void*	FileWriteHandle = NULL;	// handle souboru pro zápis (NULL=není)
 int		FileWriteOff = 0;		// offset v souboru pro zápis
 BYTE*	FileWriteBuf = NULL;	// buffer pro zápis
 int		FileWriteBufOff = 0;	// offset bufferu pro zápis
@@ -163,9 +163,6 @@ __int64	DiskFreeUser = 0;		// volné místo uživatele (z funkce GetDiskSpace)
 // konzola
 bool	ConsoleOn = false;		// pøíznak režimu konzoly
 bool	NewConsole = false;		// byla vytvoøena nová konzola
-HANDLE	ConIn = INVALID_HANDLE_VALUE;	// handle pro vstup z konzoly
-HANDLE	ConOut = INVALID_HANDLE_VALUE;	// handle pro výstup na konzolu
-HANDLE	ConErr = INVALID_HANDLE_VALUE;	// handle pro chybový výstup na konzolu
 
 // joystick
 int		JoystickNext[MAXJOYSTICK];	// èítaè do dalšího testu (musí být < 0)
@@ -200,141 +197,25 @@ int		ButtonEsc = -1;				// tlaèítko pro Esc
 
 int		StdColorBtnText;			// systémová barva textu tlaèítek
 int		StdColorBtnFace;			// systémová barva podkladu tlaèítek
-HBRUSH	StdBrushBtn;				// štìtec pozadí tlaèítek
+void*	StdBrushBtn;				// štìtec pozadí tlaèítek
 
 int		StdColorWindowText;			// systémová barva textu editoru
 int		StdColorWindow;				// systémová barva podkladu editoru
-HBRUSH	StdBrushWindow;				// štìtec pozadí editoru
+void*	StdBrushWindow;				// štìtec pozadí editoru
 
 int		StdColorHighlightText;		// systémová barva textu kurzoru
 int		StdColorHighlight;			// systémová barva pozadí kurzoru
-HBRUSH	StdBrushHighlight;			// štìtec pozadí kurzoru
+void*	StdBrushHighlight;			// štìtec pozadí kurzoru
 
 // správce fontù
 int			FontNext = FONTTABSTD;	// index pøíštího volného fontu k uložení
 FONTITEM*	FontTab = NULL;			// tabulka fontù
-HFONT		FontDefault = NULL;		// implicitní systémový font (pøi chybì fontù)
+void*		FontDefault = NULL;		// implicitní systémový font (pøi chybì fontù)
 CString		UserFont(_T("Impact"));	// uživatelský font
 CString		FontList;				// seznam systémových fontù
 
 // DirectPlay
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-
-bool	Coinit = false;				// probìhla inicializace COM knihovny
-
-LPDIRECTPLAY3A	DirectPlay	= NULL;	// objekt DirectPlay3 (NULL=není)
-
-CString	DirectPlayConnects;			// seznam spojení DirectPlay
-int		DirectPlayConnectsNum = 0;	// poèet spojení DirectPlay (0=není inicializován)
-CString	DirectPlayConnectsAkt;		// aktivní spojení (prázdné = nevybráno)
-int		DirectPlayConnectsAktN = -1; // aktivní spojení (-1 = není)
-void**	DirectPlayConnectsConn = NULL;	// tabulka informací spojení
-int		NextDirectPlayInit = 0;		// èítaè do pøíštího pokusu o otevøení DirectPlay
-CString ForDPlay1(" pro DirectPlay");	// rušený text 1
-CString ForDPlay2(" for DirectPlay");	// rušený text 2
-CString ForDPlay3(" für DirectPlay");	// rušený text 3
-
-CString	DirectPlayGames;			// seznam her DirectPlay
-int		DirectPlayGamesNum = 0;		// poèet her DirectPlay
-CString	DirectPlayGamesAkt;			// aktivní hra (prázdné = nevybráno)
-int		DirectPlayGamesAktN = -1;	// aktivní hra (-1 = není nebo není zatím pøihlášena)
-GUID	DirectPlayGamesAktGuid;		// GUID aktivní hry
-GUID*	DirectPlayGamesGuid = NULL;	// tabulka GUID her
-int		DirectPlayGamesTime = 0;	// èítaè pro aktualizaci seznamu her
-DWORD	DirectPlayGamesParam[4];	// parametry hry (15 bitù èíslo + 0x4000, 16. bit = pøíznak)
-bool	DirectPlayGamesHost = false;// poèítaè je hostitelem
-int		DirectPlayPlayersMax = 0;	// maximální poèet hráèù (0 = neomezeno)
-int		DirectPlayGamesParamTime = 0; // èítaè pro aktualizaci parametrù hry
-
-#define MAXDIRECTPLAYERS 1024		// maximální poèet hráèù
-CString	DirectPlayPlayers;			// seznam hráèù DirectPlay
-int		DirectPlayPlayersNum = 0;	// poèet hráèù DirectPlay (bez zrušených)
-CString	DirectPlayPlayersAkt;		// aktivní hráè (prázdné = není)
-int		DirectPlayPlayersAktN = -1;	// aktivní hráè (-1 = není)
-DPID	DirectPlayPlayersAktID;		// ID aktivního hráèe
-bool	DirectPlayPlayersAktCreate = false; // hráè byl vytvoøen
-int		DirectPlayPlayersSize = 0;	// velikost tabulky hráèù (= poèet hráèù vèetnì zrušených)
-CString* DirectPlayPlayersNames = NULL;	// tabulka jmen hráèù (prázdný text = nepoužito)
-DPID*	DirectPlayPlayersID = NULL; // tabulka ID hráèù
-int		DirectPlayPlayersTime = 0;	// èítaè pro aktualizaci seznamu hráèù
-bool	DirectPlayPlayersIDErr = false; // chyba duplikace identifikaèního èísla hráèe - nutné zmìnit
-
-BYTE*	DirectPlayDataOut = NULL;	// datový blok výstupních dat (první 2 bajty = odesílatel)
-int		DirectPlayDataOutM = 1024;	// velikost bufferu vstupních dat
-int		DirectPlayDataOutN = 2;		// velikost výstupních dat
-
-BYTE*	DirectPlayDataIn = NULL;	// datový blok vstupních dat (první 2 bajty = odesílatel)
-int		DirectPlayDataInN = 0;		// velikost vstupních dat
-int		DirectPlayDataInO = 0;		// offset ètení ze vstupních dat
-
-// WSA 1.1 rozhraní pro DirectPlay a UDP
-WSASTARTUP	pWSAStartup = NULL;		// funkce "WSAStartup"
-WSACLEANUP	pWSACleanup = NULL;		// funkce "WSACleanup"
-WSAGETHOSTNAME	pWSAGetHostName = NULL;// funkce "gethostname"
-WSAGETHOSTBYNAME pWSAGetHostByName = NULL;// funkce "gethostbyname"
-WSAINET_NTOA pWSAInetNtoa = NULL;	// funkce "inet_ntoa"
-
-// rozšíøení pro UDP
-WSASOCKET pWSASocket = NULL;			// funkce "socket"
-WSAHTONS pWSAhtons = NULL;				// funkce "htons" (pøevede WORD èíslo portu - na PC prohodí bajty)
-WSASETSOCKOPT pWSASetSockOpt = NULL;	// funkce "setsockopt"
-WSABIND pWSABind = NULL;				// funkce "bind"
-WSACLOSESOCKET pWSACloseSocket = NULL;	// funkce "closesocket"
-WSASENDTO pWSASendTo = NULL;			// funkce "sendto"
-WSARECVFROM pWSARecvFrom = NULL;		// funkce "recvfrom"
-WSAINETADDR pWSAInetAddr = NULL;		// funkce "inet_addr"
-WSASELECT pWSASelect = NULL;			// funkce "select"
-
-// knihovna WSA
-HINSTANCE WSALibrary = NULL;		// WSA knihovna
-bool	Wsaload = false;			// knihovna WSA byla naèítána
-bool	Wsainit = false;			// knihovna WSA 1.1 úspìšnì inicializována
-bool	Wsainit2 = false;			// rozšíøení pro UDP úspìšnì inicializováno
-WSADATA	Wsadata;					// data knihovny WSA
-CString	HostIP(_T("0.0.0.0"));		// IP adresa poèítaèe
-int		HostIPValid = 0;			// èítaè platnosti IP adresy poèítaèe (je-li > 0)
-
-EXTERN_C GUID DirectPlayGuidData = {
-	'rteP',							// (4) identifikátor typu dat "Petr"
-	0,								// (2) identifikátor 1
-	0,								// (2) identifikátor 2
-	{0,0,0,0xc0,0x6c,0x47,6,0x65}	// (8) identifikátor 3 (pouze první 2 bajty, ostatní nemìnit)
-};
-
-GUID*	DirectPlayGuid = &DirectPlayGuidData;		// identifikace
-CString	DirectPlayGuidText;			// identifikaèní text pro DirectPlay
-
-// porty (není u MINI verze)
-COMITEM*	Coms;					// tabulky portù
-int			ComAkt = 0;				// aktivní port
-
-// mixer (není u MINI verze)
-int		MixDevN = 0;				// poèet mixážních zaøízení
-int		MixDevA = -1;				// aktivní mixážní zaøízení (-1=není)
-CString	MixDevT;					// víceøádkový seznam mixážních zaøízení
-MIXDEV*	MixDev = NULL;				// seznam mixážních zaøízení
-HMIXER	MixDevH = NULL;				// handle mixeru (NULL=není)
-
-int		MixDest = 0;				// poèet cílových signálù mixeru
-int		MixLineN = 0;				// poèet signálù mixeru
-MIXLINE* MixLine = NULL;			// seznam signálù (na zaèátku jsou cílové)
-CString	MixLineDT;					// víceøádkový seznam cílových signálù
-CString	MixLineST;					// víceøádkový seznam zdrojových signálù
-int		MixLineDA = -1;				// aktivní cílový signál (-1=žádný)
-int		MixLineSA = -1;				// aktivní zdrojový signál cílového signálu (-1=jen cílový)
-int		MixLineA = -1;				// aktivní signál absolutnì (v tabulce) (-1=není)
-
-int		MixCtrlN = 0;				// poèet ovládacích prvkù signálu
-MIXCTRL* MixCtrl = NULL;			// seznam ovládacích prvkù
-CString	MixCtrlT;					// víceøádkový seznam ovládacích prvkù
-int		MixCtrlA = -1;				// aktivní ovládací prvek (-1=není)
-int		MixChannel = -1;			// nastavovaný kanál (-1=všechny)
-
-int		MixValN = 0;				// poèet hodnot prvku (0=není seznam hodnot)
-CString* MixVal = NULL;				// buffer jmen ovládacích prvkù
-CString	MixValT;					// seznam hodnot prvku seznamu
-int		MixValA = 0;				// aktivní prvek seznamu (-1=není)
+// (DirectPlay, WSA/UDP, serial ports and the mixer are not in the port)
 
 // obsluha DDE
 CString		DDEDefApp;				// implicitní jméno aplikace pro DDE
@@ -375,13 +256,6 @@ int			REGKey = 1;				// skupina registrù (1=CURRENT_USER, 2=LOCAL_MACHINE)
 CString		REGSubkey(_T("Software\\")); // jméno klíèe
 CString		REGValue(_T("Config"));	// jméno položky
 
-// UDP
-SOCKET		UDPSocket = INVALID_SOCKET;	// UDP soket (INVALID_SOCKET = není)
-SOCKADDR_IN	UDPSendAddr;			// vysílací adresa UDP
-SOCKADDR_IN	UDPRecAddr;				// pøijímací adresa UDP
-SOCKADDR_IN	UDPRecRecAddr;			// pøijatá adresa UDP
-char*		UDPRecBuf = NULL;		// pøijímací buffer UDP
-int			UDPRecBufSize = 512;	// velikost pøijímacího bufferu UDP
 
 /***************************************************************************\
 *																			*
@@ -451,2219 +325,16 @@ void DDEAppListTerm()
 /////////////////////////////////////////////////////////////////////////////
 // naètení seznamu aplikací a témat
 
+
 void DDEAppListLoad()
-{
-// zrušení seznamu aplikací
-	DDEAppListTerm();
+{ }
 
-// zjištìní seznamu aplikací a témat
-	DDEAppLoad = true;
-	::SendMessage((HWND)-1, WM_DDE_INITIATE, (WPARAM)MainFrame, NULL);
-	DDEAppLoad = false;
-}
+void DirectPlayUninit() { }
+void COMUninit() { }
+void WSADeinitialize() { }
+void CloseUDP() { }
+void MixCtrlTerm() { }
 
-/***************************************************************************\
-*																			*
-*								obsluha mixeru								*
-*																			*
-\***************************************************************************/
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace seznamu mixážních zaøízení (vrací TRUE=OK)
-
-bool MixDevInit()
-{
-	if (MixDevN == 0)
-	{
-
-// zjištìní poètu mixážních zaøízení
-		int i = ::mixerGetNumDevs();
-		if (i <= 0)
-		{
-			return false;
-		}
-		MixDevN = i;
-
-// vytvoøení bufferu mixážních zaøízení
-		MIXDEV* md = (MIXDEV*)MemGet(MixDevN * sizeof(MIXDEV));
-		MixDev = md;
-
-// naètení informací o jednotlivých mixážních zaøízení
-		MIXERCAPS mc;
-
-		for (i = 0; i < MixDevN; i++)
-		{
-			::mixerGetDevCaps(i, &mc, sizeof(mc));
-
-			md->Dest = mc.cDestinations;
-
-			md->Name.Init(mc.szPname);
-
-			MixDevT += md->Name;
-			MixDevT += 13;
-			MixDevT += 10;
-		}
-
-// otevøení implicitního mixeru
-		if (!MixDevSet(0)) return false;
-	}
-
-	return true;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// pøidání linky do seznamu linek
-
-void MixAddLine(MIXERLINE* ml)
-{
-// vytvoøení nové položky
-	MixLineN++;
-	MixLine = (MIXLINE*)MemSize(MixLine, MixLineN*sizeof(MIXLINE));
-	MIXLINE* item = &MixLine[MixLineN-1];
-
-// naètení jména linky
-	item->Name.Init(ml->szName);
-	if (item->Name.IsEmpty())
-	{
-		item->Name.Term();
-		item->Name.Init(ml->szShortName);
-	}
-
-// cílový signál
-	item->Dest = ml->dwDestination;
-
-// zdrojový signál (pro cílový je = -1)
-	item->Source = ml->dwSource;
-
-// identifikátor signálu
-	item->LineID = ml->dwLineID;
-
-// typ signálu
-	item->Type = ml->dwComponentType;
-
-// poèet kanálù (nesmí být <= 0!)
-	item->Channels = ml->cChannels;
-	if (item->Channels < 1) item->Channels = 1;
-
-// poèet zdrojù
-	item->Sources = ml->cConnections;
-
-// poèet ovládacích prvkù
-	item->Controls = ml->cControls;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// zrušení bufferu hodnot prvku
-
-void MixValTerm()
-{
-	for (int i = MixValN-1; i >= 0; i--)
-	{
-		MixVal[i].Term();
-	}
-	MixValN = 0;
-	MemFree(MixVal);
-	MixVal = NULL;
-	MixValT.Empty();
-	MixValA = 0;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// zrušení bufferu ovládacích prvkù
-
-void MixCtrlTerm()
-{
-	for (int i = MixCtrlN-1; i >= 0; i--)
-	{
-		MixCtrl[i].Name.Term();
-	}
-	MixCtrlN = 0;
-	MemFree(MixCtrl);
-	MixCtrl = NULL;
-	MixCtrlT.Empty();
-	MixCtrlA = -1;
-
-	MixValTerm();
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení aktivního mixeru (vrací TRUE=OK)
-
-bool MixDevSet(int mix)
-{
-// inicializace mixeru
-	if (!MixDevInit()) return false;
-
-// korekce èísla mixeru
-	if ((DWORD)mix >= (DWORD)MixDevN) mix = MixDevN-1;
-
-// test, zda se èíslo mixeru liší
-	if (mix != MixDevA)
-	{
-
-// uzavøení pùvodního mixeru
-		if (MixDevH != NULL)
-		{
-			::mixerClose(MixDevH);
-		}
-
-// zrušení pùvodního bufferu signálù
-		int i;
-		if (MixLineN > 0)
-		{
-			for (i = 0; i < MixLineN; i++)
-			{
-				MixLine[i].Name.Term();
-			}
-			MixLineN = 0;
-		}
-
-		MemFree(MixLine);
-		MixLine = NULL;
-		MixLineDT.Empty();
-		MixLineST.Empty();
-		MixLineDA = -1;
-		MixLineSA = -1;
-		MixLineA = -1;
-
-// zrušení pùvodního bufferu ovládacích prvkù
-		MixCtrlTerm();
-
-// otevøení nového mixeru
-		if (::mixerOpen(&MixDevH, mix, 0, 0, MIXER_OBJECTF_MIXER) != MMSYSERR_NOERROR)
-		{
-			MixDevH = NULL;
-			MixDevA = -1;
-			MixDest = 0;
-			return false;
-		}
-
-// nový mixer je platný
-		MixDevA = mix;
-		MixDest = MixDev[mix].Dest;
-
-// naètení cílových signálù
-		MIXERLINE ml;
-
-		for (i = 0; i < MixDest; i++)
-		{
-			ml.cbStruct = sizeof(ml);
-			ml.dwDestination = i;
-			::mixerGetLineInfo((HMIXEROBJ)MixDevH, &ml, MIXER_GETLINEINFOF_DESTINATION | MIXER_OBJECTF_HMIXER);
-			ml.dwSource = (DWORD)-1;
-			MixAddLine(&ml);
-
-			MixLineDT += MixLine[MixLineN-1].Name;
-			MixLineDT += 13;
-			MixLineDT += 10;
-		}
-		
-// naètení zdrojových signálù
-		for (i = 0; i < MixDest; i++)
-		{
-			int prvni = MixLineN;
-			MixLine[i].SourceI = prvni;
-			int pocet = MixLine[i].Sources;
-
-			for (int j = 0; j < pocet; j++)
-			{
-				ml.cbStruct = sizeof(ml);
-				ml.dwDestination = i;
-				ml.dwSource = j;
-				::mixerGetLineInfo((HMIXEROBJ)MixDevH, &ml, MIXER_GETLINEINFOF_SOURCE | MIXER_OBJECTF_HMIXER);
-				MixAddLine(&ml);
-			}
-		}
-
-// nastavení implicitního cílového signálu
-		MixDstSet(0);
-	}
-
-	return true;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení cílového signálu (-1=žádný)
-
-void MixDstSet(int dst)
-{
-// inicializace mixeru
-	if (!MixDevInit()) return;
-
-// zrušení pùvodních bufferù
-	MixLineST.Empty();
-	MixLineDA = dst;
-	MixLineA = dst;
-	MixLineSA = -1;
-
-// zrušení pùvodního bufferu ovládacích prvkù
-	MixCtrlTerm();
-
-// korekce èísla signálu
-	if ((DWORD)dst >= (DWORD)MixDest)
-	{
-		MixLineDA = -1;
-		MixLineA = -1;
-		return;
-	}
-
-// sestavení seznamu zdrojových signálù
-	int prvni = MixLine[dst].SourceI;
-	int pocet = MixLine[dst].Sources;
-
-	MIXLINE* item = &MixLine[prvni];
-
-	for (int i = 0; i < pocet; i++)
-	{
-		MixLineST += item->Name;
-		MixLineST += 13;
-		MixLineST += 10;
-		item++;
-	}
-
-// implicitní zdrojový signál
-	MixSrcSet(-1);	
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení zdrojového signálu (-1=jen cílový)
-
-void MixSrcSet(int src)
-{
-// zrušení pùvodního bufferu ovládacích prvkù
-	MixCtrlTerm();
-
-// inicializace mixeru
-	MixLineSA = -1;
-	MixLineA = -1;
-	if ((!MixDevInit()) || ((DWORD)MixLineDA >= (DWORD)MixDest)) return;
-
-// korekce èísla signálu
-	int prvni = MixLine[MixLineDA].SourceI;
-	int pocet = MixLine[MixLineDA].Sources;
-
-	if ((DWORD)src >= (DWORD)pocet)
-	{
-		MixLineA = MixLineDA;
-	}
-	else
-	{
-		MixLineSA = src;
-		MixLineA = src + prvni;
-	}
-
-// naètení seznamu ovládacích prvkù
-	MIXLINE* item = &MixLine[MixLineA];
-	pocet = item->Controls;
-	int chan = item->Channels;
-	if (pocet == 0) return;
-	
-	MixCtrl = (MIXCTRL*)MemGet(pocet * sizeof(MIXCTRL));
-	MixCtrlN = pocet;
-
-	MIXERCONTROL* mc = (MIXERCONTROL*)MemGet(pocet * sizeof(MIXERCONTROL));
-	MIXERLINECONTROLS ml;
-	ml.cbStruct = sizeof(MIXERLINECONTROLS);
-	ml.dwLineID = item->LineID;
-	ml.cControls = pocet;
-	ml.cbmxctrl = sizeof(MIXERCONTROL);
-	ml.pamxctrl = mc;
-	::mixerGetLineControls((HMIXEROBJ)MixDevH, &ml, MIXER_GETLINECONTROLSF_ALL | MIXER_OBJECTF_HMIXER);
-
-// úschova parametrù ovládacích prvkù
-	MIXCTRL* d = MixCtrl;
-	MIXERCONTROL* s = mc;
-
-	for (int i = 0; i < pocet; i++)
-	{
-		d->Name.Init(s->szName);
-		if (d->Name.IsEmpty())
-		{
-			d->Name.Term();
-			d->Name.Init(s->szShortName);
-		}
-		MixCtrlT += d->Name;
-		MixCtrlT += 13;
-		MixCtrlT += 10;
-
-		d->ControlID = s->dwControlID;
-		d->Type = s->dwControlType;
-		d->Steps = s->Metrics.cSteps;
-		d->Channels = chan;
-		d->List = s->cMultipleItems;
-		if (((s->fdwControl & MIXERCONTROL_CONTROLF_MULTIPLE) == 0) || (d->List < 1))
-		{
-			d->List = 1;
-		}
-
-		if (s->fdwControl & MIXERCONTROL_CONTROLF_UNIFORM) d->Channels = 1;
-
-		if (s->Bounds.lMinimum < 0)
-		{
-			d->Min = s->Bounds.lMinimum;
-			d->Max = s->Bounds.lMaximum;
-		}
-		else
-		{
-			d->Min = s->Bounds.dwMinimum;
-			d->Max = s->Bounds.dwMaximum;
-		}
-
-		d->Rozsah = d->Max - d->Min;
-		if (d->Rozsah == 0)
-		{
-			d->Rozsah = 1;
-			d->Max = d->Min + 1;
-		}
-
-		if (d->Steps == 0)
-		{
-			d->Inc = 1;
-		}
-		else
-		{
-			d->Inc = d->Rozsah / d->Steps;
-		}
-
-		s++;
-		d++;
-	}
-
-	MemFree(mc);
-
-	MixCtrlSet(0);
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení ovládacího prvku (-1=žádný)
-
-void MixCtrlSet(int ctrl)
-{
-// inicializace mixeru
-	if (!MixDevInit()) return;
-
-// kontrola èísla prvku
-	if ((DWORD)ctrl >= (DWORD)MixCtrlN) ctrl = -1;
-
-// nastavení aktivního prvku
-	MixCtrlA = ctrl;
-
-// zjištìní seznamu hodnot prvku seznamu
-	MixValTerm();
-
-	if (ctrl >= 0)
-	{
-		MIXCTRL* item = &MixCtrl[ctrl];
-
-		if (item->List > 1)
-		{
-			MixValN = item->List;
-			MixVal = (CString*)MemGet(MixValN * sizeof(CString));
-
-			MIXERCONTROLDETAILS_LISTTEXT* dat = (MIXERCONTROLDETAILS_LISTTEXT*)MemGet(
-						MixValN * sizeof(MIXERCONTROLDETAILS_LISTTEXT));
-
-			MIXERCONTROLDETAILS mcd;
-			mcd.cbStruct = sizeof(mcd);
-			mcd.dwControlID = item->ControlID;
-			mcd.cChannels = 1;
-			mcd.cMultipleItems = MixValN;
-			mcd.cbDetails = sizeof(MIXERCONTROLDETAILS_LISTTEXT);
-			mcd.paDetails = dat;
-
-			::mixerGetControlDetails((HMIXEROBJ)MixDevH, &mcd,
-				MIXER_GETCONTROLDETAILSF_LISTTEXT | MIXER_OBJECTF_HMIXER);
-
-			for (int i = 0; i < MixValN; i++)
-			{
-				MixVal[i].Init(dat[i].szName);
-				MixValT += MixVal[i];
-				MixValT += 13;
-				MixValT += 10;
-			}
-		}
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// zjištìní hodnoty ovládacího prvku
-
-double GetMixCtrlVal()
-{
-// inicializace mixeru
-	if (!MixDevInit() || ((DWORD)MixCtrlA >= (DWORD)MixCtrlN)) return 0;
-	MIXCTRL* item = &MixCtrl[MixCtrlA];
-
-// test, zda je seznam
-	bool list = false;
-	if (MixValN > 1) list = true;
-	if (list && ((DWORD)MixValA >= (DWORD)item->List)) return 0;
-
-// test, zda je multikanál
-	bool multi = false;
-	if ((DWORD)MixChannel >= (DWORD)item->Channels) multi = true;
-
-// naètení stavu prvku
-	MIXERCONTROLDETAILS_SIGNED* dat = (MIXERCONTROLDETAILS_SIGNED*)MemGet(
-				item->Channels * item->List * sizeof(MIXERCONTROLDETAILS_SIGNED));
-	MIXERCONTROLDETAILS_SIGNED* data = dat;
-
-	MIXERCONTROLDETAILS mcd;
-	mcd.cbStruct = sizeof(mcd);
-	mcd.dwControlID = item->ControlID;
-	mcd.cChannels = 1;
-	mcd.cMultipleItems = 0;
-
-	if (!multi)
-	{
-		mcd.cChannels = item->Channels;
-		data = &dat[MixChannel * item->List];
-	}
-
-	if (list)
-	{
-		mcd.cMultipleItems = MixValN;
-		data += MixValA;
-	}
-
-	mcd.cbDetails = sizeof(MIXERCONTROLDETAILS_SIGNED); // platí i pro UNSIGNED a BOOLEAN
-	mcd.paDetails = dat;
-
-	if (::mixerGetControlDetails((HMIXEROBJ)MixDevH, &mcd,
-			MIXER_GETCONTROLDETAILSF_VALUE | MIXER_OBJECTF_HMIXER) != MMSYSERR_NOERROR)
-	{
-		data->lValue = 0;
-	}
-
-	double d;
-
-	if (item->Min < 0)
-	{
-		d = data->lValue;
-	}
-	else
-	{
-		d = (DWORD)data->lValue;
-	}
-
-	if ((item->Type & 0x00FF0000) == 0x00010000)	// typ dat BOOLEAN
-	{
-		if (d != 0) d = 1;
-	}
-	else
-	{
-		d = Round((d - item->Min)/item->Inc) * item->Inc / item->Rozsah;
-	}
-
-	MemFree(dat);
-	return d;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení hodnoty ovládacího prvku
-
-void SetMixCtrlVal(double val)
-{
-// inicializace mixeru
-	if (!MixDevInit() || ((DWORD)MixCtrlA >= (DWORD)MixCtrlN)) return;
-	MIXCTRL* item = &MixCtrl[MixCtrlA];
-
-// test, zda je seznam
-	bool list = false;
-	if (MixValN > 1) list = true;
-	if (list && ((DWORD)MixValA >= (DWORD)item->List)) return;
-
-// test, zda je multikanál
-	bool multi = false;
-	if ((DWORD)MixChannel >= (DWORD)item->Channels) multi = true;
-
-// korekce hodnoty
-	if (val > 1) val = 1;
-	if (val < 0) val = 0;
-
-// naètení aktuálního stavu prvku
-	MIXERCONTROLDETAILS_SIGNED* dat = (MIXERCONTROLDETAILS_SIGNED*)MemGet(
-				item->Channels * item->List * sizeof(MIXERCONTROLDETAILS_SIGNED));
-	MIXERCONTROLDETAILS_SIGNED* data = dat;
-	
-	MIXERCONTROLDETAILS mcd;
-	mcd.cbStruct = sizeof(mcd);
-	mcd.dwControlID = item->ControlID;
-	mcd.cChannels = 1;
-	mcd.cMultipleItems = 0;
-
-	if (!multi)
-	{
-		mcd.cChannels = item->Channels;
-		data = &dat[MixChannel * item->List];
-	}
-
-	if (list)
-	{
-		mcd.cMultipleItems = MixValN;
-		data += MixValA;
-	}
-
-	mcd.cbDetails = sizeof(MIXERCONTROLDETAILS_SIGNED); // platí i pro UNSIGNED a BOOLEAN
-	mcd.paDetails = dat;
-
-	if (::mixerGetControlDetails((HMIXEROBJ)MixDevH, &mcd,
-				MIXER_GETCONTROLDETAILSF_VALUE | MIXER_OBJECTF_HMIXER) != MMSYSERR_NOERROR)
-	{
-		data->lValue = 0x7fffffff;
-	}
-
-// výpoèet aktuálního a požadovaného kroku
-	double d;
-
-	if (item->Min < 0)
-	{
-		d = data->lValue;
-	}
-	else
-	{
-		d = (DWORD)data->lValue;
-	}
-
-	int stary;
-	int novy;
-
-	if ((item->Type & 0x00FF0000) == 0x00010000)	// typ dat BOOLEAN
-	{
-		stary = 0;
-		if (d != 0) stary = 1;
-
-		novy = 0;
-		if (val > 0.5) novy = 1;
-
-		if (list && ((item->Type & 0xFF000000) == 0x70000000)) // typ dat SINGLE SELECT
-		{
-			if (novy == 0) stary = 0;
-			if ((novy == 1) && (stary == 0))
-			{
-				MIXERCONTROLDETAILS_SIGNED* x = dat;
-				if (!multi)
-				{
-					x = &dat[MixChannel * item->List];
-				}
-
-				for (int i = 0; i < item->List; i++)
-				{
-					x->lValue = 0;
-					x++;
-				}
-			}
-		}
-	}
-	else
-	{
-		stary =  Round((d - item->Min)/item->Inc);
-		novy = Round(val * item->Rozsah / item->Inc);
-	}
-
-// nastavení nového stavu, pokud se liší
-	if (stary != novy)
-	{
-		if ((item->Type & 0x00FF0000) == 0x00010000)	// typ dat BOOLEAN
-		{
-			data->lValue = novy;
-		}
-		else
-		{
-			data->lValue = Round(novy * item->Inc + item->Min);
-		}
-
-		::mixerSetControlDetails((HMIXEROBJ)MixDevH, &mcd,
-				MIXER_SETCONTROLDETAILSF_VALUE | MIXER_OBJECTF_HMIXER);
-	}
-
-	MemFree(dat);
-}
-
-/***************************************************************************\
-*																			*
-*								Obsluha portù								*
-*																			*
-\***************************************************************************/
-
-/////////////////////////////////////////////////////////////////////////////
-// uzavøení portu (i=platný index)
-
-void ComClose(int i)
-{
-	COMITEM* item = Coms + i;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		::CloseHandle(file);
-		item->File = INVALID_HANDLE_VALUE;
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// naètení DCB aktivního portu
-
-void GetComDCB()
-{
-// adresa popisovaèe portu
-	COMITEM* item = Coms + ComAkt;
-	DCB* dcb = &(item->Dcb);
-	dcb->DCBlength = sizeof(DCB);
-	HANDLE file = item->File;
-
-// naètení DCB portu
-	if ((file == INVALID_HANDLE_VALUE) ||
-		!::GetCommState(file, dcb))
-	{
-		MemFill(dcb, sizeof(DCB), 0);
-		dcb->BaudRate = 1200;
-		dcb->ByteSize = 8;
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení DCB aktivního portu
-
-void SetComDCB()
-{
-// adresa popisovaèe portu
-	COMITEM* item = Coms + ComAkt;
-	DCB* dcb = &(item->Dcb);
-	dcb->DCBlength = sizeof(DCB);
-	HANDLE file = item->File;
-
-// zápis DCB portu
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		if (dcb->StopBits)
-		{
-			if (dcb->ByteSize <= 5)
-			{
-				dcb->StopBits = ONE5STOPBITS;
-			}
-			else
-			{
-				dcb->StopBits = TWOSTOPBITS;
-			}
-		}
-
-		::PurgeComm(file, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR | PURGE_RXCLEAR);
-		::SetCommState(file, dcb);
-		GetComDCB();
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// vyslání bajtu na komunikaèní port
-
-void ComSend(BYTE data)
-{
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		switch (item->Dcb.ByteSize)
-		{
-		case 5:
-			data &= 0x1f;
-			break;
-
-		case 6:
-			data &= 0x3f;
-			break;
-
-		case 7:
-			data &= 0x7f;
-			break;
-		}
-
-		DWORD writen;
-
-		::WriteFile(
-			file,		// handle zaøízení
-			&data,		// adresa dat
-			1,			// poèet bajtù k zápisu
-			&writen,	// ukazatel zapsaných dat
-			NULL);		// pøekryv
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// pøíjem bajtu z komunikaèního portu (0=nejsou data)
-
-BYTE ComReceive()
-{
-	BYTE data = 0;
-
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		DWORD readen;
-
-		::ReadFile(
-			file,		// handle zaøízení
-			&data,		// adresa bufferu dat
-			1,			// poèet bajtù k naètení
-			&readen,	// ukazatel naètených dat
-			NULL);		// pøekryv
-
-		switch (item->Dcb.ByteSize)
-		{
-		case 5:
-			data &= 0x1f;
-			break;
-
-		case 6:
-			data &= 0x3f;
-			break;
-
-		case 7:
-			data &= 0x7f;
-			break;
-		}
-	}
-
-	return data;
-}
-
-
-/***************************************************************************\
-*																			*
-*								DirectPlay									*
-*						(v helpu hledat IDirectPlay3::)						*
-*																			*
-\***************************************************************************/
-
-// ------------------------ obsluha pøenosu dat -----------------------------
-
-/////////////////////////////////////////////////////////////////////////////
-// zápis dat do výstupního bufferu
-
-void DirectSendData(BYTE* data, int n)
-{
-// test, zda je platný hráè
-	if (!DirectPlayPlayersAktCreate) return;
-
-// zvýšení velikosti bufferu
-	if ((DirectPlayDataOutN + n) > DirectPlayDataOutM)
-	{
-		DirectPlayDataOutM = (DirectPlayDataOutN + n + 0x400 + 0x3ff) & ~0x3ff;
-		DirectPlayDataOut = (BYTE*)MemSize(DirectPlayDataOut, DirectPlayDataOutM);
-	}
-
-// uložení dat do bufferu
-	MemCopy(DirectPlayDataOut + DirectPlayDataOutN, data, n);
-
-// zvýšení èítaèe dat v bufferu
-	DirectPlayDataOutN += n;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// vyslání bloku dat (-1 = všem)
-
-void DirectSend(int id)
-{
-// test, zda jsou nìjaká data k odeslání
-	if (DirectPlayDataOutN <= 2) return;
-
-// nelze zaslat zprávu sám sobì
-	if (id == DirectPlayPlayersAktN)
-	{
-		DirectPlayDataOutN = 2;
-		return;
-	}
-
-// test, zda je platný hráè
-	if (!DirectPlayPlayersAktCreate) return;
-
-// pøíprava èísla odesílatele
-	*((WORD*)DirectPlayDataOut) = (WORD)DirectPlayPlayersAktN;
-
-// pøíprava èísla pøíjemce
-	DPID dst = DPID_ALLPLAYERS;
-	if (((DWORD)id < (DWORD)DirectPlayPlayersSize) &&
-		DirectPlayPlayersNames[id].IsNotEmpty())
-	{
-		dst = DirectPlayPlayersID[id];
-	}
-
-// odeslání bloku dat
-	DirectPlay->Send(DirectPlayPlayersAktID, dst, 0 /*DPSEND_GUARANTEED*/, DirectPlayDataOut, DirectPlayDataOutN);
-
-// zrušení výstupních dat
-	DirectPlayDataOutN = 2;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// ètení dat ze vstupního bufferu (pøi nedostatku dat doplní nulami)
-
-void DirectReceiveData(BYTE* data, int n)
-{
-// poèet dat k pøenesení
-	int i = DirectPlayDataInN - DirectPlayDataInO;
-	if (i > n) i = n;
-
-// pøenesení platných dat
-	if (i > 0)
-	{
-		MemCopy(data, DirectPlayDataIn + DirectPlayDataInO, i);
-		DirectPlayDataInO += i;
-	}
-
-// vymazání zbytku dat
-	if (n > i)
-	{
-		MemFill(data + i, n - i, 0);
-	}
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// pøíjem bloku dat (-1 = není)
-
-int DirectReceive()
-{
-// test, zda je platný hráè
-	if (!DirectPlayPlayersAktCreate) return -1;
-
-// nulování èítaèe pro aktualizaci parametrù hry (pøijímá se jako systémová zpráva)
-	DirectPlayGamesParamTime = 2*18;
-
-// pøíprava pracovních promìnných
-	DPID src;
-	DPID dst;
-	HRESULT res;
-	DirectPlayDataInN = 1023;
-
-// cyklus ètení, dokud nebude správná velikost bufferu
-	do
-	{
-
-// pøíprava vstupního bufferu (na konci rezerva pro zakonèovací nulu)
-		MemFree(DirectPlayDataIn);
-		DirectPlayDataIn = (BYTE*)MemGet(DirectPlayDataInN + 1);
-
-// naètení zprávy
-		dst = DirectPlayPlayersAktID;
-		res = DirectPlay->Receive(&src, &dst, DPRECEIVE_TOPLAYER, DirectPlayDataIn, (DWORD*)&DirectPlayDataInN);
-
-// pøíjem systémové zprávy
-		if ((res == DP_OK) && (src == DPID_SYSMSG))
-		{
-			DPMSG_GENERIC* msg = (DPMSG_GENERIC*)DirectPlayDataIn;
-			switch(msg->dwType)
-			{
-			case DPSYS_CREATEPLAYERORGROUP:		// vytvoøen nový hráè
-			case DPSYS_DELETEPLAYERFROMGROUP:	// hráè zrušen ze skupiny
-			case DPSYS_DESTROYPLAYERORGROUP:	// hráè zrušen ze hry
-			case DPSYS_SETPLAYERORGROUPDATA:	// zmìnìna data hráèe
-			case DPSYS_SETPLAYERORGROUPNAME:	// zmìnìno jméno hráèe
-				DirectPlayPlayersTime = 0;
-				break;
-
-			case DPSYS_SETSESSIONDESC:			// zmìnìno nastavení hry
-				GetGameDesc();					// znovunaètení parametrù hry
-				break;
-
-			case DPSYS_HOST:					// poèítaè se stává hostitelem
-				DirectPlayGamesHost = true;
-				break;
-			}
-			DirectPlayDataInN = 1023;
-			res = DPERR_BUFFERTOOSMALL;
-		}
-
-// vlastní zpráva se ignoruje
-		if ((res == DP_OK) && (DirectPlayDataInN > 2) && (*(WORD*)DirectPlayDataIn == (WORD)DirectPlayPlayersAktN))
-		{
-			DirectPlayDataInN = 1023;
-			res = DPERR_BUFFERTOOSMALL;
-		}
-
-// pøi malém bufferu opakování
-	} while (res == DPERR_BUFFERTOOSMALL);
-
-// test pøíjmu dat OK
-	if ((res == DP_OK) && (DirectPlayDataInN > 2))
-	{
-		DirectPlayDataIn[DirectPlayDataInN] = 0;	// zakonèovací nula textù
-		DirectPlayDataInO = 2;						// offset ètených dat
-		return *(WORD*)DirectPlayDataIn;			// èíslo odesílatele
-	}
-	else
-	{
-		DirectPlayDataInO = 0;
-		DirectPlayDataInN = 0;
-		return -1;
-	}
-}
-
-
-
-// ------------------------ obsluha seznamu hráèù ---------------------------
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení aktivního hráèe (prázdné = vypnutí)
-
-void SetPlayerAct(CString txt)
-{
-// aktualizace seznamu hráèù (dvakrát kvùli korekci chyby pøekryvu identifikaèního èísla)
-	DirectPlayEnumPlayers();
-	DirectPlayEnumPlayers();
-
-// korekce textu
-	txt.TrimLeft();
-	txt.TrimRight();
-
-// test, zda je zmìna jména
-	if (txt == DirectPlayPlayersAkt) return;
-
-// zrušení starého hráèe
-	if (txt.IsEmpty())
-	{
-		if (DirectPlayPlayersAktCreate)
-		{
-			DirectPlay->DestroyPlayer(DirectPlayPlayersAktID);
-			DirectPlayPlayersNames[DirectPlayPlayersAktN].Empty();
-			DirectPlayPlayersAkt.Empty();
-			DirectPlayPlayersAktN = -1;
-			DirectPlayPlayersAktCreate = false;
-
-			DirectPlayDataOutN = 2;
-			DirectPlayDataInO = 0;
-			DirectPlayDataInN = 0;
-		}
-		return;
-	}
-
-// test, zda je otevøena hra
-	if (DirectPlayGamesAkt.IsEmpty()) return;
-
-// zajištìní jedineènosti jména nového hráèe
-	int n = 2;
-
-	for (int ii = 0; ii < DirectPlayPlayersSize; ii++)
-	{
-		if ((txt == DirectPlayPlayersNames[ii]) && (txt != DirectPlayPlayersAkt))
-		{
-			txt.SetNumObj(n);
-			n++;
-			ii = -1;
-		}
-	}
-
-// test, zda je nutné mìnit jméno po korekci
-	if (txt == DirectPlayPlayersAkt) return;
-
-// pøíprava parametrù hráèe
-	DPNAME name;
-	MemFill(&name, sizeof(DPNAME), 0);
-	name.dwSize = sizeof(DPNAME);
-	name.lpszShortNameA = (LPTSTR)(LPCTSTR)txt;
-
-// pøejmenování hráèe
-	if (DirectPlayPlayersAktCreate)
-	{
-		if (DirectPlay->SetPlayerName(DirectPlayPlayersAktID, &name, DPSET_GUARANTEED) == DP_OK)
-		{
-			DirectPlayPlayersAkt = txt;
-		}
-	}
-
-	else
-	{
-
-// pøíprava identifikaèního kódu hráèe
-		LONG id = 0;
-		for (; id < DirectPlayPlayersSize; id++)
-		{
-			if (DirectPlayPlayersNames[id].IsEmpty()) break;
-		}
-
-// vytvoøení hráèe
-		if (DirectPlay->CreatePlayer(&DirectPlayPlayersAktID, &name, NULL, &id, sizeof(LONG), 0) == DP_OK)
-		{
-			DirectPlayPlayersAktCreate = true;
-			DirectPlayPlayersAkt = txt;
-		}
-	}
-
-// aktualizace seznamu hráèù (opakovanì pro pøípad duplikace èísla)
-	DirectPlayPlayersTime = 0;
-	DirectPlayEnumPlayers();
-	DirectPlayEnumPlayers();
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// callback pro zjištìní seznamu hráèù
-
-BOOL FAR PASCAL EnumPlayersCallback2(
-  DPID dpId,
-  DWORD dwPlayerType,
-  LPCDPNAME lpName,
-  DWORD dwFlags,
-  LPVOID lpContext
-  )
-{
-// pøíprava textu jména hráèe
-	CString txt(lpName->lpszShortNameA);
-	if (txt.IsEmpty()) txt = lpName->lpszLongNameA;
-	txt.TrimLeft();
-	txt.TrimRight();
-	if (txt.IsEmpty()) return TRUE;
-
-// pøíprava a kontrola èísla hráèe
-	LONG id = DirectPlayPlayersSize;
-	DWORD size = sizeof(LONG);
-	DirectPlay->GetPlayerData(dpId, &id, &size, 0);
-	if ((DWORD)id >= (DWORD)MAXDIRECTPLAYERS) return TRUE;
-
-// zvýšení velikosti bufferù
-	if (id >= DirectPlayPlayersSize)
-	{
-		DirectPlayPlayersNames = (CString*)MemSize(DirectPlayPlayersNames, (id + 1) * sizeof(CString));
-		for (; DirectPlayPlayersSize <= id; DirectPlayPlayersSize++)
-		{
-			DirectPlayPlayersNames[DirectPlayPlayersSize].Init();
-		}
-		DirectPlayPlayersID = (DPID*)MemSize(DirectPlayPlayersID, DirectPlayPlayersSize * sizeof(DPID));
-	}
-
-// zvýšení èítaèe platných hráèù
-	DirectPlayPlayersNum++;
-
-// korekce aktivního hráèe
-	if (DirectPlayPlayersAktCreate)
-	{
-
-// test, zda to je aktivní hráè
-		if (dpId == DirectPlayPlayersAktID)
-		{
-			DirectPlayPlayersAkt = txt;
-			DirectPlayPlayersAktN = id;
-
-// kontrola pøekryvu èísel hráèù (korekci provádí hráè s vyšším ID)
-			if (DirectPlayPlayersNames[id].IsNotEmpty() && (DirectPlayPlayersID[id] < dpId))
-			{
-				DirectPlayPlayersIDErr = true;
-			}
-		}
-		else
-		{
-
-// kontrola pøekryvu èísel hráèù (korekci provádí hráè s vyšším ID)
-			if (DirectPlayPlayersNames[id].IsNotEmpty() && 
-				(DirectPlayPlayersID[id] == DirectPlayPlayersAktID) &&
-				(DirectPlayPlayersAktID > dpId))
-			{
-				DirectPlayPlayersIDErr = true;
-			}
-		}
-	}
-
-// uložení parametrù do seznamu
-	DirectPlayPlayersNames[id] = txt;
-	DirectPlayPlayersID[id] = dpId;
-
-	return TRUE;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// seznam hráèù (FALSE=chyba)
-
-bool DirectPlayEnumPlayers()
-{
-// test, zda je seznam ještì platný
-	if (DirectPlayPlayersTime > 0) return true;
-
-// test, zda je vybrána hra
-	if (DirectPlayGamesAkt.IsEmpty()) return false;
-
-// zrušení bufferu jmen a identifikace hráèù
-	for (int i = DirectPlayPlayersSize - 1; i >= 0; i--)
-	{
-		DirectPlayPlayersNames[i].Term();
-	}
-	MemFree(DirectPlayPlayersNames);
-	DirectPlayPlayersNames = NULL;
-	MemFree(DirectPlayPlayersID);
-	DirectPlayPlayersID = NULL;
-	DirectPlayPlayersSize = 0;
-
-// zjištìní hráèù
-	DirectPlayPlayersNum = 0;
-	DirectPlayPlayersAkt.Empty();
-	DirectPlayPlayersAktN = -1;
-	DirectPlayPlayersIDErr = false;
-	DirectPlay->EnumPlayers(NULL, EnumPlayersCallback2, NULL, DPENUMPLAYERS_ALL);
-
-// sestavení textu seznamu jmen hráèù
-	DirectPlayPlayers.Empty();
-	for (i = 0; i < DirectPlayPlayersSize; i++)
-	{
-		DirectPlayPlayers += DirectPlayPlayersNames[i];
-		DirectPlayPlayers += _T(13);
-		DirectPlayPlayers += _T(10);
-	}
-
-// nový èítaè platnosti seznamu
-	if (DirectPlayPlayersNum == 0)
-	{
-		DirectPlayPlayersTime = 2;
-	}
-	else
-	{
-		DirectPlayPlayersTime = 9;
-	}
-
-// hráè byl zrušen ze hry
-	if ((DirectPlayPlayersAktN < 0) && DirectPlayPlayersAktCreate)
-	{
-		DirectPlay->DestroyPlayer(DirectPlayPlayersAktID);
-		DirectPlayPlayersAktCreate = false;
-		DirectPlayDataOutN = 2;
-		DirectPlayDataInO = 0;
-		DirectPlayDataInN = 0;
-	}
-
-// korekce identifikaèního èísla hráèe
-	if (DirectPlayPlayersIDErr)
-	{
-
-// pøíprava nového identifikaèního kódu hráèe
-		LONG id = 0;
-		for (; id < DirectPlayPlayersSize; id++)
-		{
-			if (DirectPlayPlayersNames[id].IsEmpty()) break;
-		}
-
-// zmìna identifikaèního kódu hráèe
-		DirectPlay->SetPlayerData(DirectPlayPlayersAktID, &id, sizeof(LONG), DPSET_GUARANTEED);
-
-// nutná aktualizace
-		DirectPlayPlayersTime = 0;
-	}
-
-	return true;
-}
-
-
-// ------------------------- obsluha seznamu her ----------------------------
-
-
-/////////////////////////////////////////////////////////////////////////////
-// naètení parametrù hry
-
-void GetGameDesc()
-{
-// test, zda je otevøena hra
-	if (DirectPlayGamesAkt.IsEmpty()) return;
-
-// pøíprava bufferu popisovaèe hry
-	DWORD n = sizeof(DPSESSIONDESC2) + 256;
-	DPSESSIONDESC2* dsc = (DPSESSIONDESC2*)MemGet(n);
-	MemFill(dsc, n, 0);
-	dsc->dwSize = sizeof(DPSESSIONDESC2);
-
-// naètení informací o høe
-	if (DirectPlay->GetSessionDesc(dsc, &n) == DP_OK)
-	{
-		DirectPlayGamesParam[0] = dsc->dwUser1;
-		DirectPlayGamesParam[1] = dsc->dwUser2;
-		DirectPlayGamesParam[2] = dsc->dwUser3;
-		DirectPlayGamesParam[3] = dsc->dwUser4;
-		DirectPlayPlayersMax = dsc->dwMaxPlayers;
-	}
-
-// uvolnìní bufferu
-	MemFree(dsc);
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení nových parametrù
-
-void SetGameDesc(DPSESSIONDESC2* dsc)
-{
-// musí být hostitel
-	if (!DirectPlayGamesHost) return;
-
-// korekce maximálního poètu hráèù
-	if (((int)dsc->dwMaxPlayers != 0) && ((int)dsc->dwMaxPlayers < DirectPlayPlayersNum))
-	{
-		dsc->dwMaxPlayers = DirectPlayPlayersNum;
-	}
-
-// test, zda je zmìna dat
-	if (
-		(DirectPlayGamesParam[0] != dsc->dwUser1) ||
-		(DirectPlayGamesParam[1] != dsc->dwUser2) ||
-		(DirectPlayGamesParam[2] != dsc->dwUser3) ||
-		(DirectPlayGamesParam[3] != dsc->dwUser4) ||
-		(DirectPlayPlayersMax != (int)dsc->dwMaxPlayers)
-		)
-	{
-
-// pøíprava záhlaví popisovaèe
-		dsc->dwSize = sizeof(DPSESSIONDESC2);
-		dsc->dwFlags = DPSESSION_MIGRATEHOST;
-		dsc->lpszPasswordA = NULL;
-
-// jméno hry
-		dsc->lpszSessionNameA = (LPTSTR)(LPCTSTR)DirectPlayGamesAkt;
-
-// nastavení parametrù hry
-		if (DirectPlay->SetSessionDesc(dsc, 0) == DP_OK)
-		{
-
-// zplatnìní zmìnìných parametrù
-			DirectPlayGamesParam[0] = dsc->dwUser1;
-			DirectPlayGamesParam[1] = dsc->dwUser2;
-			DirectPlayGamesParam[2] = dsc->dwUser3;
-			DirectPlayGamesParam[3] = dsc->dwUser4;
-			DirectPlayPlayersMax = dsc->dwMaxPlayers;
-		}
-	}
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení max. poètu hráèù (0 = neomezeno)
-
-void SetPlayerMax(int n)
-{
-// test, zda je otevøena hra
-	if (DirectPlayGamesAkt.IsEmpty()) return;
-
-// omezení èíselného údaje
-	if ((n < 0) || (n > 0xfffff)) n = 0;
-
-// popisovaè hry
-	DPSESSIONDESC2 dsc;
-
-// maximální poèet hráèù
-	dsc.dwMaxPlayers = n;
-
-// parametry
-	dsc.dwUser1 = DirectPlayGamesParam[0];
-	dsc.dwUser2 = DirectPlayGamesParam[1];
-	dsc.dwUser3 = DirectPlayGamesParam[2];
-	dsc.dwUser4 = DirectPlayGamesParam[3];
-
-// nastavení nových parametrù
-	SetGameDesc(&dsc);
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení èíselné hodnoty hry (n = rozsah -16384 až +16383, i = index 0 až 7)
-
-void SetGameN(int n, int i)
-{
-// test, zda je otevøena hra
-	if (DirectPlayGamesAkt.IsEmpty()) return;
-
-// omezení èíselného údaje
-	if (n < -0x4000) n = -0x4000;
-	if (n > 0x3fff) n = 0x3fff;
-
-// popisovaè hry
-	DPSESSIONDESC2 dsc;
-
-// maximální poèet hráèù
-	dsc.dwMaxPlayers = DirectPlayPlayersMax;
-
-// parametry
-	dsc.dwUser1 = DirectPlayGamesParam[0];
-	dsc.dwUser2 = DirectPlayGamesParam[1];
-	dsc.dwUser3 = DirectPlayGamesParam[2];
-	dsc.dwUser4 = DirectPlayGamesParam[3];
-
-// nastavení požadovaného parametru
-	WORD* dat = (WORD*)&(dsc.dwUser1) + i;
-	*dat = (WORD)((*dat & 0x8000) | (n + 0x4000));
-
-// nastavení nových parametrù
-	SetGameDesc(&dsc);
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení pøepínaèe hry (i = index 0 až 7)
-
-void SetGameL(bool n, int i)
-{
-// test, zda je otevøena hra
-	if (DirectPlayGamesAkt.IsEmpty()) return;
-
-// popisovaè hry
-	DPSESSIONDESC2 dsc;
-
-// maximální poèet hráèù
-	dsc.dwMaxPlayers = DirectPlayPlayersMax;
-
-// parametry
-	dsc.dwUser1 = DirectPlayGamesParam[0];
-	dsc.dwUser2 = DirectPlayGamesParam[1];
-	dsc.dwUser3 = DirectPlayGamesParam[2];
-	dsc.dwUser4 = DirectPlayGamesParam[3];
-
-// nastavení požadovaného parametru
-	WORD* dat = (WORD*)&(dsc.dwUser1) + i;
-	*dat = (WORD)(*dat & 0x7fff);
-	if (n) *dat = (WORD)(*dat | 0x8000);
-
-// nastavení nových parametrù
-	SetGameDesc(&dsc);
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení aktivní hry (prázdné = vypnutí)
-
-void SetGameAct(CString txt)
-{
-// korekce textu
-	txt.TrimLeft();
-	txt.TrimRight();
-
-// test, zda je zmìna aktivní hry
-	if (txt == DirectPlayGamesAkt) return;
-
-// uzavøení staré hry
-	if (DirectPlayGamesAkt.IsNotEmpty())
-	{
-		SetPlayerAct(EmptyString);
-		DirectPlay->Close();
-		DirectPlayGamesAkt.Empty();
-		DirectPlayGamesAktN = -1;
-	}
-	DirectPlayGamesHost = false;
-
-// opuštìní hry
-	if (txt.IsEmpty()) return;
-
-// test, zda je otevøeno spojení
-	if (DirectPlayConnectsAktN < 0) return;
-
-// zajištìní naètení seznamu her            (zbyteènì požaduje IP i pøi vytváøení hry)
-/*
-	if (DirectPlayGames.IsEmpty())
-	{
-		DirectPlayGamesTime = -1000;
-		DirectPlayEnumGames();
-		if (DirectPlayGamesTime > 3*18) return;
-	}
-*/
-
-// nalezení shodného textu
-	int i;
-	for (i = 0; i < DirectPlayGamesNum; i++)
-	{
-		if (DirectPlayGames.GetLine(i) == txt) break;
-	}
-
-// popisovaè hry
-	DPSESSIONDESC2 dpDesc;
-	MemFill(&dpDesc, sizeof(DPSESSIONDESC2), 0);
-	dpDesc.dwSize = sizeof(DPSESSIONDESC2);
-	dpDesc.guidApplication = *DirectPlayGuid;
-
-// vytvoøení nové hry
-	if (i == DirectPlayGamesNum)
-	{
-		dpDesc.dwFlags = DPSESSION_MIGRATEHOST;
-		dpDesc.lpszSessionNameA = (LPTSTR)(LPCTSTR)txt;
-		dpDesc.dwMaxPlayers = DirectPlayPlayersMax;
-		dpDesc.dwUser1 = DirectPlayGamesParam[0];
-		dpDesc.dwUser2 = DirectPlayGamesParam[1];
-		dpDesc.dwUser3 = DirectPlayGamesParam[2];
-		dpDesc.dwUser4 = DirectPlayGamesParam[3];
-
-		if (DirectPlay->Open(&dpDesc, DPOPEN_CREATE) == DP_OK)
-		{
-			DirectPlayGamesHost = true;
-			DirectPlayGamesAkt = txt;
-			DirectPlayGamesAktGuid = dpDesc.guidInstance;
-			DirectPlayGamesTime = 0;
-		}
-	}
-
-// pøipojení k existující høe
-	else
-	{
-		dpDesc.guidInstance = DirectPlayGamesGuid[i];
-
-		if (DirectPlay->Open(&dpDesc, DPOPEN_JOIN) == DP_OK)
-		{
-			DirectPlayGamesAkt = txt;
-			DirectPlayGamesAktGuid = DirectPlayGamesGuid[i];
-			DirectPlayGamesTime = 0;
-			GetGameDesc();
-		}
-	}
-
-// aktualizace seznamu her (pøi úspìchu) - také pro zastavení vyhledávání her
-	DirectPlayEnumGames();
-}
- 
-
-/////////////////////////////////////////////////////////////////////////////
-// callback pro enumeraci her
-
-BOOL FAR PASCAL EnumSessionsCallback(
-  LPCDPSESSIONDESC2 lpThisSD,
-  LPDWORD lpdwTimeOut,
-  DWORD dwFlags,
-  LPVOID lpContext
-  )
-{
-// pøi chybì již dále neopakovat
-	if ((lpThisSD == NULL) || (dwFlags & DPESC_TIMEDOUT)) return FALSE;
-
-// pøíprava textu jména hry
-	CString txt(lpThisSD->lpszSessionNameA);
-	txt.TrimLeft();
-	txt.TrimRight();
-
-// zajištìní jedineènosti jména
-	int n = 2;
-
-	if (txt.IsEmpty())
-	{
-		txt.SetNumObj(1);
-	}
-
-	for (int ii = 0; ii < DirectPlayGamesNum; ii++)
-	{
-		if (txt == DirectPlayGames.GetLine(ii))
-		{
-			txt.SetNumObj(n);
-			n++;
-			ii = -1;
-		}
-	}
-
-// pøidání textu k seznamu
-	DirectPlayGames += txt;
-	DirectPlayGames += _T(13);
-	DirectPlayGames += _T(10);
-
-// zvýšení èítaèe her
-	int i = DirectPlayGamesNum;
-	DirectPlayGamesNum++;
-	int i2 = DirectPlayGamesNum;
-
-// úschova GUID hry
-	DirectPlayGamesGuid = (GUID*)MemSize(DirectPlayGamesGuid, i2 * sizeof(GUID));
-	DirectPlayGamesGuid[i] = lpThisSD->guidInstance;
-
-// test, zda to je aktivní hra
-	if (DirectPlayGamesAkt == txt)
-	{
-		DirectPlayGamesAktN = i;
-		DirectPlayGamesAktGuid = lpThisSD->guidInstance;
-		DirectPlayGamesParam[0] = lpThisSD->dwUser1;
-		DirectPlayGamesParam[1] = lpThisSD->dwUser2;
-		DirectPlayGamesParam[2] = lpThisSD->dwUser3;
-		DirectPlayGamesParam[3] = lpThisSD->dwUser4;
-		DirectPlayPlayersMax = lpThisSD->dwMaxPlayers;
-	}
-
-	return TRUE;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// seznam her (FALSE=chyba), pøi otevøené høe se zastaví vyhledávání her
-
-bool DirectPlayEnumGames()
-{
-// test, zda je seznam ještì platný
-	if (DirectPlayGamesTime > 0) return true;
-
-// test, zda je vybráno spojení
-	if (DirectPlayConnectsAktN < 0) return false;
-
-// pøíprava popisovaèe
-    DPSESSIONDESC2 dpDesc;
-	MemFill(&dpDesc, sizeof(DPSESSIONDESC2), 0);
-	dpDesc.dwSize = sizeof(DPSESSIONDESC2);
-	dpDesc.guidApplication = *DirectPlayGuid;
-
-// zjištìní her (pøi otevøené høe se bere pouze z cache)
-	DirectPlayGames.Empty();
-	DirectPlayGamesNum = 0;
-	DirectPlayGamesAktN = -1;
-	HRESULT hres = DirectPlay->EnumSessions(&dpDesc, 0, EnumSessionsCallback, NULL,
-//		((DirectPlayGamesTime == -1000) ? 0 : (DirectPlayGamesAkt.IsEmpty() ? DPENUMSESSIONS_ASYNC : DPENUMSESSIONS_STOPASYNC))
-		(DirectPlayGamesAkt.IsEmpty() ? DPENUMSESSIONS_ASYNC : DPENUMSESSIONS_STOPASYNC)
-		| DPENUMSESSIONS_ALL);
-
-// nový èítaè platnosti seznamu
-	if (hres == DPERR_USERCANCEL)
-	{
-// tato hodnota se použije též k rozlišení pøerušení z funkce pro vytvoøení hry
-		DirectPlayGamesTime = 5*18;			// pøerušeno uživatelem
-	}
-	else
-	{
-		if (DirectPlayGamesNum == 0)
-		{
-			DirectPlayGamesTime = 2;		// neúspìch - hned opìt nový pokus
-		}
-		else
-		{
-			DirectPlayGamesTime = 9;		// pøi úspìchu aktualizace opìt za chvíli
-		}
-	}
-
-// doplnìní aktivní hry, pokud nebyla nalezena
-	if (DirectPlayGamesAkt.IsNotEmpty() && (DirectPlayGamesAktN < 0))
-	{
-		DirectPlayGames += DirectPlayGamesAkt;
-		DirectPlayGames += _T(13);
-		DirectPlayGames += _T(10);
-		DirectPlayGamesAktN = DirectPlayGamesNum;
-		DirectPlayGamesNum++;
-		DirectPlayGamesGuid = (GUID*)MemSize(DirectPlayGamesGuid, DirectPlayGamesNum * sizeof(GUID));
-		DirectPlayGamesGuid[DirectPlayGamesAktN] = DirectPlayGamesAktGuid;
-	}
-	return true;
-}
-
-
-// ----------------------- obsluha seznamu spojení --------------------------
-
-/////////////////////////////////////////////////////////////////////////////
-// vypnutí aktivního spojení
-
-void SetConnectActNul()
-{
-// test, zda je otevøeno nìjaké spojení
-	if (DirectPlayConnectsAktN >= 0)
-	{
-// zrušení pøíznaku otevøení spojení
-		DirectPlayConnectsAktN = -1;
-		DirectPlayConnectsAkt.Empty();
-
-// uvolnìní objektu DirectPlay
-		DirectPlayUninit();
-	}
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// vyhledání podøetìzce v seznamu spojení (vše konvertováno na velká písmena)
-// i ...... index nalezeného spojení
-// txt .... zadané jméno spojení
-// sub .... hledaný podøetìzec
-
-void GetConnectSubString(int& i, CString& txt, CString sub)
-{
-// test, zda spojení zatím nebylo nalezeno; test, zda zadaný text obsahuje podøetìzec
-	if ((i == DirectPlayConnectsNum) && (txt.Find(sub) >= 0))
-	{
-		CString txt2;
-
-// cyklus pøes všechna spojení
-		for (i = 0; i < DirectPlayConnectsNum; i++)
-		{
-
-// naètení textu jednoho spojení
-			txt2 = DirectPlayConnects.GetLine(i);
-
-// konverze na velká písmena
-			txt2.UpperCase();
-
-// test, zda obsahuje podøetìzec
-			if (txt2.Find(sub) >= 0) break;
-		}
-	}
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// nastavení aktivního spojení (prázdný text = zrušení)
-
-void SetConnectAct(CString txt)
-{
-// korekce textu
-	txt.TrimLeft();
-	txt.TrimRight();
-
-// prázdný text - zrušení spojení
-	if (txt.IsEmpty())
-	{
-		SetConnectActNul();
-		return;
-	}
-
-// inicializace seznamu spojení
-	if (!DirectPlayConInit()) return;
-
-// nalezení shodného textu
-	int i;
-	for (i = 0; i < DirectPlayConnectsNum; i++)
-	{
-		if (DirectPlayConnects.GetLine(i) == txt) break;
-	}
-
-// hledání bez rozlišení velká/malá písmena
-	if (i == DirectPlayConnectsNum)
-	{
-		txt.UpperCase();
-		CString txt2;
-
-		for (i = 0; i < DirectPlayConnectsNum; i++)
-		{
-			txt2 = DirectPlayConnects.GetLine(i);
-			txt2.UpperCase();
-			if (txt2 == txt) break;
-		}
-
-// hledání podøetìzcù
-		GetConnectSubString(i, txt, _T("IPX"));
-		GetConnectSubString(i, txt, _T("TCP"));
-		GetConnectSubString(i, txt, _T("MODEM"));
-
-// ještì pokus o hledání textu "serial"/"sériov"/"seriov"
-		if (i == DirectPlayConnectsNum)
-		{
-			CString s1("SERIAL");
-			CString s2("SÉRIOV");
-			CString s3("SERIOV");
-
-			if ((txt.Find(s1) >= 0) || (txt.Find(s2) >= 0) || (txt.Find(s3) >= 0))
-			{
-				CString txt2;
-
-				for (i = 0; i < DirectPlayConnectsNum; i++)
-				{
-					txt2 = DirectPlayConnects.GetLine(i);
-					txt2.UpperCase();
-					if ((txt2.Find(s1) >= 0) || (txt2.Find(s2) >= 0) || (txt2.Find(s3) >= 0)) break;
-				}
-			}
-		}
-	}
-
-// zadán neplatný øetìzec - vypnutí spojení
-	if (i == DirectPlayConnectsNum)
-	{
-		SetConnectActNul();
-		return;
-	}
-
-// inicializace spojení (jen je-li zmìnìno)
-	if (i != DirectPlayConnectsAktN)
-	{
-
-// nulování èítaèù pro aktualizaci informací
-		DirectPlayGamesTime = 0;
-		DirectPlayPlayersTime = 0;
-
-// vypnutí starého spojení
-		SetConnectActNul();
-
-// inicializace seznamu spojení (a kontrola platnosti indexu)
-		if (!DirectPlayConInit() || (i >= DirectPlayConnectsNum))
-		{
-			SetConnectActNul();
-			return;
-		}
-
-// inicializace spojení
-		HRESULT hres = DirectPlay->InitializeConnection(DirectPlayConnectsConn[i], 0);
-
-// kontrola úspìšnosti spojení
-		if ((hres != DP_OK) && (hres != DPERR_ALREADYINITIALIZED)) return;
-	}
-
-// úschova aktivního spojení
-	DirectPlayConnectsAkt = DirectPlayConnects.GetLine(i);
-	DirectPlayConnectsAktN = i;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// callback pro enumeraci spojení
-
-BOOL FAR PASCAL EnumConnectionsCallback(
-  LPCGUID lpguidSP,
-  LPVOID lpConnection,
-  DWORD dwConnectionSize,
-  LPCDPNAME lpName,
-  DWORD dwFlags,
-  LPVOID lpContext
-  )
-{
-// pøíprava textu jména spojení
-	CString txt(lpName->lpszShortNameA);
-	if (txt.IsEmpty()) txt = lpName->lpszLongNameA;
-	txt.TrimLeft();
-	txt.TrimRight();
-
-// zrušení textu "pro DirectPlay"
-	if (txt.Right(ForDPlay1.Length()) == ForDPlay1)
-	{
-		txt.Delete(txt.Length() - ForDPlay1.Length());
-	}
-	else
-	{
-		if (txt.Right(ForDPlay2.Length()) == ForDPlay2)
-		{
-			txt.Delete(txt.Length() - ForDPlay2.Length());
-		}
-		else
-		{
-			if (txt.Right(ForDPlay3.Length()) == ForDPlay3)
-			{
-				txt.Delete(txt.Length() - ForDPlay3.Length());
-			}
-		}
-	}
-	txt.TrimRight();
-
-// zajištìní jedineènosti jména
-	int n = 2;
-
-	if (txt.IsEmpty())
-	{
-		txt.SetNumObj(1);
-	}
-
-	for (int ii = 0; ii < DirectPlayConnectsNum; ii++)
-	{
-		if (txt == DirectPlayConnects.GetLine(ii))
-		{
-			txt.SetNumObj(n);
-			n++;
-			ii = -1;
-		}
-	}
-
-// pøidání textu k seznamu
-	DirectPlayConnects += txt;
-
-// pøidání konce øádku
-	DirectPlayConnects += _T(13);
-	DirectPlayConnects += _T(10);
-
-// zvýšení èítaèe spojení
-	int i = DirectPlayConnectsNum;
-	DirectPlayConnectsNum++;
-	int i2 = DirectPlayConnectsNum;
-
-// úschova dat spojení
-	DirectPlayConnectsConn = (void**)MemSize(DirectPlayConnectsConn, i2 * sizeof(void*));
-	DirectPlayConnectsConn[i] = (void*)MemGet(dwConnectionSize);
-	MemCopy(DirectPlayConnectsConn[i], lpConnection, dwConnectionSize);
-
-// pokraèovat v enumeraci
-	return TRUE;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace seznamu spojení (FALSE=chyba)
-
-bool DirectPlayConInit()
-{
-// test,zda je seznam již inicializován
-	if (DirectPlayConnectsNum > 0) return true;
-
-// test, zda je možný nový pokus o otevøení
-	if (NextDirectPlayInit > 0) return false;
-	NextDirectPlayInit = 36;
-
-// inicializace objektu DirectPlay
-	if (!DirectPlayInit()) return false;
-
-// zjištìní seznamu možných spojení
-	if ((DirectPlay->EnumConnections(DirectPlayGuid, EnumConnectionsCallback, NULL, 0) != DP_OK) ||
-		(DirectPlayConnectsNum == 0))
-	{
-		DirectPlayConnects.Empty();
-		DirectPlayConnectsNum = 0;
-		return false;
-	}
-
-// operace OK
-	NextDirectPlayInit = 0;
-	return true;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// uvolnìní seznamu spojení (ukonèí probíhající hru)
-
-void DirectPlayConUninit()
-{
-// test, zda jsou v seznamu nìjaká spojení
-	if (DirectPlayConnectsNum > 0)
-	{
-
-// vypnutí aktivní hry
-		SetGameAct(EmptyString);
-
-// zrušení seznamu her
-		DirectPlayGames.Empty();
-		DirectPlayGamesNum = 0;
-
-// uvolnìní informací o spojeních
-		for (int i = 0; i < DirectPlayConnectsNum; i++)
-		{
-			MemFree(DirectPlayConnectsConn[i]);
-		}
-
-// zrušení seznamu spojení
-		DirectPlayConnects.Empty();
-		DirectPlayConnectsNum = 0;
-
-// zrušení aktivního spojení
-		DirectPlayConnectsAkt.Empty();
-		DirectPlayConnectsAktN = -1;
-	}
-}
-
-
-// --------------------- obsluha objektu DirectPlay -------------------------
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace objektu DirectPlay (FALSE=chyba)
-
-bool DirectPlayInit()
-{
-// test, zda je objekt DirectPlay již vytvoøen
-	if (DirectPlay != NULL) return true;
-
-// inicializace COM knihovny
-	if (!COMInit()) return false;
-
-// vytvoøení rozhranní DirectPlay3A
-	if ((::CoCreateInstance(CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER,
-			IID_IDirectPlay3A, (void**)&DirectPlay) != DP_OK) || (DirectPlay == NULL))
-	{
-		DirectPlay = NULL;
-		return false;
-	}
-	return true;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
-// uvolnìní objektu DirectPlay (nutné pøi zmìnì spojení nebo hry)
-
-void DirectPlayUninit()
-{
-// test, zda je objekt DirectPlay vytvoøen
-	if (DirectPlay != NULL)
-	{
-
-// uvolnìní seznamu spojení
-		DirectPlayConUninit();
-
-// uvolnìní objektu DirectPlay
-		DirectPlay->Release();
-		DirectPlay = NULL;
-	}
-}
-
-
-// ------------------------ obsluha knihovny COM ----------------------------
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace knihovny COM (FALSE=chyba) (zùstává inicializována po celou dobu bìhu programu)
-
-bool COMInit()
-{
-// test, zda je knihovna COM již inicializována
-	if (Coinit) return true;
-
-// inicializace knihovny COM
-	HRESULT res = ::CoInitialize(NULL);
-
-// kontrola operace
-	if ((res != S_OK) && (res != S_FALSE)) return false;
-
-// zapnutí pøíznaku inicializace knihovny
-	Coinit = true;
-	return true;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// uvolnìní knihovny COM (pøi ukonèení programu)
-
-void COMUninit()
-{
-// test, zda je knihovna COM inicializována
-	if (Coinit)
-	{
-
-// uvolnìní pøípadného objektu DirectPlay
-		DirectPlayUninit();
-
-// uvolnìní knihovny COM
-		::CoUninitialize();
-
-// vypnutí pøíznaku inicializace knihovny
-		Coinit = false;
-	}
-}
-
-/***************************************************************************\
-*																			*
-*										UDP									*
-*																			*
-\***************************************************************************/
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace WSA knihovny
-
-void WSAInitialize()
-{
-	// test, zda inicializace již probìhla
-	if (!Wsaload)
-	{
-		// pøíznak pokusu o naètení knihovny
-		Wsaload = true;
-
-		// naètení knihovny WSA verze 1.1
-		WSALibrary = ::LoadLibrary(_T("WSOCK32.DLL"));
-
-		// import funkcí knihovny WSA 1.1 pro DirectPlay
-		if (WSALibrary != NULL)
-		{
-			pWSAStartup = (WSASTARTUP) ::GetProcAddress(WSALibrary, "WSAStartup");
-			pWSACleanup = (WSACLEANUP) ::GetProcAddress(WSALibrary, "WSACleanup");
-			pWSAGetHostName = (WSAGETHOSTNAME) ::GetProcAddress(WSALibrary, "gethostname");
-			pWSAGetHostByName = (WSAGETHOSTBYNAME) ::GetProcAddress(WSALibrary, "gethostbyname");
-			pWSAInetNtoa = (WSAINET_NTOA) ::GetProcAddress(WSALibrary, "inet_ntoa");
-
-			if ((pWSAStartup != NULL) &&
-				(pWSACleanup != NULL) &&
-				(pWSAGetHostName != NULL) &&
-				(pWSAGetHostByName != NULL) &&
-				(pWSAInetNtoa != NULL))
-			{
-				// inicializace knihovny
-				if (pWSAStartup(MAKEWORD(1, 1), &Wsadata) == 0)
-				{
-					Wsainit = true;
-
-					// rozšíøní pro UDP
-					pWSASocket = (WSASOCKET) ::GetProcAddress(WSALibrary, "socket");
-					pWSAhtons = (WSAHTONS) ::GetProcAddress(WSALibrary, "htons");
-					pWSASetSockOpt = (WSASETSOCKOPT) ::GetProcAddress(WSALibrary, "setsockopt");
-					pWSABind = (WSABIND) ::GetProcAddress(WSALibrary, "bind");
-					pWSACloseSocket = (WSACLOSESOCKET) ::GetProcAddress(WSALibrary, "closesocket");
-					pWSASendTo = (WSASENDTO) ::GetProcAddress(WSALibrary, "sendto");
-					pWSARecvFrom = (WSARECVFROM) ::GetProcAddress(WSALibrary, "recvfrom");
-					pWSAInetAddr = (WSAINETADDR) ::GetProcAddress(WSALibrary, "inet_addr");
-					pWSASelect = (WSASELECT) ::GetProcAddress(WSALibrary, "select");
-
-					if ((pWSASocket != NULL) &&
-						(pWSAhtons != NULL) &&
-						(pWSASetSockOpt != NULL) &&
-						(pWSABind != NULL) &&
-						(pWSACloseSocket != NULL) &&
-						(pWSASendTo != NULL) &&
-						(pWSARecvFrom != NULL) &&
-						(pWSAInetAddr != NULL) &&
-						(pWSASelect != NULL))
-					{
-						Wsainit2 = true;
-					}
-
-				}
-			}
-		}
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace WSA 1.1 knihovny (vrací TRUE je-li OK)
-
-bool WSAInitialize1()
-{
-	WSAInitialize();
-	return Wsainit;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace WSA 2.2 knihovny (vrací TRUE je-li OK)
-
-bool WSAInitialize2()
-{
-	WSAInitialize();
-	return Wsainit2;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// inicializace obsluhy UDP (inicializace bufferù)
-
-void InitUDP()
-{
-	// vysílací adresa UDP (INADDR_BROADCAST = (u_long)0xffffffff)
-	MemFill(&UDPSendAddr, sizeof(SOCKADDR_IN), 0);
-	UDPSendAddr.sin_family = AF_INET;
-	UDPSendAddr.sin_port = 0x8813;			// port 5000
-	UDPSendAddr.sin_addr.s_addr = 0x0100007f;	// loop IP adresa INADDR_LOOPBACK "127.0.0.1"
-
-	// pøijímací adresa UDP
-	MemFill(&UDPRecAddr, sizeof(SOCKADDR_IN), 0);
-	UDPRecAddr.sin_family = AF_INET;
-	UDPRecAddr.sin_port = 0x8813;			// port 5000
-	UDPRecAddr.sin_addr.s_addr = 0;			// IP adresa INADDR_ANY = "0.0.0.0"
-
-	// pøijatá adresa UDP
-	MemFill(&UDPRecRecAddr, sizeof(SOCKADDR_IN), 0);
-	UDPRecRecAddr.sin_family = AF_INET;
-	UDPRecRecAddr.sin_port = 0;
-	UDPRecRecAddr.sin_addr.s_addr = 0xffffffff; // IP adresa INADDR_NONE
-
-	// pøijímací buffer UDP
-	UDPRecBuf = (char*)MemGet(16384);		// alokace bufferu
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// otevøení soketu UDP (pøi chybì vrací FALSE)
-
-bool OpenUDP()
-{
-	// test, zda je soket otevøený
-	if (UDPSocket == INVALID_SOCKET)
-	{
-		// inicializace WSA
-		if (WSAInitialize2())
-		{
-			// otevøení UDP soketu
-			UDPSocket = pWSASocket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-			if (UDPSocket != INVALID_SOCKET)
-			{
-				// nastavení timeout vysílaèe
-				int par = 100;
-				pWSASetSockOpt(UDPSocket, SOL_SOCKET, SO_SNDTIMEO, (char*)&par, sizeof(par));
-
-				// nastavení timeout pøijímaèe
-				par = 100;
-				pWSASetSockOpt(UDPSocket, SOL_SOCKET, SO_RCVTIMEO, (char*)&par, sizeof(par));
-
-				// sdílení použití adres
-				par = TRUE;
-				pWSASetSockOpt(UDPSocket, SOL_SOCKET, SO_REUSEADDR, (char*)&par, sizeof(par));
-
-				// povolen broadcast pøenos
-				par = TRUE;
-				pWSASetSockOpt(UDPSocket, SOL_SOCKET, SO_BROADCAST, (char*)&par, sizeof(par));
-
-				// pojmenování soketu pøijímaèe
-				pWSABind(UDPSocket, (sockaddr*)&UDPRecAddr, sizeof(SOCKADDR_IN));
-			}
-		}
-	}
-	return (UDPSocket != INVALID_SOCKET);
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// zavøení soketu UDP
-
-void CloseUDP()
-{
-	if (UDPSocket != INVALID_SOCKET)
-	{
-		pWSACloseSocket(UDPSocket);
-		UDPSocket = INVALID_SOCKET;
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// odeslání UDP paketu
-
-void SendUDP(const void* data, int len)
-{
-	if (WSAInitialize2())
-	{
-		if (OpenUDP())
-		{
-			fd_set fd;
-			fd.fd_count = 1;
-			fd.fd_array[0] = UDPSocket;
-
-			struct timeval to;
-			to.tv_sec = 0;
-			to.tv_usec = 100000;
-
-			int res = pWSASelect(UDPSocket+1, NULL, &fd, NULL, &to);
-			if (res > 0)
-				pWSASendTo(UDPSocket, (const char*)data, len, 0, (SOCKADDR*)&UDPSendAddr, sizeof(SOCKADDR_IN));
-		}
-	}
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// pøíjem UDP paketu (vrací velikost dat v pøijímacím bufferu)
-
-int RecUDP()
-{
-	if (WSAInitialize2())
-	{
-		if (OpenUDP())
-		{
-			fd_set fd;
-			fd.fd_count = 1;
-			fd.fd_array[0] = UDPSocket;
-
-			struct timeval to;
-			to.tv_sec = 0;
-			to.tv_usec = 0;
-
-			int res = pWSASelect(UDPSocket+1, &fd, NULL, NULL, &to);
-			if (res > 0)
-			{
-				int fromlen = sizeof(SOCKADDR_IN);
-				int n = pWSARecvFrom(UDPSocket, UDPRecBuf, UDPRecBufSize, 0,
-							(SOCKADDR*)&UDPRecRecAddr, &fromlen);
-				if (n < 0) n = 0;
-				if (n > (int)UDPRecBufSize) n = UDPRecBufSize;
-				return n;
-			}
-		}
-	}
-	return 0;
-}
-
-/////////////////////////////////////////////////////////////////////////////
-// deinicializace WSA knihovny
-
-void WSADeinitialize()
-{
-	// ukonèení UDP
-	CloseUDP();
-
-	// uvolnìní knihovny WSA
-	if (Wsainit)
-	{
-		pWSACleanup();
-		Wsainit = false;
-		Wsainit2 = false;
-	}
-
-	if (WSALibrary != NULL)
-	{
-		::FreeLibrary(WSALibrary);
-		WSALibrary = NULL;
-		Wsaload = false;
-	}
-}
-
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
 
 
 /***************************************************************************\
@@ -2680,8 +351,7 @@ void DialogOn(bool on)
 	if (on == DialogMode) return;
 	DialogMode = on;
 
-	::InvalidateRect(MainFrame, NULL, TRUE);
-	::UpdateWindow(MainFrame);
+	WidgetInvalidate(NULL);
 }
 
 
@@ -2724,22 +394,7 @@ void WindowNew(int typ, int styl)
 		item->Height -= ICONHEIGHT;
 	}
 
-	item->Wnd = ::CreateWindowEx(
-		WS_EX_CONTROLPARENT | WS_EX_DLGMODALFRAME,		// rozšíøený styl okna
-		MainFrameClass,									// jméno tøídy okna
-		NULL,											// titulek okna
-		WS_BORDER | WS_CAPTION | WS_CLIPCHILDREN | WS_OVERLAPPED |
-			WS_CLIPSIBLINGS	/*| WS_MINIMIZEBOX */| styl,	// styl okna
-		item->Left,										// X
-		item->Top,										// Y
-		item->Width,									// šíøka
-		item->Height,									// výška
-		parent->Wnd,									// rodiè
-		NULL,											// menu
-		hInstance,										// instance
-		NULL);											// parametry
-
-	::SetWindowLong(item->Wnd, 0, WindowID);
+	item->Wnd = WidgetCreate(item, true);
 
 	DialogParent = WindowID;
 	WindowFocus = WindowID;
@@ -2748,15 +403,15 @@ void WindowNew(int typ, int styl)
 
 	InitClientRect(item);
 
-	::SetFocus(item->Wnd);
-	::EnableWindow(parent->Wnd, FALSE);
+	WidgetFocus(item);
+	WidgetEnable(parent, false);
 }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // vytvoøení fontu (nutné uvolnìní pomocí FreeFont)
 
-HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif, bool fixed, int height, double width, double angle)
+void* GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif, bool fixed, int height, double width, double angle)
 {
 // sada znakù
 	DWORD charset = CharSet;
@@ -2793,96 +448,6 @@ HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif
 		}
 	}
 
-// skuteèná výška znakù
-	int height0 = height;
-	if (height <= 0) height0 = 16;
-
-// pøíprava šíøky fontu
-	CString name;
-	double koef;
-
-	if (fixed)
-	{
-		if (serif)
-		{
-			name = UserFont;
-			koef = 0.6;
-		}
-		else
-		{
-			name = _T("Courier New");
-			koef = 0.58;
-		}
-	}
-	else
-	{
-		if (serif)
-		{
-			name = _T("Times New Roman");
-			koef = 0.37;
-		}
-		else
-		{
-			name = _T("Arial");
-			koef = 0.40;
-		}
-	}
-
-	if (fixed && italic)
-	{
-		koef *= 0.9;
-	}
-
-	if (bold) 
-	{
-		if (fixed)
-		{
-			koef *= 0.9;
-		}
-		else
-		{
-			koef *= 1.06;
-		}
-	}
-
-	int width0 = Round(fabs(width) * height0 * koef - 0.1);
-
-// pøepoèet úhlu na desetiny stupnì
-	int angle0 = Round(angle/pi*1800) % 3600;
-
-// vytvoøení fontu
-	HFONT font = ::CreateFont(
-		height0,
-		width0,
-		angle0,
-		angle0,
-		(bold) ? FW_BOLD : FW_NORMAL,
-		italic,
-		underline,
-		strikeout,
-		charset, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-		DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, name);
-
-// druhý pokus, není-li pøítomna správná znaková sada
-	if (font == NULL)
-	{
-		font = ::CreateFont(
-			height0,
-			width0,
-			angle0,
-			angle0,
-			(bold) ? FW_BOLD : FW_NORMAL,
-			italic,
-			underline,
-			strikeout,
-			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE, name);
-	}
-
-// pøi neúspìchu náhradní font
-	if (font == NULL) font = FontDefault;
-	if (font == NULL) return NULL;
-
 // nalezení volné položky k uložení fontu
 	FONTITEM* item;
 	for (i = FONTTABSIZE-FONTTABSTD; i > 0; i--)
@@ -2894,9 +459,8 @@ HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif
 	}
 	
 	item = FontTab + FontNext;
-	if (item->Font != NULL) ::DeleteObject(item->Font);
 
-// uložení informací o fontu
+// uložení informací o fontu (font je urèen indexem v tabulce, vykreslení písma je v platformní vrstvì)
 	item->Bold = bold;
 	item->Italic = italic;
 	item->Underline = underline;
@@ -2906,10 +470,12 @@ HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif
 	item->Height = height;
 	item->Width = width;
 	item->Angle = angle;
-	item->Font = font;
+	item->Font = (void*)(intptr_t)(FontNext + 1);
 	item->CharSet = charset;
 	item->UserFont = UserFont;
 	item->Used = 1;
+
+	void* font = item->Font;
 
 // ukazatel pøíští položky
 	FontNext++;
@@ -2923,7 +489,7 @@ HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout, bool serif
 /////////////////////////////////////////////////////////////////////////////
 // uvolnìní fontu pøidìleného s GetFont
 
-void FreeFont(HFONT font)
+void FreeFont(void* font)
 {
 	if (font == NULL) return;
 
@@ -2948,10 +514,10 @@ void WindowSetFont(WINITEM* item)
 {
 	if ((item->Typ != WINITEM_WINICON) && (item->Typ != WINITEM_WINPIC))
 	{
-		HFONT oldfont = item->Font;
+		void* oldfont = item->Font;
 		item->Font =  GetFont(item->Bold, item->Italic, item->Underline, item->Strikeout,
 					item->Serif, item->Fixed, item->FontHeight, item->FontWidth, item->Angle);
-		::SendMessage(item->Wnd, WM_SETFONT, (WPARAM)item->Font, TRUE);
+		WidgetSetFont(item);
 		FreeFont(oldfont);
 	}
 }
@@ -3017,74 +583,12 @@ void WindowItemNew(int typ, CString& classname, int width, int height, int style
 	}
 
 // vytvoøení prvku
-	item->Wnd = ::CreateWindowEx(
-		0 | exstyle,					// rozšíøený styl
-		classname,						// tøída
-		NULL,							// text
-		WS_CHILD | style,				// styl
-		item->Left,						// X
-		item->Top,						// Y
-		width,							// šíøka
-		height,							// výška
-		parent->Wnd,					// rodiè
-		(HMENU)WindowID,				// identifikace
-		hInstance,						// instance
-		NULL);							// parametry
+	item->Wnd = WidgetCreate(item, false);
 
 // inicializace prvku
 	if (item->Wnd != NULL)
 	{
-		HWND wnd = item->Wnd;
-
-		switch (typ)
-		{
-		case WINITEM_MEMO:
-			::SendMessage(wnd, EM_SETLIMITTEXT, 0, 0);
-			break;
-
-		case WINITEM_RICHMEMO:
-			::SendMessage(wnd, EM_SETTEXTMODE, TM_PLAINTEXT, 0);
-			{
-				PARAFORMAT pf;
-				pf.cbSize = sizeof(PARAFORMAT);
-				pf.dwMask = PFM_TABSTOPS;
-				pf.cTabCount = MAX_TAB_STOPS;
-				for (int i = 0; i < MAX_TAB_STOPS; i++)
-				{
-					pf.rgxTabs[i] = i*960;
-				}
-				::SendMessage(wnd, EM_SETPARAFORMAT, 0, (LPARAM)&pf);
-			}
-			::SendMessage(wnd, EM_SETTEXTMODE, TM_PLAINTEXT, 0);
-
-		case WINITEM_RICHEDIT:
-			::SendMessage(wnd, EM_EXLIMITTEXT, 0, (LPARAM)0x10000000);
-			::SendMessage(wnd, EM_SETEVENTMASK, 0, (LPARAM)ENM_CHANGE); 
-			break;
-
-		case WINITEM_HTRACKBAR:
-		case WINITEM_VTRACKBAR:
-			::SendMessage(wnd, TBM_SETTICFREQ, 10, 0);
-			::SendMessage(wnd, TBM_SETPAGESIZE, 0, 10);
-			::SendMessage(wnd, TBM_SETRANGE, TRUE, MAKELONG(0, 100));
-			if (typ == WINITEM_VTRACKBAR) ::SendMessage(wnd, TBM_SETPOS, TRUE, 100);
-			break;
-
-		case WINITEM_HSCROLLBAR:
-		case WINITEM_VSCROLLBAR:
-			{
-				SCROLLINFO si;
-				si.cbSize = sizeof(SCROLLINFO);
-				si.fMask = SIF_PAGE | SIF_POS | SIF_RANGE;
-				si.nMin = 0;
-				si.nMax = SCROLLRANGE;
-				si.nPage = (SCROLLRANGE+5)/10;
-				si.nPos = 0;
-
-				::SetScrollInfo(wnd, SB_CTL, &si, TRUE);
-			}
-			break;
-		}
+		WidgetInit(item);
 	}
 
 // nastavení fontu
@@ -3118,7 +622,7 @@ void WindowDel(int inx)
 // rušení evidence prvku okna v rodièovském oknì
 	if ((item->Typ != WINITEM_WINDOW) && (item->Typ != WINITEM_WINDOWRO))
 	{
-		::DestroyWindow(item->Wnd);
+		WidgetDestroy(item);
 
 		if (inx == WindowFocus)
 		{
@@ -3146,13 +650,13 @@ void WindowDel(int inx)
 			}
 		}
 
-		::EnableWindow(Win[item->Parent].Wnd, TRUE);
+		WidgetEnable(&Win[item->Parent], true);
 
-		::DestroyWindow(item->Wnd);
+		WidgetDestroy(item);
 		DialogParent = item->Parent;
 		WindowFocus = DialogParent;
 		Win[DialogParent].Disable = false;
-		::SetFocus(Win[DialogParent].Wnd);
+		WidgetFocus(&Win[DialogParent]);
 		ReqClose = false;
 	}
 
@@ -3162,7 +666,7 @@ void WindowDel(int inx)
 // po zrušení všech prvkù návrat focusu na hlavní okno
 	if (Win.Num() == 1)
 	{
-		::SetFocus(MainFrame);
+		WidgetFocus(&Win[0]);
 	}
 }
 
@@ -3204,7 +708,7 @@ void FocusNext()
 
 // nastavení fokusu na prvek
 	WindowFocus = foc;
-	::SetFocus(Win[foc].Wnd);
+	WidgetFocus(&Win[foc]);
 }
 
 
@@ -3251,7 +755,7 @@ void FocusPrev()
 
 // nastavení fokusu na prvek
 	WindowFocus = foc;
-	::SetFocus(Win[foc].Wnd);
+	WidgetFocus(&Win[foc]);
 }
 
 
@@ -3287,7 +791,7 @@ void RadioNext()
 
 		RadioSet(foc);
 		WindowFocus = foc;
-		::SetFocus(Win[foc].Wnd);
+		WidgetFocus(&Win[foc]);
 		break;
 
 	case WINITEM_BUTTON:
@@ -3315,7 +819,7 @@ void RadioNext()
 		} while ((foc != foc0) && (Win[foc].Disable));
 
 		WindowFocus = foc;
-		::SetFocus(Win[foc].Wnd);
+		WidgetFocus(&Win[foc]);
 		break;
 	}
 }
@@ -3341,7 +845,7 @@ void RadioPrev()
 		{
 			RadioSet(foc);
 			WindowFocus = foc;
-			::SetFocus(Win[foc].Wnd);
+			WidgetFocus(&Win[foc]);
 			break;
 		}
 
@@ -3361,7 +865,7 @@ void RadioPrev()
 
 		RadioSet(foc);
 		WindowFocus = foc;
-		::SetFocus(Win[foc].Wnd);
+		WidgetFocus(&Win[foc]);
 		break;
 
 	case WINITEM_BUTTON:
@@ -3387,7 +891,7 @@ void RadioPrev()
 		} while ((foc != foc0) && (Win[foc].Disable));
 
 		WindowFocus = foc;
-		::SetFocus(Win[foc].Wnd);
+		WidgetFocus(&Win[foc]);
 		break;
 	}
 }
@@ -3407,7 +911,7 @@ void RadioSet(int inx)
 	{
 		item->Check = true;;
 		item->Check3 = false;
-		::SendMessage(item->Wnd, BM_SETCHECK, BST_CHECKED, 0);
+		WidgetSetCheck(item, 1);
 
 		while (item->Typ == WINITEM_BUTTONRADIO)
 		{
@@ -3418,7 +922,7 @@ void RadioSet(int inx)
 			{
 				item->Check = false;;
 				item->Check3 = false;
-				::SendMessage(item->Wnd, BM_SETCHECK, BST_UNCHECKED, 0);
+				WidgetSetCheck(item, 0);
 			}
 		}
 
@@ -3431,7 +935,7 @@ void RadioSet(int inx)
 			{
 				item->Check = false;;
 				item->Check3 = false;
-				::SendMessage(item->Wnd, BM_SETCHECK, BST_UNCHECKED, 0);
+				WidgetSetCheck(item, 0);
 			}
 			else
 			{
@@ -3454,100 +958,7 @@ void RadioSet(int inx)
 // aktualizace údajù o joysticku
 
 void AktJoystick(int inx)
-{
-// test, zda jsou údaje platné
-	if (JoystickValid[inx]) return;
-	JoystickValid[inx] = true;
-
-// test, zda je povolena další aktualizace
-	if (JoystickNext[inx] >= 0) return;
-
-// naètení informací o joysticku
-	JOYCAPS jp;
-	JOYINFO ji;
-
-	if ((::joyGetDevCaps(inx, &jp, sizeof(JOYCAPS)) != JOYERR_NOERROR) ||
-		(::joyGetPos(inx, &ji) != JOYERR_NOERROR))
-	{
-
-// pøi chybì vynulování parametrù
-		JoystickX[inx] = 0;
-		JoystickY[inx] = 0;
-		JoystickZ[inx] = 0;
-		Joystick1[inx] = false;
-		Joystick2[inx] = false;
-		Joystick3[inx] = false;
-		Joystick4[inx] = false;
-		JoystickNext[inx] = JOYSTICKTIME;
-		return;
-	}
-
-// souøadnice X
-	int mx = jp.wXmax - jp.wXmin + 1;
-	if (mx <= 2)
-	{
-		JoystickX[inx] = 0;
-	}
-	else
-	{
-		int tx = mx/512;
-		int x = ji.wXpos;
-		if (x < (int)jp.wXmin) x = jp.wXmin;
-		if (x > (int)jp.wXmax) x = jp.wXmax;
-		int dx = x - JoystickOldX[inx];
-		if ((dx > tx) || (dx < -tx))
-		{
-			JoystickOldX[inx] = x;
-			JoystickX[inx] = (double)Round((double)(int)(2*x - (jp.wXmin + jp.wXmax + 1))/mx*1000)*0.001;
-		}
-	}
-
-// souøadnice Y
-	int my = jp.wYmax - jp.wYmin + 1;
-	if (my <= 2)
-	{
-		JoystickY[inx] = 0;
-	}
-	else
-	{
-		int ty = my/512;
-		int y = ji.wYpos;
-		if (y < (int)jp.wYmin) y = jp.wYmin;
-		if (y > (int)jp.wYmax) y = jp.wYmax;
-		int dy = y - JoystickOldY[inx];
-		if ((dy > ty) || (dy < -ty))
-		{
-			JoystickOldY[inx] = y;
-			JoystickY[inx] = (double)Round((double)(int)((jp.wYmin + jp.wYmax + 1) - 2*y)/my*1000)*0.001;
-		}
-	}
-
-// souøadnice Z
-	int mz = jp.wZmax - jp.wZmin + 1;
-	if (mz <= 2)
-	{
-		JoystickZ[inx] = 0;
-	}
-	else
-	{
-		int tz = mz/512;
-		int z = ji.wZpos;
-		if (z < (int)jp.wZmin) z = jp.wZmin;
-		if (z > (int)jp.wZmax) z = jp.wZmax;
-		int dz = z - JoystickOldZ[inx];
-		if ((dz > tz) || (dz < -tz))
-		{
-			JoystickOldZ[inx] = z;
-			JoystickZ[inx] = (double)Round((double)(int)(2*z - (jp.wZmin + jp.wZmax + 1))/mz*1000)*0.001;
-		}
-	}
-
-// tlaèítka
-	Joystick1[inx] = ((ji.wButtons & JOY_BUTTON1) != 0);
-	Joystick2[inx] = ((ji.wButtons & JOY_BUTTON2) != 0);
-	Joystick3[inx] = ((ji.wButtons & JOY_BUTTON3) != 0);
-	Joystick4[inx] = ((ji.wButtons & JOY_BUTTON4) != 0);
-}
+{ }
 
 
 /***************************************************************************\
@@ -3560,88 +971,21 @@ void AktJoystick(int inx)
 // zapnutí/vypnutí konzoly
 
 void ConsoleOnSet(bool on)
-{
-	if (ConsoleOn == on) return;
-	ConsoleOn = on;
-
-// zapnutí konzoly
-	if (on)
-	{
-		if (MainFrameVisible)
-		{
-			MainFrameVisible = false;
-			::ShowWindow(MainFrame, SW_HIDE);
-		}
-
-		if ((ConIn == INVALID_HANDLE_VALUE) || (ConIn == NULL))
-		{
-			ConIn = ::GetStdHandle(STD_INPUT_HANDLE);
-		}
-
-		if ((ConOut == INVALID_HANDLE_VALUE) || (ConOut == NULL))
-		{
-			ConOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
-		}
-
-		if ((ConErr == INVALID_HANDLE_VALUE) || (ConErr == NULL))
-		{
-			ConErr = ::GetStdHandle(STD_ERROR_HANDLE);
-		}
-
-		if ((ConIn == INVALID_HANDLE_VALUE) || 
-			(ConOut == INVALID_HANDLE_VALUE) ||
-			(ConErr == INVALID_HANDLE_VALUE) ||
-			(ConIn == NULL) ||
-			(ConOut == NULL) ||
-			(ConErr == NULL))
-		{
-			if (::AllocConsole()) NewConsole = true;
-			ConIn = ::GetStdHandle(STD_INPUT_HANDLE);
-			ConOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
-			ConErr = ::GetStdHandle(STD_ERROR_HANDLE);
-		}
-
-		SetConsoleText();
-	}
-	else
-	{
-		MainFrameShow();
-	}
-}
+{ ConsoleOn = on; }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // výstup textu na konzolu
 
 void ConsoleOut(const CString& text)
-{
-	if (ConsoleOn)
-	{
-		DWORD writen;
-		int len = text.Length();
-		char* buf = (char*)MemGet(len+1);
-		::CharToOemBuff(text.DataData(), buf, len);
-		::WriteFile(ConOut, buf, len, &writen, NULL);
-		MemFree(buf);
-	}
-}
+{ fputs(text, stdout); fflush(stdout); }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // výstup chybového textu na konzolu
 
 void ConsoleErr(const CString& text)
-{
-	if (ConsoleOn)
-	{
-		DWORD writen;
-		int len = text.Length();
-		char* buf = (char*)MemGet(len+1);
-		::CharToOemBuff(text.DataData(), buf, len);
-		::WriteFile(ConErr, buf, len, &writen, NULL);
-		MemFree(buf);
-	}
-}
+{ fputs(text, stderr); fflush(stderr); }
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -3649,29 +993,12 @@ void ConsoleErr(const CString& text)
 
 void ConsoleIn(CString& text)
 {
-	if (ConsoleOn)
-	{
-		DWORD readen = 0;
-		char* bufoem = (char*)MemGet(0x2000);
-		::ReadFile(ConIn, bufoem, 0x1FFF, &readen, NULL);
-		TCHAR* buf = (TCHAR*)MemGet((readen+1) * sizeof(TCHAR));
-		::OemToCharBuff(bufoem, buf, readen);
-		text.Term();
-		text.Init(buf, readen);
-
-		MemFree(buf);
-		MemFree(bufoem);
-
-		while (text.IsNotEmpty() && ((text[text.Length()-1] == 13) ||
-				(text[text.Length()-1] == 10)))
-		{
-			text.Delete(text.Length()-1);
-		}
-	}
-	else
-	{
-		text.Empty();
-	}
+	char buf[1024];
+	buf[0] = 0;
+	if (fgets(buf, sizeof(buf), stdin) == NULL) buf[0] = 0;
+	int n = (int)strlen(buf);
+	while (n > 0 && (buf[n-1] == 10 || buf[n-1] == 13)) buf[--n] = 0;
+	text = buf;
 }
 
 
@@ -3685,433 +1012,69 @@ void ConsoleIn(CString& text)
 // zahájení pøehrávání od zvolené stopy
 
 void CDPlay(int stopa)
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-
-// korekce èísla stopy
-		if (CDTracks > 0)
-		{
-			while (stopa < 1) stopa += CDTracks;
-			while (stopa > CDTracks) stopa -= CDTracks;
-		}
-
-// nastavení formátu stop
-		MCI_SET_PARMS mcis;
-		mcis.dwTimeFormat = MCI_FORMAT_TMSF;
-		::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// zahájení pøehrávání
-		MCI_PLAY_PARMS mcip;
-		mcip.dwFrom = stopa;
-		::mciSendCommand(CDDevice, MCI_PLAY, MCI_FROM, (DWORD)&mcip);
-
-// zneplatnìní údajù o CD
-		CDValidTime = 0;
-	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení stopy
 
 void CDSetTrack(int stopa)
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-
-// korekce èísla stopy
-		if (CDTracks > 0)
-		{
-			while (stopa < 1) stopa += CDTracks;
-			while (stopa > CDTracks) stopa -= CDTracks;
-		}
-
-// nastavení formátu stop
-		MCI_SET_PARMS mcis;
-		mcis.dwTimeFormat = MCI_FORMAT_TMSF;
-		::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// nastavení stopy
-		if (CDPlaing)
-		{
-			MCI_PLAY_PARMS mcip;
-			mcip.dwFrom = stopa;
-			::mciSendCommand(CDDevice, MCI_PLAY, MCI_FROM, (DWORD)&mcip);
-		}
-		else
-		{
-			MCI_SEEK_PARMS mcip;
-			mcip.dwTo = stopa;
-			::mciSendCommand(CDDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcip);
-		}
-
-// zneplatnìní údajù o CD
-		CDValidTime = 0;
-	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // zastavení pøehrávání CD
 
 void CDStop()
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-		if (CDPlaing || CDPausing)
-		{
-			::mciSendCommand(CDDevice, MCI_STOP, MCI_WAIT, NULL);
-
-			MCI_SET_PARMS mcis;
-			mcis.dwTimeFormat = MCI_FORMAT_MILLISECONDS;
-			::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-			MCI_SEEK_PARMS mcip;
-			mcip.dwTo = CDStart;
-			::mciSendCommand(CDDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcip);
-
-			CDValidTime = 0;
-		}
-	}
-}
+{ }
  
 
 /////////////////////////////////////////////////////////////////////////////
 // vysunutí CD
 
 void CDEject(bool eject)
-{
-	if (CDOpen())
-	{
-		::mciSendCommand(CDDevice, MCI_SET,
-				eject ? MCI_SET_DOOR_OPEN : MCI_SET_DOOR_CLOSED, NULL);
-	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // pauza CD
 
 void CDPause()
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-
-// zapauzování pøehrávání
-		if (CDPlaing)
-		{
-			::mciSendCommand(CDDevice, MCI_PAUSE, MCI_WAIT, NULL);
-			CDValidTime = 0;
-		}
-		else
-		{
-
-// odpauzování pøehrávání
-			if (CDPausing)
-			{
-				::mciSendCommand(CDDevice, MCI_PLAY, 0, NULL);
-				CDValidTime = 0;
-			}
-		}
- 	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení pozice CD v ms
 
 void CDSetPos(int pozice)
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-
-// nastavení formátu na milisekundy
-		MCI_SET_PARMS mcis;
-		mcis.dwTimeFormat = MCI_FORMAT_MILLISECONDS;
-		::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// korekce pozice
-		if (CDLength > 0)
-		{
-			while (pozice < 0) pozice += CDLength;
-			pozice = pozice % CDLength;
-		}
-
-// nastavení pozice pøehrávání
-		if (CDPlaing)
-		{
-			MCI_PLAY_PARMS mcip;
-			mcip.dwFrom = pozice + CDStart;
-			::mciSendCommand(CDDevice, MCI_PLAY, MCI_FROM, (DWORD)&mcip);
-		}
-		else
-		{
-			MCI_SEEK_PARMS mcip;
-			mcip.dwTo = pozice + CDStart;
-			::mciSendCommand(CDDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcip);
-		}
-
-// zneplatnìní údajù o CD
-		CDValidTime = 0;
-	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavení pozice v aktivní stopì CD v ms
 
 void CDSetTrackPos(int pozice)
-{
-// aktualizace údajù o CD
-	if (CDAkt())
-	{
-
-// nastavení formátu na stopu
-		MCI_SET_PARMS mcis;
-		mcis.dwTimeFormat = MCI_FORMAT_TMSF;
-		::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// korekce pozice
-		if (pozice >= CDTrackLength) pozice = CDTrackLength - 1;
-		if (pozice < 0) pozice = 0;
-
-// výpoèet èasového údaje pozice
-		int frame = ((pozice % 1000) * 75 + 500)/1000;
-		int sekunda = (pozice / 1000) % 60;
-		int minuta = pozice / 60000;
-
-// nastavení pozice pøehrávání
-		if (CDPlaing)
-		{
-			MCI_PLAY_PARMS mcip;
-			mcip.dwFrom = MCI_MAKE_TMSF(CDTrack, minuta, sekunda, frame);
-			::mciSendCommand(CDDevice, MCI_PLAY, MCI_FROM, (DWORD)&mcip);
-		}
-		else
-		{
-			MCI_SEEK_PARMS mcip;
-			mcip.dwTo = MCI_MAKE_TMSF(CDTrack, minuta, sekunda, frame);
-			::mciSendCommand(CDDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcip);
-		}
-
-// zneplatnìní údajù o CD
-		CDValidTime = 0;
-	}
-}
+{ }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // uzavøení ovladaèe CD
 
 void CDClose()
-{
-	if (CDDevice)
-	{
-		::mciSendCommand(CDDevice, MCI_CLOSE, MCI_WAIT, NULL);
-		CDDevice = 0;
-	}
-	CDDiskValid = false;
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // otevøení ovladaèe CD
 
 bool CDOpen()
-{
-	if (CDDevice == 0)
-	{
-		if (CDError > 0) return false;
-
-		MCI_OPEN_PARMS mcio;
-		mcio.lpstrDeviceType = _T("cdaudio");
-
-		if (::mciSendCommand(NULL, MCI_OPEN, MCI_OPEN_TYPE | MCI_WAIT
-				| MCI_OPEN_SHAREABLE, (DWORD)&mcio))
-		{
-			CDError = CDERRORTIME;
-			return false;
-		}
-
-		CDDevice = mcio.wDeviceID;
-	}
-	return true;
-}
+{ return false; }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // aktualizace údajù o CD disku
 
 bool CDAkt()
-{
-// kontrola, zda je potøeba údaje aktualizovat
-	if (CDValidTime > 0) return true;
-
-// vynulování ukazatelù
-	if (!CDDiskValid)
-	{
-		CDStart = 2000;				// startovací pozice média
-		CDLength = CDDEFLENGTH;		// délka média v ms
-		CDTracks = 1;				// poèet stop média
-		CDTrack = 1;				// pøehrávaná stopa
-		CDTrackLength = CDDEFLENGTH;// délka pøehrávané stopy
-	}
-	CDPos = 0;						// pøehrávaná pozice
-	CDTrackPos = 0;					// pozice v pøehrávané stopì
-	CDPlaing = false;					// neprobíhá pøehrávání
-	CDPausing = false;				// není pauza
-
-// otevøení zaøízení
-	if (!CDOpen()) return false;
-	CDValidTime = CDAKTTIME;
-
-// nastavení formátu na milisekundy
-	MCI_SET_PARMS mcis;
-	mcis.dwTimeFormat = MCI_FORMAT_MILLISECONDS;
-	::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// naètení pøehrávané pozice CD
-	MCI_STATUS_PARMS mcit;
-	mcit.dwItem = MCI_STATUS_POSITION;
-	mcit.dwReturn = CDStart;
-	int result = ::mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM | MCI_WAIT, (DWORD)&mcit);
-	mcit.dwReturn -= CDStart;
-	if ((int)mcit.dwReturn < 0) mcit.dwReturn = 0;
-	if (result == 0) CDPos = mcit.dwReturn;
-
-// naètení aktuálního stavu
-	mcit.dwItem = MCI_STATUS_MODE;
-	result = mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM | MCI_WAIT, (DWORD)&mcit);
-	if (result == 0)
-	{
-		switch (mcit.dwReturn)
-		{
-		case MCI_MODE_PLAY:		CDPlaing = true;
-								break;
-
-		case MCI_MODE_PAUSE:	CDPausing = true;
-								break;
-
-		case MCI_MODE_NOT_READY:
-		case MCI_MODE_OPEN:
-								CDDiskValid = false;
-								CDStart = 2000;
-								CDLength = CDDEFLENGTH;
-								CDTracks = 1;
-								CDTrack = 1;
-								CDTrackLength = CDDEFLENGTH;
-								CDPos = 0;
-								CDTrackPos = 0;
-								CDPlaing = false;
-								CDPausing = false;
-								return false;
-
-		default:				if (CDPos > 800)
-								{
-									CDPausing = true;
-								}
-		}
-	}
-
-// test, zda je potøeba aktualizovat informace o vloženém CD disku
-	if (!CDDiskValid)
-	{
-		CDDiskValid = true;
-
-// naètení startovací pozice CD (formát je nastaven na milisekundy)
-		mcit.dwItem = MCI_STATUS_POSITION;
-		result = ::mciSendCommand(CDDevice, MCI_STATUS, 
-				MCI_STATUS_ITEM | MCI_STATUS_START | MCI_WAIT, (DWORD)&mcit);
-		if ((result == 0) && ((int)mcit.dwReturn > 0))
-		{
-			CDPos += CDStart;
-			CDStart = mcit.dwReturn;
-			if (CDStart > CDMAXLENGTH) CDStart = CDMAXLENGTH;
-			CDPos -= CDStart;
-			if (CDPos < 0) CDPos = 0;
-		}
-
-// naètení délky média
-		mcit.dwItem = MCI_STATUS_LENGTH;
-		result = ::mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM | MCI_WAIT, (DWORD)&mcit);
-		if ((result == 0) && ((int)mcit.dwReturn > 0))
-		{
-			CDLength = mcit.dwReturn;
-			if (CDLength > CDMAXLENGTH) CDLength = CDMAXLENGTH;
-		}
-
-// naètení poètu stop média
-		mcit.dwItem = MCI_STATUS_NUMBER_OF_TRACKS;
-		result = ::mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM | MCI_WAIT, (DWORD)&mcit);
-		if ((result == 0) && ((int)mcit.dwReturn > 0))
-		{
-			CDTracks = mcit.dwReturn;
-			if (CDTracks > CDMAXTRACKS) CDTracks = CDMAXTRACKS;
-		}
-
-// neplatné informace o aktivní stopì
-		CDTrack = 0;
-	}
-
-// nastavení formátu na stopy
-	mcis.dwTimeFormat = MCI_FORMAT_TMSF;
-	::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-
-// naètení pøehrávané pozice CD ve stopì (sekunda = 75 frame)
-	mcit.dwReturn = 0;
-	mcit.dwItem = MCI_STATUS_POSITION;
-	result = ::mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM | MCI_WAIT, (DWORD)&mcit);
-	int oldpos = CDTrackPos;
-	if (result == 0)
-	{
-		CDTrackPos =	MCI_TMSF_MINUTE(mcit.dwReturn) * 60000 +
-						MCI_TMSF_SECOND(mcit.dwReturn) * 1000 +
-						(MCI_TMSF_FRAME (mcit.dwReturn) * 1000 + 37)/75;
-	}
-	if (CDTrackPos < 0) CDTrackPos = 0;
-
-// pøíprava èísla aktuální stopy
-	int newtrack = MCI_TMSF_TRACK(mcit.dwReturn);
-	if ((newtrack < 1) || (newtrack > CDTracks)) newtrack = 1;
-	if ((newtrack == CDTrack + 1) &&
-		(newtrack > 1) &&
-		(CDTrackPos > CDTrackLength - 10000) &&
-		(CDTrackPos > 5000) &&
-		(CDTrackPos > oldpos - 4000))
-	{
-		newtrack--;
-	}
-
-// naètení délky pøehrávané stopy, pokud se stopa zmìnila
-	if (newtrack != CDTrack)
-	{
-		CDTrack = newtrack;
-
-		mcis.dwTimeFormat = MCI_FORMAT_MILLISECONDS;
-		::mciSendCommand(CDDevice, MCI_SET, MCI_SET_TIME_FORMAT | MCI_WAIT, (DWORD)&mcis);
-		
-		mcit.dwTrack = CDTrack;
-		mcit.dwItem = MCI_STATUS_LENGTH;
-		result = ::mciSendCommand(CDDevice, MCI_STATUS, MCI_STATUS_ITEM
-						| MCI_TRACK | MCI_WAIT, (DWORD) &mcit);
-
-		if ((result == 0) && ((int)mcit.dwReturn > 0))
-		{
-			CDTrackLength = mcit.dwReturn;
-		}
-	}
-
-// korekce nìkterých údajù
-	if (CDTrackLength > CDLength) CDTrackLength = CDLength;
-	if (CDTrackPos > CDTrackLength) CDTrackPos = CDTrackLength;
-	if (CDPos > CDLength) CDPos = CDLength;
-	return true;
-}
+{ return false; }
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4149,18 +1112,13 @@ void PlayCDBack()
 
 void GetDiskSpace()
 {
-// naètení informací novìjší funkcí
-	if (!pGetDiskFreeSpaceEx ||
-		!pGetDiskFreeSpaceEx(NULL, &DiskFreeUser, &DiskSize, &DiskFree))
-
-// naètení informací starší metodou
 	{
 		DWORD sectc;
 		DWORD bytes;
 		DWORD freec;
 		DWORD sizec;
 
-		if (!::GetDiskFreeSpace(NULL, &sectc, &bytes, &freec, &sizec))
+		if (!PlatDiskFree(&sectc, &bytes, &freec, &sizec))
 		{
 			sectc = 0;
 			bytes = 0;
@@ -4168,8 +1126,8 @@ void GetDiskSpace()
 			sizec = 0;
 		}
 
-		DiskSize = sectc * bytes * sizec;
-		DiskFree = sectc * bytes * freec;
+		DiskSize = (__int64)sectc * bytes * sizec;
+		DiskFree = (__int64)sectc * bytes * freec;
 		DiskFreeUser = DiskFree;
 	}
 }
@@ -4190,12 +1148,10 @@ bool FileReadOpen()
 		return false;
 	}
 
-	FileReadHandle = ::CreateFile(FileRead, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-			NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	FileReadHandle = PlatFOpen(FileRead, "rb");
 
-	if (FileReadHandle == INVALID_HANDLE_VALUE)
+	if (FileReadHandle == NULL)
 	{
-		FileReadHandle = NULL;
 		FileError = true;
 		return false;
 	}
@@ -4226,12 +1182,11 @@ bool FileWriteOpen()
 		return false;
 	}
 
-	FileWriteHandle = ::CreateFile(FileWrite, GENERIC_WRITE, FILE_SHARE_READ,
-			NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+	FileWriteHandle = PlatFOpen(FileWrite, "r+b");				// existing file is not shortened
+	if (FileWriteHandle == NULL) FileWriteHandle = PlatFOpen(FileWrite, "w+b");
 
-	if (FileWriteHandle == INVALID_HANDLE_VALUE)
+	if (FileWriteHandle == NULL)
 	{
-		FileWriteHandle = NULL;
 		FileError = true;
 		return false;
 	}
@@ -4254,12 +1209,10 @@ bool FileWriteFlush()
 
 	if (FileWriteBufN != 0)
 	{
-		DWORD write = 0;
-
 		if (!FileWriteOpen() || 
-			((int)::SetFilePointer(FileWriteHandle, FileWriteBufOff, NULL, FILE_BEGIN) == -1) ||
-			(!::WriteFile(FileWriteHandle, FileWriteBuf, FileWriteBufN, &write, NULL)) ||
-			((int)write != FileWriteBufN))
+			(fseek((FILE*)FileWriteHandle, FileWriteBufOff, SEEK_SET) != 0) ||
+			((int)fwrite(FileWriteBuf, 1, FileWriteBufN, (FILE*)FileWriteHandle) != FileWriteBufN) ||
+			(fflush((FILE*)FileWriteHandle) != 0))
 		{
 			result = false;
 			FileError = true;
@@ -4351,10 +1304,13 @@ BYTE FileReadByte()
 
 	DWORD read = 0;
 
-	if (((int)::SetFilePointer(FileReadHandle, FileReadBufOff, NULL, FILE_BEGIN) == -1) ||
-		!::ReadFile(FileReadHandle, FileReadBuf, FILEBUFFER, &read, NULL))
+	if (fseek((FILE*)FileReadHandle, FileReadBufOff, SEEK_SET) != 0)
 	{
 		FileError = true;
+	}
+	else
+	{
+		read = (DWORD)fread(FileReadBuf, 1, FILEBUFFER, (FILE*)FileReadHandle);
 	}
 
 	FileReadBufN = (int)read;
@@ -4387,8 +1343,8 @@ void FileReadBlok(BYTE* buf, int size)
 	DWORD read = 0;
 	if (size >= FILEBUFFER)
 	{
-		if (((int)::SetFilePointer(FileReadHandle, FileReadOff, NULL, FILE_BEGIN) == -1) ||
-		!::ReadFile(FileReadHandle, buf, size, &read, NULL))
+		if ((fseek((FILE*)FileReadHandle, FileReadOff, SEEK_SET) != 0) ||
+			((int)(read = (DWORD)fread(buf, 1, size, (FILE*)FileReadHandle)) != size))
 		{
 			FileError = true;
 		}
@@ -4419,10 +1375,14 @@ void FileReadBlok(BYTE* buf, int size)
 		FileReadBufOff = FileReadOff - FILEBUFFER/4;
 		if (FileReadBufOff < 0) FileReadBufOff = 0;
 
-		if (((int)::SetFilePointer(FileReadHandle, FileReadBufOff, NULL, FILE_BEGIN) == -1) ||
-			!::ReadFile(FileReadHandle, FileReadBuf, FILEBUFFER, &read, NULL))
+		read = 0;
+		if (fseek((FILE*)FileReadHandle, FileReadBufOff, SEEK_SET) != 0)
 		{
 			FileError = true;
+		}
+		else
+		{
+			read = (DWORD)fread(FileReadBuf, 1, FILEBUFFER, (FILE*)FileReadHandle);
 		}
 
 		FileReadBufN = (int)read;
@@ -4438,7 +1398,7 @@ void FileClose()
 {
 	if (FileReadHandle != NULL)
 	{
-		if (!::CloseHandle(FileReadHandle)) FileError = true;
+		if (fclose((FILE*)FileReadHandle) != 0) FileError = true;
 		FileReadHandle = NULL;
 		FileReadBufN = 0;
 	}
@@ -4446,7 +1406,7 @@ void FileClose()
 	if (FileWriteHandle != NULL)
 	{
 		FileWriteFlush();
-		if (!::CloseHandle(FileWriteHandle)) FileError = true;
+		if (fclose((FILE*)FileWriteHandle) != 0) FileError = true;
 		FileWriteHandle = NULL;
 	}
 }
@@ -4470,8 +1430,7 @@ void _fastcall InitAlias(CString name)
 // korekce na plné jméno souboru
 	TCHAR buf[1024];
 	buf[0] = 0;
-	TCHAR* n;
-	int len = ::GetFullPathName(AliasName, 1023, buf, &n);
+	int len = PlatFullPath(AliasName, buf, 1023);
 	if ((len > 0) && (len < 1024))
 	{
 		AliasName.Term();
@@ -4625,86 +1584,7 @@ void ExecInitMap()
 
 void OnSizing(RECT* rc, int side)
 {
-// v dialogovém módu není omezení
-	if (DialogMode && !DialogGraph) return;
-
-// naètení polohy a rozmìrù okna
-	RECT wrc;
-	::GetWindowRect(MainFrame, &wrc);
-
-// naètení klientských souøadnic okna
-	RECT crc;
-	::GetClientRect(MainFrame, &crc);
-
-// korekce o výšku stavové lišty
-	if (StatusVisible)
-	{
-		RECT src;
-		::GetWindowRect(StatusBar, &src);
-		crc.bottom -= src.bottom - src.top;
-	}
-
-// výpoèet nastavené šíøky a výšky klientské oblasti
-	int width = (rc->right - rc->left) - ((wrc.right - wrc.left) - (crc.right - crc.left));
-	int height = (rc->bottom - rc->top) - ((wrc.bottom - wrc.top) - (crc.bottom - crc.top));
-
-// urèení nového mìøítka
-	double meritko = ((double)width/(double)Width + (double)height/(double)Height)/2;
-
-// zarovnání mìøítka
-	if (!FullScreen)
-	{
-		meritko = (double)Round(MODULMERITKA*meritko)/MODULMERITKA;
-	}
-	else
-	{
-		meritko = (double)Round(MODULMERITKA2*meritko)/MODULMERITKA2;
-	}
-	if (meritko < (double)1/ICONWIDTH) meritko = (double)1/ICONWIDTH;
-
-// výpoèet zmìny rozmìrù 
-	width -= (int)(Width*meritko + 0.01);
-	height -= (int)(Height*meritko + 0.01);
-
-// bude zmenšení šíøky
-	if (width != 0)
-	{
-		switch(side)
-		{
-		case WMSZ_TOP:
-		case WMSZ_TOPLEFT:
-		case WMSZ_LEFT:
-		case WMSZ_BOTTOMLEFT:
-			rc->left += width;
-			break;
-
-		case WMSZ_TOPRIGHT:
-		case WMSZ_RIGHT:
-		case WMSZ_BOTTOMRIGHT:
-		case WMSZ_BOTTOM:
-			rc->right -= width;
-		}
-	}
-
-// bude zmenšení výšky
-	if (height != 0)
-	{
-		switch(side)
-		{
-		case WMSZ_TOPLEFT:
-		case WMSZ_TOP:
-		case WMSZ_TOPRIGHT:
-		case WMSZ_LEFT:
-			rc->top += height;
-			break;
-
-		case WMSZ_BOTTOMLEFT:
-		case WMSZ_BOTTOM:
-		case WMSZ_BOTTOMRIGHT:
-		case WMSZ_RIGHT:
-			rc->bottom -= height;
-		}
-	}
+// the resizing of the window is limited by the platform layer (it keeps the aspect of the picture)
 }
 
 
@@ -4714,11 +1594,6 @@ void OnSizing(RECT* rc, int side)
 void _fastcall OnSize(WINITEM* item)
 {
 // pøesun stavového øádku
-	if ((item == &Win[0]) && !FullScreen)
-	{
-		::SendMessage(StatusBar, WM_SIZE, 0, 0);
-	}
-
 // inicializace klientských rozmìrù
 	InitClientRect(item);
 
@@ -4740,7 +1615,7 @@ void _fastcall OnSize(WINITEM* item)
 		}
 
 		if (Meritko < (double)1/ICONWIDTH) Meritko = (double)1/ICONWIDTH;
-		if (!FullScreen && !::IsZoomed(MainFrame) && !::IsIconic(MainFrame)) Meritko0 = Meritko;
+		if (!FullScreen && !PlatWindowMaximized()) Meritko0 = Meritko;
 
 // pøíprava rozmìrù k zobrazení
 		int oldwidth = DispWidth;
@@ -5885,7 +2760,6 @@ void AktAktDisp()
 // aktualizaèní pøekreslení okna
 
 // lokální promìnné pro pøekrývané zobrazení
-HDC	RDdc = NULL;							// DC výstupního zaøízení
 BYTE* RDsrcbuf = NULL;						// adresa bufferu s daty
 int RDsrcleft = 0;							// souøadnice X dat v bufferu
 int RDsrctop = 0;							// souøadnice Y dat v bufferu
@@ -5898,35 +2772,15 @@ void RDdisp(int left, int top, int width, int height)
 {
 	if ((width > 0) && (height > 0))
 	{
+		const BYTE* data = RDsrcbuf + RDwidthbyte*(RDsrcheight - ((top - RDsrctop) + height));	// adresa dat v bufferu
+
 		if (DispBufUse2)
 		{
-			BITMAPINFO bi;
-			MemFill(&bi, sizeof(BITMAPINFO), 0);
-
-			bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-			bi.bmiHeader.biWidth = StdBitmapInfo->bmiHeader.biWidth;
-			bi.bmiHeader.biHeight = height;
-			bi.bmiHeader.biPlanes = 1;
-			bi.bmiHeader.biBitCount = 32;
-			bi.bmiHeader.biCompression = BI_RGB;
-
-			::StretchDIBits(RDdc,
-				left, top, width, height,				// cílové parametry
-				left - RDsrcleft, 0, width, height,		// zdrojové parametry
-				RDsrcbuf + RDwidthbyte*(RDsrcheight - 
-						((top - RDsrctop) + height)),	// adresa dat v bufferu
-				&bi, DIB_RGB_COLORS, SRCCOPY);
+			PlatBlit(left, top, width, height, data, left - RDsrcleft, RDwidthbyte, 32, NULL);
 		}
 		else
 		{
-			StdBitmapInfo->bmiHeader.biHeight = height; // výška plochy v bodech
-
-			::StretchDIBits(RDdc,
-				left, top, width, height,				// cílové parametry
-				left - RDsrcleft, 0, width, height,		// zdrojové parametry
-				RDsrcbuf + RDwidthbyte*(RDsrcheight - 
-						((top - RDsrctop) + height)),	// adresa dat v bufferu
-				StdBitmapInfo, DIB_RGB_COLORS, SRCCOPY);
+			PlatBlit(left, top, width, height, data, left - RDsrcleft, RDwidthbyte, 8, (const BYTE*)StdBitmapInfo->bmiColors);
 		}
 	}
 }
@@ -5962,25 +2816,6 @@ void RDdisp2(int left, int top, int width, int height)
 				int bottom2 = top2 + height2;
 
 				int typ2 = item->Typ;
-
-				if ((typ2 == WINITEM_COMBOBOX) || 
-					(typ2 == WINITEM_COMBOEDIT) ||
-					(typ2 == WINITEM_WINDOW) || 
-					(typ2 == WINITEM_WINDOWRO))
-				{
-					RECT rc;
-					::GetWindowRect(item->Wnd, &rc);
-					HWND w = Win[item->Parent].Wnd;
-					::ScreenToClient(w, (POINT*)&(rc.left));
-					::ScreenToClient(w, (POINT*)&(rc.right));
-
-					left2 = rc.left;
-					top2 = rc.top;
-					right2 = rc.right;
-					bottom2 = rc.bottom;
-					width2 = right2 - left2;
-					height2 = bottom2 - top2;
-				}
 
 				int right = left + width;
 				int bottom = top + height;
@@ -6129,26 +2964,9 @@ void ReDisp()
 #endif // _MINI
 		)
 	{
-		HPALETTE OldPal = NULL;
-
 // šíøka a výška úseku obrázku k vykreslení
 		int width = AktRight - AktLeft;
 		int height = AktBottom - AktTop;
-
-// otevøení DC okna
-		RDdc = ::GetDC(MainFrame);
-
-// nastavení vlastních palet
-#ifndef _MINI
-		if (!D3D || (D3DIntAkt <= 2))
-#endif // _MINI
-		{
-			OldPal = ::SelectPalette(RDdc, StdPalette, FALSE);
-			::RealizePalette(RDdc);
-		}
-
-// nastavení STRETCH módu
-		::SetStretchBltMode(RDdc, COLORONCOLOR);
 
 // pøíprava parametrù, není-li výstupní buffer
 		int leftdst0 = AktLeft;
@@ -6312,16 +3130,8 @@ void ReDisp()
 			RDdisp2(leftdst0, topdst0, widthdst, heightdst);
 		}
 
-// návrat pùvodních palet
-		if (RDdc != NULL)
-		{
-			if (OldPal != NULL)
-			{
-				::SelectPalette(RDdc, OldPal, FALSE);
-			}
-
-			::ReleaseDC(MainFrame, RDdc);
-		}
+// zobrazení nakresleného
+		PlatPresent();
 
 // zneplatnìní aktualizaèní oblasti
 		AktLeft = Width;
@@ -6340,11 +3150,6 @@ void ReDisp()
 
 void _fastcall OnPaint(WINITEM* item, int inx)
 {
-// potvrzení pøekreslení okna
-	PAINTSTRUCT ps;
-	::BeginPaint(item->Wnd, &ps);
-	::EndPaint(item->Wnd, &ps);
-
 // pøekreslení obsahu okna
 	RePaint(item);
 
@@ -6358,9 +3163,7 @@ void _fastcall OnPaint(WINITEM* item, int inx)
 		{
 			if (Win.IsValid(i) && (itm->Typ == WINITEM_GROUP) && (itm->Parent == inx))
 			{
-				HWND wnd = itm->Wnd;
-				::InvalidateRect(wnd, NULL, FALSE);
-				::UpdateWindow(wnd);
+				WidgetInvalidate(itm);
 			}
 			itm--;
 		}
@@ -6371,8 +3174,7 @@ void _fastcall OnPaint(WINITEM* item, int inx)
 /////////////////////////////////////////////////////////////////////////////
 // pøekreslení celého okna
 
-HDC RPdc = NULL;						// DC výstupního zaøízení
-HBRUSH RPbrush = NULL;					// štìtec k vymazání plochy
+COLORREF RPcolor = 0;					// barva k vymazání plochy (COLORREF)
 int RPwinitem = 0;						// ukazatel indexu položky
 
 // vymazání bez filtrace
@@ -6380,7 +3182,8 @@ void RPfill(const RECT& rc)
 {
 	if ((rc.right > rc.left) && (rc.bottom > rc.top))
 	{
-		::FillRect(RPdc, &rc, RPbrush);
+		PlatFillRect(rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top,
+			((RPcolor & 0xff) << 16) | (RPcolor & 0xff00) | ((RPcolor >> 16) & 0xff));
 	}
 }
 
@@ -6411,18 +3214,6 @@ void RPfill2(const RECT& rc)
 				rc2.top = item->Top;
 				rc2.right = rc2.left + item->Width;
 				rc2.bottom = rc2.top + item->Height;
-
-				int typ2 = item->Typ;
-				if ((typ2 == WINITEM_COMBOBOX) || 
-					(typ2 == WINITEM_COMBOEDIT) ||
-					(typ2 == WINITEM_WINDOW) || 
-					(typ2 == WINITEM_WINDOWRO))
-				{
-					::GetWindowRect(item->Wnd, &rc2);
-					HWND w = Win[item->Parent].Wnd;
-					::ScreenToClient(w, (POINT*)&(rc2.left));
-					::ScreenToClient(w, (POINT*)&(rc2.right));
-				}
 
 // není pøekryv
 				if ((rc.right <= rc2.left) ||
@@ -6545,27 +3336,20 @@ void _fastcall RePaint(WINITEM* item)
 	}
 #endif // _MINI
 
-// otevøení DC displeje
-	bool newbrush = true;
-	RPdc = ::GetDC(item->Wnd);
-		
+// barva k vymazání plochy
 	if ((item == &Win[0]) && FullScreen && (!DialogMode || DialogGraph))
 	{
-		RPbrush = (HBRUSH)::GetStockObject(BLACK_BRUSH); // štìtec k vymazání plochy
+		RPcolor = 0;
 	}
 	else
 	{
-		::SetTextColor(RPdc, item->FontCol);
-		::SetBkColor(RPdc, item->FontBack);
-		RPbrush = item->FontBrush;
-		newbrush = false;
+		RPcolor = item->FontBack;
 
 		if ((item->AlwaysTop &&
 			!item->HasBorder &&
 			!item->HasCaption))
 		{
-			RPbrush = (HBRUSH)::GetStockObject(BLACK_BRUSH); // štìtec k vymazání plochy
-			newbrush = true;
+			RPcolor = 0;
 		}
 	}
 
@@ -6658,8 +3442,8 @@ void _fastcall RePaint(WINITEM* item)
 // vymazání podkladu rámeèkù
 		if (DialogMode)
 		{
-			HBRUSH brsh = RPbrush;
-			RPbrush = item->FontBrush;
+			COLORREF oldcolor = RPcolor;
+			RPcolor = item->FontBack;
 
 			int i = Win.Max() - 1;
 			WINITEM* itm = Win.Data() + i;
@@ -6687,14 +3471,12 @@ void _fastcall RePaint(WINITEM* item)
 				itm--;
 			}
 
-			RPbrush = brsh;
+			RPcolor = oldcolor;
 		}
 	}
 
-// zrušení štìtce podkladu (i když podle dokumentace rušení není nutné)
-	if (newbrush) ::DeleteObject(RPbrush);
-
-	::ReleaseDC(item->Wnd, RPdc);
+// zobrazení nakresleného
+	PlatPresent();
 
 // požadavek k pøekreslení celého okna
 	AktLeft = 0;				// levý okraj k pøekreslení
@@ -6798,39 +3580,6 @@ void BackTimer()
 		if (FileCloseTime == 0) FileClose();
 	}
 
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-
-// èítaè zákazu DirectPlay
-	if (NextDirectPlayInit > 0)	NextDirectPlayInit--;
-
-// èítaè platnosti IP adresy
-	if (HostIPValid > 0) HostIPValid--;
-
-// test, zda mùže být obsluha DirectPlay
-	if (DirectPlay != NULL)
-	{
-		DirectPlayPlayersTime--;
-
-// aktualizace parametrù hry DirectPlay
-		if (DirectPlayGamesTime > 0)
-		{
-			DirectPlayGamesTime--;
-		}
-
-		if (DirectPlayGamesParamTime > 0)
-		{
-			DirectPlayGamesParamTime--;
-		}
-		else
-		{
-			GetGameDesc();
-			DirectPlayGamesParamTime = 2*18;
-		}
-	}
-
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
 
 // v Pauze konec
 	if (Pause) return;
@@ -6967,11 +3716,7 @@ void BackTimer()
 
 void SetKeyState(int index, bool state)
 {
-	BYTE data[256];
-	::GetKeyboardState(data);
-	data[index] &= ~1;
-	if (state) data[index] |= 1;
-	::SetKeyboardState(data);
+// the lock keys of the keyboard are not set on the port
 }
 
 
@@ -6980,8 +3725,7 @@ void SetKeyState(int index, bool state)
 
 BOOL TestTimer()
 {
-	MSG msg;
-	return ::PeekMessage(&msg, NULL, WM_TIMER, WM_TIMER, PM_NOREMOVE);
+	return PlatTickPending();
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -6991,9 +3735,19 @@ void GetAktMousePos()
 {
 	if (!MouseValid)
 	{
-		::GetCursorPos(&MouseScreen);
-		MouseMain = MouseScreen;
-		::ScreenToClient(Win[DialogParent].Wnd, &MouseMain);
+		int x = 0;
+		int y = 0;
+		PlatMousePos(&x, &y);
+		MouseMain.x = x;
+		MouseMain.y = y;
+		MouseScreen = MouseMain;
+
+// souøadnice v oknì programu
+		if (DialogParent != 0)
+		{
+			MouseMain.x -= Win[DialogParent].Left;
+			MouseMain.y -= Win[DialogParent].Top;
+		}
 		MouseValid = true;
 	}
 
@@ -7014,86 +3768,39 @@ void GetAktMousePos()
 
 void WaitTimer(bool wait)
 {
-// nastavení pøesmykaèù klávesnice
-	if (AktNumLock)
-	{
-		AktNumLock = false;
-		SetKeyState(VK_NUMLOCK, NumLock);
-	}
-
-	if (AktCapsLock)
-	{
-		AktCapsLock = false;
-		SetKeyState(VK_CAPITAL, CapsLock);
-	}
-
-	if (AktScrollLock)
-	{
-		AktScrollLock = false;
-		SetKeyState(VK_SCROLL, ScrollLock);
-	}
-
-	if (AktInsertLock)
-	{
-		AktInsertLock = false;
-		SetKeyState(VK_INSERT, InsertLock);
-	}
-
 // první obsluha èasovaèe, je-li požadováno èekání na hodiny
 	if (wait) 
 	{
 		BackTimer();
 		ReDisp();
-	}
 
-// èekání na signál od èasovaèe
-	MSG msg;
-	for (;;)
-	{
+// èekání na signál od èasovaèe (platformní vrstva zatím obsluhuje události okna)
+		int ev = PlatPump(true);
 
-// pøíjem zprávy (není-li potøeba èekat, neèeká se na zprávu)
-		if (wait)
-		{
-			::GetMessage(&msg, NULL, 0, 0);
-		}
-		else
-		{
-			if (::PeekMessage(&msg, NULL, 0, 0, PM_REMOVE) == 0) break;
-		}
-
-// zpracování zprávy oknem
-		if (FindDialogBox)
-		{
-			if (::IsDialogMessage(FindDialogBox, &msg))
-			{
-				msg.message = (DWORD)-1;
-			}
-		}
-
-// obsluha èasovaèe - pøi požadavku èekání již byla jedna obsluha provedena
-		if (msg.message == WM_TIMER)
-		{
-			if (!wait) BackTimer();
-			wait = false;
-			WhileOut = WHILEOUT;
-		}
-
-// ukonèení programu uzavøením okna
-		if (msg.message == WM_QUIT)
+		if (ev & PLAT_QUIT)
 		{
 			Break |= BREAKPROG;
 			return;
 		}
 
-// obsluha zprávy
-		if (msg.message != (DWORD)-1)
-		{
-			if (!::PreTranslateMessage(&msg))
-			{
-				::TranslateMessage(&msg);
-				::DispatchMessage(&msg);
-			}
-		}
+		if (ev & PLAT_TICK) WhileOut = WHILEOUT;
+	}
+
+// obsluha zbylých událostí
+	int ev = PlatPump(false);
+
+// obsluha èasovaèe
+	if (ev & PLAT_TICK)
+	{
+		BackTimer();
+		WhileOut = WHILEOUT;
+	}
+
+// ukonèení programu uzavøením okna
+	if (ev & PLAT_QUIT)
+	{
+		Break |= BREAKPROG;
+		return;
 	}
 
 // naètení souøadnic myši
@@ -7126,9 +3833,11 @@ void Exec()
 // pøíprava konfiguraèních parametrù
 	CString prog = ExeFileName;
 	int pos = prog.RevFind('\\');
+	if (pos < 0) pos = prog.RevFind('/');
 	if (pos < 0) pos = prog.RevFind(':');
 	if (pos >= 0) prog = prog.Right(prog.Length() - pos - 1);
-	prog.Delete(prog.Length() - 4);
+	pos = prog.RevFind('.');
+	if (pos >= 0) prog.Delete(pos);
 	prog.LowerCase();
 	TCHAR znak = prog.Get(0);
 	if ((znak >= 'a') && (znak <= 'z'))
@@ -7139,14 +3848,15 @@ void Exec()
 
 	REGSubkey += prog;
 
+// konfiguraèní soubor je ve složce programu (jméno programu .ini)
 	INIFile.GetAktDir();
-	if (INIFile.LastChar() != '\\') INIFile += '\\';
+	if ((INIFile.LastChar() != '\\') && (INIFile.LastChar() != '/')) INIFile += '/';
 	INIFile += prog;
 	INIFile += ".ini";
 
 #endif // _MINI
 
-// pøíprava tabulky fontù
+// pøíprava tabulky fontù (vlastní vykreslování písma je v platformní vrstvì)
 	FontTab = (FONTITEM*)MemGet(FONTTABSIZE * sizeof(FONTITEM));
 	MemFill(FontTab, FONTTABSIZE * sizeof(FONTITEM), 0);
 	for (int ii = 0; ii < FONTTABSIZE; ii++)
@@ -7155,111 +3865,33 @@ void Exec()
 		FontTab[ii].CharSet = DEFAULT_CHARSET;
 	}
 
+	FontDefault = (void*)(intptr_t)3;				// tuèný standardní font
+
 // standardní font tuèný
-	FontDefault = ::CreateFont(
-			16,
-			6,
-			0,
-			0,
-			FW_BOLD,
-			FALSE,
-			FALSE,
-			FALSE,
-			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-			"Arial");
-
-	if (FontDefault == NULL)
-	{
-		FontDefault = (HFONT)::GetStockObject(SYSTEM_FONT);
-	}
-
 	FontTab[2].Bold = true;
 	FontTab[2].Font = FontDefault;
 	FontTab[2].Used = 0x40000000;
 
 // standardní font normal
-	FontTab[0].Font = ::CreateFont(
-			14,
-			5,
-			0,
-			0,
-			FW_NORMAL,
-			FALSE,
-			FALSE,
-			FALSE,
-			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-			"Arial");
-
-	if (FontTab[0].Font == NULL) FontTab[0].Font = FontDefault;
+	FontTab[0].Font = (void*)(intptr_t)1;
 	FontTab[0].Used = 0x40000000;
 
 // standardní font fixed normal
-	FontTab[1].Font = ::CreateFont(
-			13,
-			10,
-			0,
-			0,
-			FW_NORMAL,
-			FALSE,
-			FALSE,
-			FALSE,
-			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-			"Courier New");
-
-	if (FontTab[1].Font == NULL) FontTab[1].Font = FontDefault;
+	FontTab[1].Font = (void*)(intptr_t)2;
 	FontTab[1].Fixed = true;
 	FontTab[1].Used = 0x40000000;
 
 // standardní font fixed tuèný
-	FontTab[3].Font = ::CreateFont(
-			16,
-			8,
-			0,
-			0,
-			FW_BOLD,
-			FALSE,
-			FALSE,
-			FALSE,
-			DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-			DEFAULT_QUALITY, DEFAULT_PITCH | FF_DONTCARE,
-			"Courier New");
-
-	if (FontTab[3].Font == NULL) FontTab[3].Font = FontDefault;
+	FontTab[3].Font = (void*)(intptr_t)4;
 	FontTab[3].Bold = true;
 	FontTab[3].Fixed = true;
 	FontTab[3].Used = 0x40000000;
 
-// pøíprava identifikaèního kódu pro DirectPlay
 	int i;
 
 #ifndef _MINI
-	int n = 4;
-	DirectPlayGuidText = AktCaptionText;
-
-	for (i = 0; i < DirectPlayGuidText.Length(); i++)
-	{
-		((char*)&DirectPlayGuidData)[n] = (char)(((char*)&DirectPlayGuidData)[n] + DirectPlayGuidText[i]);
-		n++;
-		if (n == 4+6) n = 4;
-	}
-
-// pøíprava výstupního bufferu dat pro DirectPlay
-	DirectPlayDataOut = (BYTE*)MemGet(DirectPlayDataOutM);
-
 // pøíprava implicitního jména aplikace
 	DDEDefApp = AktCaptionText;
-
-// pøíprava tabulky portù
-	Coms = (COMITEM*)MemGet(COMSMAX*sizeof(COMITEM));
-	MemFill(Coms, COMSMAX*sizeof(COMITEM), 0);
-
-	for (i = 0; i < COMSMAX; i++)
-	{
-		Coms[i].File = INVALID_HANDLE_VALUE;
-	}
 #endif // _MINI
 
 // inicializace informací o ploše
@@ -7268,7 +3900,6 @@ void Exec()
 // inicializace bufferù zvuku
 	for (i = 0; i < SOUNDBUFFERU; i++)
 	{
-		WaveHeader[i].dwFlags = WHDR_DONE;
 		SoundBuf[i] = (BYTE*)MemGet(SOUNDBUFSIZE);
 	}
 
@@ -7288,16 +3919,9 @@ void Exec()
 		JoystickOldZ[i] = -0x7fe00000;
 	}
 
-// inicializace parametrù hry DirectPlay
 #ifndef _MINI
-	DirectPlayGamesParam[0] = 0x40004000;
-	DirectPlayGamesParam[1] = 0x40004000;
-	DirectPlayGamesParam[2] = 0x40004000;
-	DirectPlayGamesParam[3] = 0x40004000;
-
 // inicializace 3D grafiky
 	Init3D();
-
 #endif // _MINI
 
 // zapnutí sprajtu 0 (Petøík)
@@ -7307,7 +3931,7 @@ void Exec()
 	AktAllIcon();				// aktualizovat všechny ikony
 
 // inicializace èasovaèe
-	TimerID = ::SetTimer(MainFrame, 543, TimerConst, NULL);
+	PlatSetTimer(TimerConst);
 
 // obsluha hlavní funkce
 	ExecItem = ProgBuf + ProgStart;	// startovací adresa
@@ -7322,77 +3946,28 @@ void Exec()
 // zastavení pøehrávání hudby
 	MusicStop();
 
-// uzavøení DirectSound
+// uzavøení zvuku
 	TermDirectSound();
 
-// uvolnìní knihovny COM
 #ifndef _MINI
-	COMUninit();
-
-// uvolnìní knihovny WSA
-	WSADeinitialize();
-
-	DeSelectD3DDev();
-
 // zrušení seznamu aplikací DDE
 	DDEAppListTerm();
 
+	DeSelectD3DDev();
 #endif // _MINI
 
 // ukonèení celoobrazovkového módu
 	SetFullScreen(false);
 
-// --------------------- vypnuto pro MINI verzi --------------------
 #ifndef _MINI
-
-	D3GL2TermD3();
-	D3GL1TermD3();
-	D3GL0TermD3();
-	D3DX8TermD3();
-	D3DX7TermD3();
-	D3DX7TermDD();
-	D3DX6TermD3();
-	D3DX6TermDD();
-	D3DX5TermD3();
-	D3DX5TermDD();
-	D3DX3TermD3();
-	D3DX3TermDD();
-
+	D3TermAll();
 #endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-// ukonèení konzoly
-	if (NewConsole) ::FreeConsole();
 
 // uzavøení okna (pokud ještì nebylo uzavøeno zvenku)
-	if (::IsWindow(MainFrame))
-	{
-		::SendMessage(MainFrame, WM_CLOSE, 0, 0);
-	}
-
-// uzavøení mixeru
-#ifndef _MINI
-	if (MixDevH != NULL)
-	{
-		::mixerClose(MixDevH);
-	}
-#endif // _MINI
+	PlatCloseWindow();
 
 // zrušení èasovaèe
-	::KillTimer(MainFrame, TimerID);
-
-// zrušení štìtcù
-	::DeleteObject(StdBrushBtn);
-	::DeleteObject(StdBrushWindow);
-	::DeleteObject(StdBrushHighlight);
-
-// uzavøení komunikaèních portù
-#ifndef _MINI
-	for (i = 0; i < COMSMAX; i++)
-	{
-		ComClose(i);
-	}
-#endif // _MINI
+	PlatKillTimer();
 
 // zrušení bufferu zvukových kanálù
 	for (i = 0; i < MAXSOUNDKANALU; i++)
@@ -7405,9 +3980,6 @@ void Exec()
 	for (i = 0; i < FONTTABSIZE; i++)
 	{
 		FontTab[i].UserFont.Term();
-		HFONT font = FontTab[i].Font;
-		if ((font != NULL) && (font != FontDefault)) ::DeleteObject(font);
 	}
-	::DeleteObject(FontDefault);
 	MemFree(FontTab);
 }

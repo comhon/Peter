@@ -624,7 +624,7 @@ ACPSET:
 
 // inicializace generátoru náhory
 	SYSTEMTIME systime;
-	::GetLocalTime(&systime);
+	PlatLocalTime(&systime);
 	unsigned time = systime.wMilliseconds + 137*systime.wSecond + 2567*systime.wMinute + 358946*systime.wDay;
 	RandomSeed = time + 486874*time;	// inicializace generátoru náhody
 

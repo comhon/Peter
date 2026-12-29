@@ -428,7 +428,7 @@ __int64 FNumFileTime()
 void FNumSysTime()
 {
 	__int64 cas = FNumFileTime();	// naètení souborového èasu
-	::FileTimeToSystemTime((FILETIME*)&cas, &SystemTime);
+	PlatFileTimeToSystemTime((FILETIME*)&cas, &SystemTime);
 }
 
 
@@ -442,7 +442,7 @@ __int64 FNumFileTimeUTC()
 
 // pøevod na svìtový èas
 	__int64 cas2;
-	::LocalFileTimeToFileTime((FILETIME*)&cas, (FILETIME*)&cas2);
+	PlatLocalFileTimeToFile((FILETIME*)&cas, (FILETIME*)&cas2);
 
 	return cas2;
 }
@@ -1813,11 +1813,11 @@ double FGetTimeCurrent()
 {
 // naètení aktuálního èasu
 	SYSTEMTIME systime;
-	::GetLocalTime(&systime);
+	PlatLocalTime(&systime);
 
 // pøevod na souborový èas
 	__int64 cas;
-	::SystemTimeToFileTime(&systime, (FILETIME*)&cas);
+	PlatSystemTimeToFileTime(&systime, (FILETIME*)&cas);
 
 // návrat výsledku
 	return (double)cas / FILETIMEKONV;
@@ -1847,7 +1847,7 @@ double FTimeLocal()
 
 // pøevod èísla
 	__int64 cas2;
-	::FileTimeToLocalFileTime((FILETIME*)&cas, (FILETIME*)&cas2);
+	PlatFileTimeToLocal((FILETIME*)&cas, (FILETIME*)&cas2);
 
 // návrat výsledku
 	return (double)cas2 / FILETIMEKONV;
@@ -1935,7 +1935,7 @@ double FTimeComp()
 
 // provedení konverze
 	__int64 cas;
-	if (!::SystemTimeToFileTime(&systime, (FILETIME*)&cas))
+	if (!PlatSystemTimeToFileTime(&systime, (FILETIME*)&cas))
 	{
 		if (systime.wDay != 31)
 		{
@@ -1944,15 +1944,15 @@ double FTimeComp()
 
 		systime.wDay = 30;
 
-		if (!::SystemTimeToFileTime(&systime, (FILETIME*)&cas))
+		if (!PlatSystemTimeToFileTime(&systime, (FILETIME*)&cas))
 		{
 			systime.wDay = 29;
 
-			if (!::SystemTimeToFileTime(&systime, (FILETIME*)&cas))
+			if (!PlatSystemTimeToFileTime(&systime, (FILETIME*)&cas))
 			{
 				systime.wDay = 28;
 
-				if (!::SystemTimeToFileTime(&systime, (FILETIME*)&cas))
+				if (!PlatSystemTimeToFileTime(&systime, (FILETIME*)&cas))
 				{
 					return 0;
 				}
@@ -2094,8 +2094,7 @@ double FNumDialogBox()
 // vyvolání dialogu
 	IsOverlay = true;
 
-	int result = ::MessageBox(Win[DialogParent].Wnd, text, nadpis,
-		icon * 0x10 + but + (def-1)*0x100);
+	int result = PlatMessageBox(text, nadpis, icon * 0x10 + but + (def-1)*0x100);
 
 	IsOverlay = false;
 	if (FullScreen) RePaint(&Win[0]);
@@ -2145,7 +2144,7 @@ double FGetDiskSerial()
 	__int64 serial = 0;
 
 // naètení sériového èísla disku
-	::GetVolumeInformation(NULL, NULL, 0, (DWORD*)&serial, NULL, NULL, NULL, 0);
+	serial = 0;
 
 // naètený údaj (pøi chybì nebo když èíslo není zùstane = 0)
 	return (double)serial;
@@ -2155,7 +2154,7 @@ double FGetDiskSerial()
 /////////////////////////////////////////////////////////////////////////////
 // naètení informací o vstupním souboru (false = chyba)
 
-bool FGetFileInfo(WIN32_FIND_DATA* wfd)
+bool FGetFileInfo(PlatFindData* wfd)
 {
 // uzavøení souborù
 	FileClose();
@@ -2165,12 +2164,12 @@ bool FGetFileInfo(WIN32_FIND_DATA* wfd)
 	{
 
 // nalezení souboru
-		HANDLE find = ::FindFirstFile(FileRead, wfd);
-		if (find != INVALID_HANDLE_VALUE)
+		void* find = PlatFindFirst(FileRead, wfd);
+		if (find != NULL)
 		{
 
 // operace OK
-			::FindClose(find);
+			PlatFindClose(find);
 			return true;
 		}
 	}
@@ -2187,13 +2186,13 @@ bool FGetFileInfo(WIN32_FIND_DATA* wfd)
 double FGetFileCreate()
 {
 // naètení informací o souboru
-	WIN32_FIND_DATA wfd;
+	PlatFindData wfd;
 	if (FGetFileInfo(&wfd))
 	{
 
 // pøevod èasu na lokální èas
 		__int64 cas;
-		if (::FileTimeToLocalFileTime(&wfd.ftCreationTime, (FILETIME*)&cas))
+		if (PlatFileTimeToLocal(&wfd.creation, (FILETIME*)&cas))
 		{
 
 // návrat výsledku
@@ -2212,13 +2211,13 @@ double FGetFileCreate()
 double FGetFileOpen()
 {
 // naètení informací o souboru
-	WIN32_FIND_DATA wfd;
+	PlatFindData wfd;
 	if (FGetFileInfo(&wfd))
 	{
 
 // pøevod èasu na lokální èas
 		__int64 cas;
-		if (::FileTimeToLocalFileTime(&wfd.ftLastAccessTime, (FILETIME*)&cas))
+		if (PlatFileTimeToLocal(&wfd.access, (FILETIME*)&cas))
 		{
 
 // návrat výsledku
@@ -2237,13 +2236,13 @@ double FGetFileOpen()
 double FGetFileModi()
 {
 // naètení informací o souboru
-	WIN32_FIND_DATA wfd;
+	PlatFindData wfd;
 	if (FGetFileInfo(&wfd))
 	{
 
 // pøevod èasu na lokální èas
 		__int64 cas;
-		if (::FileTimeToLocalFileTime(&wfd.ftLastWriteTime, (FILETIME*)&cas))
+		if (PlatFileTimeToLocal(&wfd.write, (FILETIME*)&cas))
 		{
 
 // návrat výsledku
@@ -2280,7 +2279,7 @@ double FGetFileSize()
 	if (FileWriteFlush() && FileReadOpen())
 	{
 // zjištìní velikosti souboru
-		int res = ::GetFileSize(FileReadHandle, NULL);
+		int res = PlatFileSize(FileReadHandle);
 
 // chyba
 		if (res == -1)
@@ -2307,7 +2306,7 @@ double FGetFileTextNLen() { return FileTextNLen; }
 /////////////////////////////////////////////////////////////////////////////
 // naètení typu disku
 
-double FFileDiskType() { return ::GetDriveType(NULL); }
+double FFileDiskType() { return PlatDriveType(NULL); }
 
 
 /////////////////////////////////////////////////////////////////////////////

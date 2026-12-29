@@ -568,6 +568,7 @@ void BGRFloat(DWORD src, D3DCOLORVALUE* dst);
 // inicializace objektù scény (volá se ještì pøed inicializací 3D!)
 
 void Init3D();
+void D3TermAll();						// ukonèení všech ovladaèù 3D
 
 /////////////////////////////////////////////////////////////////////////////
 // nalezení nejbližšího videomódu v tabulce (vrací -1=nenalezeno)
