@@ -1401,7 +1401,7 @@ void _fastcall FExecName(CString& text) { text = ExeFileName; }
 
 CString InRichEditText;
 
-DWORD CALLBACK InEditStreamCallback(DWORD cookie, BYTE* buf, long num, long* bytes)
+DWORD CALLBACK InEditStreamCallback(DWORD cookie, BYTE* buf, LONG num, LONG* bytes)
 {
 	*bytes = num;
 

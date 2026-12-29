@@ -5,33 +5,33 @@
 *																			*
 \***************************************************************************/
 
+// Files of the port: the C library on a UTF-8 name (the original used the Windows API; the platform specific parts are
+// in PlatFile.cpp).  The handle is a FILE* (NULL = not open).
+
 class CFile
 {
 private:
-	HANDLE	m_File;				// handle souboru (INVALID_HANDLE_VALUE=neotevøen)
+	void*	m_File;				// FILE* (NULL=neotevøen)
 	CString	m_Name;				// jméno souboru
+	BOOL	m_Detached;			// standardní proud (neuzavírat)
 
 public:
 // konstruktor a destruktor
 	CFile();
 	~CFile();
 
-// statickı konstruktor a destruktor
-//	void Init();
-//	void Term();
-
 // odpojení souboru bez uzavøení (napø. konzola)
-	inline void Detach() { m_File = INVALID_HANDLE_VALUE; };
+	inline void Detach() { m_File = NULL; };
 
 // poskytnutí/nastavení jména souboru
 	inline void Name(const CString& name) { m_Name = name; };
 	inline CString& Name() { return m_Name; };
 	inline const CString& Name() const { return m_Name; };
 
-// poskytnutí/nastavení handle souboru (INVALID_HANDLE_VALUE = není otevøen)
-	inline void File(const HANDLE file) { m_File = file; };
-	inline HANDLE File() const { return m_File; };
-	inline operator HANDLE() const { return m_File; }
+// poskytnutí/nastavení handle souboru (NULL = není otevøen)
+	inline void File(void* file) { m_File = file; };
+	inline void* File() const { return m_File; };
+	inline BOOL IsOpen() const { return m_File != NULL; };
 
 // otevøení souboru pro ètení i zápis
 	BOOL Open();
@@ -42,10 +42,10 @@ public:
 // otevøení souboru pro zápis
 	BOOL OpenWrite();
 
-// otevøení souboru bez pøístupu (nastavení vlastností)
+// otevøení souboru bez pøístupu (nastavení vlastností) - jen kontrola existence
 	BOOL OpenNone();
 
-// otevøení adresáøe (pro nastavení vlastností)
+// otevøení adresáøe (pro nastavení vlastností) - jen kontrola existence
 	BOOL OpenDirectory();
 
 // vytvoøení souboru
@@ -54,24 +54,16 @@ public:
 // uzavøení souboru
 	BOOL Close();
 
-// vytvoøení/zrušení konzoly
-	inline BOOL AllocConsole() { return ::AllocConsole(); };
-	inline BOOL FreeConsole() { return ::FreeConsole(); };
-
-// otevøení pro standardní vstup (neuzavírat!)
+// otevøení pro standardní vstup / vıstup / chybovı vıstup (neuzavírat!)
 	BOOL OpenInput();
-
-// otevøení pro standardní vıstup (neuzavírat!)
 	BOOL OpenOutput();
-
-// otevøení pro chybovı vıstup (neuzavírat!)
 	BOOL OpenError();
 
 // ètení ze souboru
 	BOOL Read(void* buf, int num);
 
 // zápis do souboru
-	BOOL Write(void* buf, int num);
+	BOOL Write(const void* buf, int num);
 
 // zrušení souboru (musí bıt uzavøen)
 	BOOL Delete();
@@ -80,21 +72,13 @@ public:
 	int Size();
 
 // poskytnutí typu souboru (musí bıt otevøen)
-//		FILE_TYPE_UNKNOWN ... neznámı
-//		FILE_TYPE_DISK ...... diskovı soubor
-//		FILE_TYPE_CHAR ...... znakové zaøízení
-//		FILE_TYPE_PIPE ...... kanál
 	int Type();
 
-// poskytnutí/nastavení èasu vytvoøení (musí bıt otevøen)
+// poskytnutí/nastavení èasu vytvoøení, posledního ètení a zápisu (jméno souboru; není-li èas znám, shoduje se)
 	BOOL GetCreationTime(FILETIME* time);
 	BOOL SetCreationTime(FILETIME* time);
-
-// poskytnutí/nastavení èasu posledního ètení (musí bıt otevøen)
 	BOOL GetLastRead(FILETIME* time);
 	BOOL SetLastRead(FILETIME* time);
-
-// poskytnutí/nastavení èasu posledního zápisu (musí bıt otevøen)
 	BOOL GetLastWrite(FILETIME* time);
 	BOOL SetLastWrite(FILETIME* time);
 
@@ -119,9 +103,21 @@ public:
 // nastavení ukazatele v souboru na konec
 	BOOL End();
 
-// operátor pøiøazení
-	const CFile& _fastcall operator= (const CFile& file);
+// operátor pøiøazení (sdílí handle)
+	const CFile& operator= (const CFile& file);
 };
+
+#define FILE_TYPE_UNKNOWN	0
+#define FILE_TYPE_DISK		1
+#define FILE_TYPE_CHAR		2
+#define FILE_TYPE_PIPE		3
+
+#define FILE_ATTRIBUTE_READONLY		0x01
+#define FILE_ATTRIBUTE_HIDDEN		0x02
+#define FILE_ATTRIBUTE_SYSTEM		0x04
+#define FILE_ATTRIBUTE_DIRECTORY	0x10
+#define FILE_ATTRIBUTE_ARCHIVE		0x20
+#define FILE_ATTRIBUTE_NORMAL		0x80
 
 
 /***************************************************************************\
@@ -140,9 +136,6 @@ private:
 public:
 // konstruktor
 	CBuf();
-
-// statickı konstruktor
-//	void Init();
 
 // nastavení adresy a velikosti bufferu
 	inline void AdrSize(BYTE* adr, int size)
@@ -171,24 +164,21 @@ public:
 	IMAGE_NT_HEADERS* NTHeader();
 
 // nalezení NT sekce souboru EXE (NULL=není)
-	IMAGE_SECTION_HEADER* NTSection(IMAGE_NT_HEADERS* hdr, char* name);
-
-// nalezení resource dat souboru EXE (NULL=není)
-//	BYTE* NTResource();
+	IMAGE_SECTION_HEADER* NTSection(IMAGE_NT_HEADERS* hdr, const char* name);
 };
 
 
 /***************************************************************************\
 *																			*
-*					Pamìovì mapovanı soubor (jen pro ètení)				*
+*					Soubor naètenı do pamìti (jen pro ètení)				*
 *																			*
 \***************************************************************************/
+
+// (the original mapped the file into the address space; the port reads it)
 
 class CFileMap : public CBuf, private CFile
 {
 private:
-	HANDLE		m_Map;		// handle mapování (NULL=neotevøeno)
-
 // nastavení velikosti bufferu
 	inline void Size(int size) { CBuf::Size(size); };
 
@@ -199,10 +189,6 @@ public:
 // konstruktor a destruktor
 	CFileMap();
 	~CFileMap();
-
-// statickı konstruktor a destruktor
-//	void Init();
-//	void Term();
 
 // poskytnutí velikosti souboru
 	inline int Size() { return CBuf::Size(); };
@@ -235,11 +221,12 @@ public:
 *																			*
 \***************************************************************************/
 
+// Resources of the runtime (palettes, standard icons, cursors, sounds): data built into the program (PlatRes.cpp).
+// The original read them from the program file.
+
 class CResource : public CBuf
 {
 private:
-	HINSTANCE	m_Instance;	// instance s daty (NULL=implicitní)
-
 // nastavení velikosti bufferu
 	inline void Size(int size) { CBuf::Size(size); };
 
@@ -250,10 +237,6 @@ public:
 // konstruktor a destruktor
 	CResource();
 	~CResource();
-
-// statickı konstruktor a destruktor
-//	void Init();
-//	void Term();
 
 // poskytnutí velikosti souboru
 	inline int Size() { return CBuf::Size(); };
@@ -272,17 +255,11 @@ public:
 	inline BOOL IsValid(void* adr, int size) { return CBuf::IsValid(adr, size); };
 	inline BOOL IsNotValid(void* adr, int size) { return CBuf::IsNotValid(adr, size); };
 
-// otevøení souboru s resource
-	BOOL OpenFile(LPCTSTR name);
-
-// uzavøení souboru s resource (pøi destrukci se uzavírá automaticky)
-	void CloseFile();
-
-// otevøení resource
-	BOOL Open(int id, LPCTSTR typ);
+// otevøení resource (id a typ, napø. "PALIMP")
+	BOOL Open(int id, const char* typ);
 
 // otevøení kopie dat (pro monost zápisu, buffer je nutno po pouití zrušit)
-	BOOL OpenCopy(int id, LPCTSTR typ);
+	BOOL OpenCopy(int id, const char* typ);
 
 // zrušení bufferu s kopií resource dat
 	void CloseCopy();

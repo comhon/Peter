@@ -803,7 +803,7 @@ ACPSET:
 
 // inicializace bufferu dat
 	PetAdr = (PETHEAD*)((DWORD)hInstance + *(DWORD*)DATAsize);
-	PetSize = *((long*)DATAsize + 1);
+	PetSize = *((LONG*)DATAsize + 1);
 
 #if defined(_DEBUG)
 //	&& !defined(_OPTIM)

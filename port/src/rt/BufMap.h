@@ -19,16 +19,16 @@ typedef struct MAPITEM_
 									//		bit 27 až bit 31 ...... (5 bitù) pøíznaky 1 až 5
 } MAPITEM;
 
-#define SIZEOFMAPITEM	(sizeof(long) + sizeof(CIcon))	// velikost jednoho prvku plochy
+#define SIZEOFMAPITEM	(sizeof(LONG) + sizeof(CIcon))	// velikost jednoho prvku plochy
 
 /////////////////////////////////////////////////////////////////////////////
 // struktura položky dat plochy - 12 bajtù + data
 
 typedef struct MAPDATA_
 {
-	long		Refer;					// (4) èítaè referencí na plochu
-	long		Width;					// (4) šíøka plochy v políèkách
-	long		Height;					// (4) výška plochy v políèkách
+	LONG		Refer;					// (4) èítaè referencí na plochu
+	LONG		Width;					// (4) šíøka plochy v políèkách
+	LONG		Height;					// (4) výška plochy v políèkách
 	MAPITEM		Data[1];				// data plochy (zleva doprava a zdola nahoru)
 } MAPDATA;
 
@@ -50,7 +50,7 @@ typedef struct MAPDATA_
 #define MAP_FLAG4			0x40000000		// pøíznak 4
 #define MAP_FLAG5			0x80000000		// pøíznak 5
 
-#define SIZEOFMAPDATA	(3*sizeof(long))	// velikost položky dat plochy (bez dat)
+#define SIZEOFMAPDATA	(3*sizeof(LONG))	// velikost položky dat plochy (bez dat)
 
 //#define MAPMAXWIDTH 0x1000					// maximální šíøka plochy
 //#define MAPMAXHEIGHT 0x1000					// maximální výška plochy
@@ -63,9 +63,9 @@ typedef struct MAPFILE_
 {
 	char	Ident[4];				// (4) identifikátor (= "PMAP")
 	DWORD	Param;					// (4) parametry - nastaveno na 0
-	long	Width;					// (4) šíøka plochy
-	long	Height;					// (4) výška plochy
-	long	Colors;					// (4) poèet palet v tabulce
+	LONG	Width;					// (4) šíøka plochy
+	LONG	Height;					// (4) výška plochy
+	LONG	Colors;					// (4) poèet palet v tabulce
 	RGBQUAD	ColorTab[1];			// (4) tabulka palet
 } MAPFILE;
 
@@ -78,7 +78,7 @@ typedef struct MAPFILE_
 //				- (ICONSIZE) ikona
 //		- definice plochy ve formátu MAPITEM
 
-#define SIZEOFMAPFILE (4*sizeof(char) + sizeof(DWORD) + 3*sizeof(long))
+#define SIZEOFMAPFILE (4*sizeof(char) + sizeof(DWORD) + 3*sizeof(LONG))
 
 // statická inicializace plch
 

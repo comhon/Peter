@@ -100,7 +100,7 @@ void CSound::DetachData()
 void CSound::CopyWrite()
 {
 	SOUNDDATA* data = pData;			// adresa starých dat
-	long* refer = &(data->Refer);		// poèet referencí
+	LONG* refer = &(data->Refer);		// poèet referencí
 
 	if (*refer > 1)						// je nìjaký jiný majitel?
 	{
@@ -187,7 +187,7 @@ void CSound::ReSize(int size)
 
 #ifndef _MINI
 
-long MP3freq[4] = { 44100, 48000, 32000, 0 };
+LONG MP3freq[4] = { 44100, 48000, 32000, 0 };
 BYTE MP3chan[4] = { 2, 2, 2, 1 };
 BYTE MPheadmode[4] = {	ACM_MPEG_STEREO,
 						ACM_MPEG_JOINTSTEREO,

@@ -856,7 +856,7 @@ typedef void (*D3FOGON) (BOOL on);				// zapnutí mlhy
 typedef void (*D3AKTSTATE) ();					// aktualizace stavu
 typedef void (*D3AKTBLEND) (D3DFITEM* item);	// aktualizace blending operací objektu
 typedef void (*D3AKTALPHA) (D3DFITEM* item);	// aktualizace referenèní úrovnì alfa
-typedef void (*D3AKTPALETTE) (HWND wnd);		// aktualizace palet
+typedef void (*D3AKTPALETTE) (void* wnd);		// aktualizace palet
 typedef void (*D3SETCOLOROP) (int op, int arg1, int arg2, int stage); // nastavení operace barev
 typedef void (*D3SETALPHAOP) (int op, int arg1, int arg2, int stage); // nastavení operace alfa
 typedef void (*D3SETADDRESS) (int adru, int adrv, int stage); // nastavení adresování textur

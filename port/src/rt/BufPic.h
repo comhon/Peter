@@ -11,20 +11,20 @@
 
 typedef struct PICTUREDATA_
 {
-	long	Refer;					// (4) èítaè referencí na obrázek
-	long	Param;					// (4) parametry (prùhlednost, komprese)
-	long	Width;					// (4) šíøka obrázku v bodech
-	long	Height;					// (4) výška obrázku v linkách
+	LONG	Refer;					// (4) èítaè referencí na obrázek
+	LONG	Param;					// (4) parametry (prùhlednost, komprese)
+	LONG	Width;					// (4) šíøka obrázku v bodech
+	LONG	Height;					// (4) výška obrázku v linkách
 	BYTE*	Data;					// (4) ukazatel na data (velikost Width*Height)
 
 #ifndef _MINI
-	long	TextInx;				// (4) index textury v bufferu textur (-1 = není)
-	long	TextWidth;				// (4) šíøka textury, platné pokud TextData!=NULL
-	long	TextHeight;				// (4) výška textury, platné pokud TextData!=NULL
-	long	TextIsMip;				// (4) vygenerováno s mipmaps
-	long	TextMipMaps;			// (4) poèet vygenerovaných mipmaps, platné pokud TextData!=NULL
+	LONG	TextInx;				// (4) index textury v bufferu textur (-1 = není)
+	LONG	TextWidth;				// (4) šíøka textury, platné pokud TextData!=NULL
+	LONG	TextHeight;				// (4) výška textury, platné pokud TextData!=NULL
+	LONG	TextIsMip;				// (4) vygenerováno s mipmaps
+	LONG	TextMipMaps;			// (4) poèet vygenerovaných mipmaps, platné pokud TextData!=NULL
 									//	  (v datech uloženy sekvenènì za sebou až po rozmìr 1x1)
-	long	TextDevType;			// (4) typ použitého zaøízení, platné pokud TextData!=NULL
+	LONG	TextDevType;			// (4) typ použitého zaøízení, platné pokud TextData!=NULL
 									//			( = D3DIntAkt*100 + D3DDevAkt)
 	BOOL	TextTrans;				// (4) textura obsahuje prùhlednou barvu
 
@@ -37,7 +37,7 @@ typedef struct PICTUREDATA_
 	double	TextSmooth;				// (8) aktuální zjemnìní textury (nastaveno pøi prvním použití jako textura)
 									//     (0=data jsou ze souboru a nesmí se proto rušit)
 #else
-	long	res;					// (4) zarovnání dat
+	LONG	res;					// (4) zarovnání dat
 #endif // _MINI
 
 } PICTUREDATA;
@@ -59,9 +59,9 @@ typedef struct PICTUREDATA_
 
 
 #ifndef _MINI
-#define SIZEOFPICTUREDATA	(4*sizeof(long) + sizeof(BYTE*) + 6*sizeof(long) + sizeof(BOOL) + 6*sizeof(BYTE*) + sizeof(double))
+#define SIZEOFPICTUREDATA	sizeof(PICTUREDATA)
 #else  // _MINI
-#define SIZEOFPICTUREDATA	(4*sizeof(long) + sizeof(BYTE*) + sizeof(long))
+#define SIZEOFPICTUREDATA	sizeof(PICTUREDATA)
 #endif // _MINI
 
 extern PICTUREDATA EmptyPictureData;	// data prázdného obrázku

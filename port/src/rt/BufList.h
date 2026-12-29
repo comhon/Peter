@@ -10,10 +10,10 @@
 
 typedef struct LISTDATA_
 {
-	long	Index;					// (4) aktuální index seznamu
-	long	Size;					// (4) velikost seznamu (položek)
-	long	Auto;					// (4) automatická inkrementace indexu
-	long	Res;					// (4) ... rezerva
+	LONG	Index;					// (4) aktuální index seznamu
+	LONG	Size;					// (4) velikost seznamu (položek)
+	LONG	Auto;					// (4) automatická inkrementace indexu
+	LONG	Res;					// (4) ... rezerva
 } LISTDATA;
 
 

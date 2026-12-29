@@ -919,7 +919,7 @@ void CString::TempName()
 void CString::CopyWrite()
 {
 	STRINGDATA* data = pData;		// adresa starých dat
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{

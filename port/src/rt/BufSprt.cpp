@@ -236,7 +236,7 @@ void CSprite::Term()
 void CSprite::CopyWrite()
 {
 	SPRITEDATA* data = pData;			// adresa starých dat
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{
@@ -497,7 +497,7 @@ void CSprite::LoadFile()
 
 	if (format == 1)
 	{
-		long n;
+		LONG n;
 		FileReadBlok((BYTE*)&n, 4);
 		BYTE* data0 = (BYTE*)MemGet(n);
 		FileReadBlok(data0, n);
@@ -562,7 +562,7 @@ void CSprite::SaveFile() const
 		dst += width*height;
 	}
 	int n = Compress(buf + SIZEOFSPRITEFILE + StdColors*4 + 4, buf0, width*height*icons, width);
-	*(long*)(buf + SIZEOFSPRITEFILE + StdColors*4) = n;
+	*(LONG*)(buf + SIZEOFSPRITEFILE + StdColors*4) = n;
 	MemFree(buf0);
 
 // uložení souboru

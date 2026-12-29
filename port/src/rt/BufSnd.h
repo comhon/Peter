@@ -21,21 +21,21 @@
 
 typedef struct SOUNDDATA_
 {
-	long	Refer;					// (4) èítaè referencí
-	long	Size;					// (4) velikost dat (bajtù)	- vèetnì pøípadného popisovaèe WAVEFORMATEX
-	long	Samples;				// (4) vzorkovací kmitoèet - vzorkù za sekundu
+	LONG	Refer;					// (4) èítaè referencí
+	LONG	Size;					// (4) velikost dat (bajtù)	- vèetnì pøípadného popisovaèe WAVEFORMATEX
+	LONG	Samples;				// (4) vzorkovací kmitoèet - vzorkù za sekundu
 									//		(pro PCM jsou jen hodnoty 11025/22050/44100)
-	long	Format;					// (4) formát dat (1 = PCM, pro jinı formát je na zaèátku dat záhlaví WAVEFORMATEX)
+	LONG	Format;					// (4) formát dat (1 = PCM, pro jinı formát je na zaèátku dat záhlaví WAVEFORMATEX)
 	short	Channels;				// (2) poèet kanálù (pro PCM jsou jen hodnoty 1 = mono, 2 = stereo)
 	short	Bits;					// (2) poèet bitù na vzorek kanálu (pro PCM jsou jen hodnoty 8 nebo 16)
-	IDirectSoundBuffer* DSBuffer;	// (4) DirectSound buffer (NULL=není)
-	long	SizeHead;				// (4) velikost záhlaví WAVEFORMATEX na zaèátku dat (pro PCM je = 0)
+	void*	DSBuffer;				// buffer zvuku platformy (NULL=není)
+	LONG	SizeHead;				// (4) velikost záhlaví WAVEFORMATEX na zaèátku dat (pro PCM je = 0)
 	BYTE*	Data;					// (4) ukazatel na data (s pøípadnım popisovaèem WAVEFORMATEX na zaèátku)
 
 } SOUNDDATA;
 
 // velikost poloky dat zvuku (bez dat)
-#define SIZEOFSOUNDDATA	(5*sizeof(long) + 2*sizeof(short) + sizeof(IDirectSoundBuffer*) + sizeof(BYTE*))
+#define SIZEOFSOUNDDATA	sizeof(SOUNDDATA)
 
 extern SOUNDDATA EmptySoundData;			// data prázdného zvuku
 
@@ -106,11 +106,7 @@ private:
 
 		if (LongDecrement(&(pData->Refer)))
 		{
-			if (pData->DSBuffer != NULL)
-			{
-				pData->DSBuffer->Stop();
-				pData->DSBuffer->Release();
-			}
+			if (pData->DSBuffer != NULL) PlatSoundFree(pData->DSBuffer);
 
 			ASSERT(pData->Data);
 			MemFree(pData->Data);

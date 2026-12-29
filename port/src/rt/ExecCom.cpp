@@ -2692,7 +2692,7 @@ void FFileWordU()
 
 void FFile3ByteS()
 { 
-	long cislo = FIntR();
+	LONG cislo = FIntR();
 	if (cislo > 0x7fffff) cislo = 0x7fffff;
 	if (cislo < -0x800000) cislo = -0x800000;
 	FileWriteWord((WORD)cislo);
@@ -2705,7 +2705,7 @@ void FFile3ByteS()
 
 void FFile3ByteU()
 { 
-	long cislo = FIntR();
+	LONG cislo = FIntR();
 	if (cislo > 0xffffff) cislo = 0xffffff;
 	if (cislo < 0) cislo = 0;
 	FileWriteWord((WORD)cislo);
@@ -2718,7 +2718,7 @@ void FFile3ByteU()
 
 void FFileDWordS()
 { 
-	long cislo = FIntR();
+	LONG cislo = FIntR();
 	FileWriteDWord((DWORD)cislo);
 }
 
@@ -5736,7 +5736,7 @@ int RichEditData = 0;
 CString RichEditText;
 CString RichEditIdent(_T("{\\RTF"));
 
-DWORD CALLBACK EditStreamCallback(DWORD cookie, BYTE* buf, long num, long* bytes)
+DWORD CALLBACK EditStreamCallback(DWORD cookie, BYTE* buf, LONG num, LONG* bytes)
 {
 	int n = RichEditText.Length()*sizeof(TCHAR) - RichEditData;
 	if (n > num) n = num;
@@ -6388,8 +6388,8 @@ void AktWindowFrame(WINITEM* item)
 	bool wnd = ((item->Typ == WINITEM_WINDOW) || (item->Typ == WINITEM_WINDOWRO));
 
 // naètení aktuálního stylu
-	long style = ::GetWindowLong(item->Wnd, GWL_STYLE);
-	long extstyle = ::GetWindowLong(item->Wnd, GWL_EXSTYLE);
+	LONG style = ::GetWindowLong(item->Wnd, GWL_STYLE);
+	LONG extstyle = ::GetWindowLong(item->Wnd, GWL_EXSTYLE);
 
 // vynulování pøíznakù
 	style &= ~(WS_CAPTION | WS_BORDER | WS_DLGFRAME | WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX);
@@ -11636,8 +11636,8 @@ void FSetMemory3ByteS()
 
 void FSetMemoryDWordS()
 {
-	long data = FIntR();
-	long* buf = (long*)DLLMemoryWrite;
+	LONG data = FIntR();
+	LONG* buf = (LONG*)DLLMemoryWrite;
 	*buf = data;
 	buf++;
 	DLLMemoryWrite = buf;

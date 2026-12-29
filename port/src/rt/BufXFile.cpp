@@ -518,17 +518,17 @@ DWORD MeshReadDWord()
 }
 
 // naètení èísla SDWORD
-long int MeshReadSDWord()
+LONG int MeshReadSDWord()
 {
 	if (MeshTextFormat)
 	{
 		MeshReadNum(false);
-		return (long int)Int(MeshText);
+		return (LONG int)Int(MeshText);
 	}
 	else
 	{
-		long int data;
-		MeshReadData(&data, sizeof(long int));
+		LONG int data;
+		MeshReadData(&data, sizeof(LONG int));
 		return data;
 	}
 }
@@ -920,7 +920,7 @@ float MeshReadReal()
 
 		if (token == TOKEN_SDWORD)
 		{
-			long int num = MeshReadSDWord();
+			LONG int num = MeshReadSDWord();
 			MeshReadCommaSemicolon();
 			MeshNumIsValid = true;
 			return (float)num;

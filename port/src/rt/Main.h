@@ -52,107 +52,10 @@ void debugBreak(char* file, int line, char* date);
 #define ASSERTERROR			((void)0)
 #endif	// _DEBUG
 
-#ifdef _UNICODE
-#ifndef UNICODE
-#define UNICODE
-#endif
-#endif
-
-typedef unsigned __int64 QWORD;
-
-#define MAXDWORD	0xffffffff
-
-//////////////////////////////////////////////////////////////////////////////
-// standardní vnoøené sekce
-
-#include <windows.h>					// základní definice WINDOWS
-#pragma warning ( disable: 4201)		// hlášení - nepojmenovaná struktura
-#include <mmsystem.h>					// multimédia
-#include <aviriff.h>					// definice pro AVI
-#include <winsock.h>					// WinSock
-#include <windowsx.h>					// rozšíøená definice WINDOWS
-#include <math.h>						// matematické operace
-//#include <alphaops.h>					// matematické konstanty
-#include <tchar.h>						// obsluha znakù UNICODE/MB
-#include <commctrl.h>					// doplòkové ovládací prvky
-#include <mmreg.h>						// multimediální definice
-#include "dx\ddraw.h"					// DirectDraw
-
-#if (DIRECT3D_VERSION < 0x0500)
-typedef DWORD D3DCOLORMODEL;
-#endif
-
-#if (DIRECT3D_VERSION >= 0x0800)
-#include "dx\d3d8.h"					// Direct3D
-#else
-#include "dx\d3d.h"						// Direct3D
-#endif
-
-//#include <d3dx8.h>
-#include "dx\dplay.h"					// DirectPlay
-#include "dx\dsound.h"					// DirectSound
-#include "dx\gl.h"						// obsluha OpenGL
-//#include <glu.h>						// utility OpenGL
-#include <richedit.h>					// RichEdit
-#include <msacm.h>						// konverze zvuku ACM
-#include "resource.h"
-
-#define DOUBLE_INFINITY_VALUE       ((ULONGLONG)0x7ff0000000000000)
-
-#pragma warning ( default: 4201)		// hlášení - nepojmenovaná struktura
-
-#pragma warning ( disable: 4100)		// hlášení - nepoužitý formální parametr
-#pragma warning ( disable: 4710)		// hlášení - funkce není inline
-
-#ifndef D3DVECTOR_DEFINED
-typedef struct _D3DVECTOR {
-    float x;
-    float y;
-    float z;
-} D3DVECTOR;
-#define D3DVECTOR_DEFINED
-#endif
-
-typedef struct _D3DXVECTOR3
-{
-	float	x;
-	float	y;
-	float	z;
-}D3DXVECTOR3;
-
-typedef struct _D3DXVECTOR4
-{
-	float	x;
-	float	y;
-	float	z;
-	float	w;
-}D3DXVECTOR4;
-
-#ifndef D3DMATRIX_DEFINED
-typedef struct _D3DMATRIX {
-//    union {
-//        struct {
-            float        _11, _12, _13, _14;
-            float        _21, _22, _23, _24;
-            float        _31, _32, _33, _34;
-            float        _41, _42, _43, _44;
-
-//        };
-  //      float m[4][4];
-//    };
-} D3DMATRIX;
-#define D3DMATRIX_DEFINED
-#endif
-
-#ifndef D3DCOLORVALUE_DEFINED
-typedef struct _D3DCOLORVALUE {
-    float r;
-    float g;
-    float b;
-    float a;
-} D3DCOLORVALUE;
-#define D3DCOLORVALUE_DEFINED
-#endif
+// The runtime does not use any operating system header: PetBase.h has the plain integer types and the few file format
+// structures (BMP, WAV) of the original, and Plat.h is the interface to the window, input, sound, time and files.
+#include "PetBase.h"
+#include "Plat.h"
 
 //////////////////////////////////////////////////////////////////////////////
 // pøeddefinice tøíd
@@ -175,8 +78,6 @@ extern	char		DATAsize[];			// buffer importù od pøekladaèe
 
 extern	CString		CommandLine;		// pøíkazový øádek
 extern	int			VerzeOS;			// verze systému
-extern	OSVERSIONINFO	OSVersionInfo;	// informace o systému
-extern	HINSTANCE	hInstance;			// instance programu
 extern	int			ScreenWidth;		// šíøka klientské oblasti displeje (též v režimu DirectDraw)
 extern	int			ScreenHeight;		// výška klientské oblasti displeje (též v režimu DirectDraw)
 extern	int			ScreenWidth0;		// šíøka videomódu displeje
@@ -188,8 +89,6 @@ extern	DWORD		ReturnCode;			// návratový kód (pro operaci OK)
 
 extern	BYTE*		StdPalImport;		// tabulka importu palet
 extern	BITMAPINFO* StdBitmapInfo;		// standardní záhlaví BMP
-extern	HPALETTE	StdPalette;			// vlastní logické palety
-extern	LOGPALETTE* pStdPalette;		// tabulka vlastních logický palet (potøebné též pro DirectDraw)
 extern	BYTE*		KonvPal;			// konverzní tabulka palet
 
 //#ifndef _MINI
@@ -210,14 +109,7 @@ extern	bool		Release;			// je distribuèní verze
 
 extern	CString		ExeFileName;		// jméno programu
 
-#ifdef _UNICODE
-typedef	BOOL (WINAPI *GETDISKFREESPACEEX) (LPCWSTR, __int64*, __int64*, __int64*);
-#else
-typedef	BOOL (WINAPI *GETDISKFREESPACEEX) (LPCSTR, __int64*, __int64*, __int64*);
-#endif
-extern GETDISKFREESPACEEX	pGetDiskFreeSpaceEx; // funkce GetDiskFreeSpaceEx (NULL=není)
 
-extern	HWND		PrevWindow;			// pøedešlé aktivní okno
 
 //////////////////////////////////////////////////////////////////////////////
 // definice jazykù
@@ -432,12 +324,6 @@ void FPUFloat();
 
 
 //////////////////////////////////////////////////////////////////////////////
-// vystøedìní okna proti jinému oknu
-
-void CenterWindow(HWND child, HWND parent = NULL);
-
-
-//////////////////////////////////////////////////////////////////////////////
 // inicializace jazyku
 
 void InitLang(int jazyk);
@@ -466,12 +352,6 @@ void GenKonvPal(BITMAPINFO* bmp);
 // vygenerování støední barvy (ze 4 bodù)
 
 BYTE _fastcall ColAvrg(BYTE col1, BYTE col2, BYTE col3, BYTE col4);
-
-
-/////////////////////////////////////////////////////////////////////////////
-// zjištìní editaèního okna s fokusem (NULL = není)
-
-HWND GetEditFocus();
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -570,7 +450,7 @@ enum PICPARAM {
 #include "BufText.h"					// buffer textù, textové øetìzce
 #include "BufIcon.h"					// buffer ikon, data ikon
 #include "BufPic.h"						// buffer obrázkù (pozadí)
-#include "BufWin.h"						// buffer prvkù oken
+#include "Bufwin.h"						// buffer prvkù oken
 #include "MainFrm.h"					// hlavní okno aplikace
 #include "BufInt.h"						// buffer celých èísel a logických promìnných
 #include "BufList.h"					// buffer seznamù
@@ -586,15 +466,15 @@ enum PICPARAM {
 #include "Compress.h"					// obsluha komprese dat
 #include "Load.h"						// naèítání programu
 
-#include "D3NO.h"						// ovladaè 3D - není
-#include "D3GL0.h"						// ovladaè 3D - OpenGL 1.0
-#include "D3GL1.h"						// ovladaè 3D - OpenGL 1.1
-#include "D3GL2.h"						// ovladaè 3D - OpenGL 2.0
-#include "D3DX4.h"						// ovladaè 3D - DirectX 4
-#include "D3DX5.h"						// ovladaè 3D - DirectX 5
-#include "D3DX6.h"						// ovladaè 3D - DirectX 6
-#include "D3DX7.h"						// ovladaè 3D - DirectX 7
-#include "D3DX8.h"						// ovladaè 3D - DirectX 8
+//#include "D3NO.h"						// ovladaè 3D - není  (the port: the 3D drivers are written new)
+//#include "D3GL0.h"						// ovladaè 3D - OpenGL 1.0  (the port: the 3D drivers are written new)
+//#include "D3GL1.h"						// ovladaè 3D - OpenGL 1.1  (the port: the 3D drivers are written new)
+//#include "D3GL2.h"						// ovladaè 3D - OpenGL 2.0  (the port: the 3D drivers are written new)
+//#include "D3DX4.h"						// ovladaè 3D - DirectX 4  (the port: the 3D drivers are written new)
+//#include "D3DX5.h"						// ovladaè 3D - DirectX 5  (the port: the 3D drivers are written new)
+//#include "D3DX6.h"						// ovladaè 3D - DirectX 6  (the port: the 3D drivers are written new)
+//#include "D3DX7.h"						// ovladaè 3D - DirectX 7  (the port: the 3D drivers are written new)
+//#include "D3DX8.h"						// ovladaè 3D - DirectX 8  (the port: the 3D drivers are written new)
 
 //////////////////////////////////////////////////////////////////////////////
 // modely funkcí

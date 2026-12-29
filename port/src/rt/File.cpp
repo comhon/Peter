@@ -1,348 +1,224 @@
-
 #include "Main.h"
 
 /***************************************************************************\
 *																			*
-*								Obsluha soubor˘								*
+*									Soubor									*
 *																			*
 \***************************************************************************/
 
+#include <stdio.h>
 
 //////////////////////////////////////////////////////////////////////////////
 // konstruktor a destruktor
 
 CFile::CFile()
 {
-	m_File = INVALID_HANDLE_VALUE;
+	m_File = NULL;
+	m_Detached = FALSE;
 }
 
 CFile::~CFile()
 {
+	Close();
 }
 
 //////////////////////////////////////////////////////////////////////////////
-// statick˝ konstruktor a destruktor
-
-//void CFile::Init()
-//{
-//	m_File = INVALID_HANDLE_VALUE;
-//	m_Name.Init();
-//}
-
-//void CFile::Term()
-//{
-//	m_Name.Term();
-//}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ souboru pro ËtenÌ i z·pis
+// otev¯enÌ souboru
 
 BOOL CFile::Open()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, GENERIC_READ | GENERIC_WRITE,
-		FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = PlatFOpen(m_Name, "r+b");
+	if (m_File == NULL) m_File = PlatFOpen(m_Name, "w+b");
+	return m_File != NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ souboru pro ËtenÌ
 
 BOOL CFile::OpenRead()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, GENERIC_READ, FILE_SHARE_READ |
-		FILE_SHARE_WRITE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = PlatFOpen(m_Name, "rb");
+	return m_File != NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ souboru pro z·pis
 
 BOOL CFile::OpenWrite()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, GENERIC_WRITE, FILE_SHARE_READ,
-		NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = PlatFOpen(m_Name, "r+b");
+	if (m_File == NULL) m_File = PlatFOpen(m_Name, "w+b");
+	return m_File != NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ souboru bez p¯Ìstupu (nastavenÌ vlastnostÌ)
 
 BOOL CFile::OpenNone()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
-		NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	return PlatFileAttr(m_Name) != -1;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ adres·¯e (pro nastavenÌ vlastnostÌ)
 
 BOOL CFile::OpenDirectory()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, 0, FILE_SHARE_READ | FILE_SHARE_WRITE,
-		NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	int a = PlatFileAttr(m_Name);
+	return (a != -1) && ((a & FILE_ATTRIBUTE_DIRECTORY) != 0);
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// vytvo¯enÌ souboru
 
 BOOL CFile::Create()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::CreateFile(m_Name, GENERIC_READ | GENERIC_WRITE,
-		FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = PlatFOpen(m_Name, "w+b");
+	return m_File != NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ pro standardnÌ vstup (neuzavÌrat!)
 
 BOOL CFile::OpenInput()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::GetStdHandle(STD_INPUT_HANDLE);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = stdin;
+	m_Detached = TRUE;
+	return TRUE;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ pro standardnÌ v˝stup (neuzavÌrat!)
 
 BOOL CFile::OpenOutput()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::GetStdHandle(STD_OUTPUT_HANDLE);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = stdout;
+	m_Detached = TRUE;
+	return TRUE;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ pro chybov˝ v˝stup (neuzavÌrat!)
 
 BOOL CFile::OpenError()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = ::GetStdHandle(STD_ERROR_HANDLE);
-	return (m_File != INVALID_HANDLE_VALUE);
+	Close();
+	m_File = stderr;
+	m_Detached = TRUE;
+	return TRUE;
 }
-
 
 //////////////////////////////////////////////////////////////////////////////
 // uzav¯enÌ souboru
 
 BOOL CFile::Close()
 {
-	if (m_File != INVALID_HANDLE_VALUE)
+	BOOL ok = TRUE;
+	if (m_File != NULL)
 	{
-		if (!::CloseHandle(m_File))
-		{
-			return FALSE;
-		}
-		m_File = INVALID_HANDLE_VALUE;
+		if (!m_Detached) ok = (fclose((FILE*)m_File) == 0);
+		m_File = NULL;
 	}
-	return TRUE;
+	m_Detached = FALSE;
+	return ok;
 }
 
-
 //////////////////////////////////////////////////////////////////////////////
-// ËtenÌ ze souboru
+// ËtenÌ a z·pis
 
 BOOL CFile::Read(void* buf, int num)
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	DWORD read;
-	return (::ReadFile(m_File, buf, num, &read, NULL)
-		&& (read == (DWORD)num));
+	if (m_File == NULL) return FALSE;
+	if (num <= 0) return TRUE;
+	return fread(buf, 1, (size_t)num, (FILE*)m_File) == (size_t)num;
 }
 
-
-//////////////////////////////////////////////////////////////////////////////
-// z·pis do souboru
-
-BOOL CFile::Write(void* buf, int num)
+BOOL CFile::Write(const void* buf, int num)
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	DWORD write;
-	return (::WriteFile(m_File, buf, num, &write, NULL)
-		&& (write == (DWORD)num));
+	if (m_File == NULL) return FALSE;
+	if (num <= 0) return TRUE;
+	return fwrite(buf, 1, (size_t)num, (FILE*)m_File) == (size_t)num;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// zruöenÌ souboru (musÌ b˝t uzav¯en)
 
 BOOL CFile::Delete()
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	return ::DeleteFile(m_Name);
+	return PlatFileDelete(m_Name);
 }
 
-
 //////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ velikosti souboru (musÌ b˝t otev¯en, -1 = chyba)
+// velikost a typ
 
 int CFile::Size()
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::GetFileSize(m_File, NULL);
+	if (m_File == NULL) return -1;
+	FILE* f = (FILE*)m_File;
+	long pos = ftell(f);
+	if (fseek(f, 0, SEEK_END) != 0) return -1;
+	long size = ftell(f);
+	fseek(f, pos < 0 ? 0 : pos, SEEK_SET);
+	return (int)size;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ typu souboru (musÌ b˝t otev¯en)
-//		FILE_TYPE_UNKNOWN ... nezn·m˝
-//		FILE_TYPE_DISK ...... diskov˝ soubor
-//		FILE_TYPE_CHAR ...... znakovÈ za¯ÌzenÌ
-//		FILE_TYPE_PIPE ...... kan·l
 
 int CFile::Type()
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::GetFileType(m_File);
+	if (m_File == NULL) return FILE_TYPE_UNKNOWN;
+	if (m_Detached) return FILE_TYPE_CHAR;
+	return FILE_TYPE_DISK;
 }
-
 
 //////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ/nastavenÌ Ëasu vytvo¯enÌ (musÌ b˝t otev¯en)
+// Ëasy souboru (podle jmÈna; vytvo¯enÌ = poslednÌ z·pis, systÈm jeho Ëas nezn·)
 
-BOOL CFile::GetCreationTime(FILETIME* time)
-{
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::GetFileTime(m_File, time, NULL, NULL);
-}
-
-BOOL CFile::SetCreationTime(FILETIME* time)
-{
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::SetFileTime(m_File, time, NULL, NULL);
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ/nastavenÌ Ëasu poslednÌho ËtenÌ (musÌ b˝t otev¯en)
-
-BOOL CFile::GetLastRead(FILETIME* time)
-{
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::GetFileTime(m_File, NULL, time, NULL);
-}
-
-BOOL CFile::SetLastRead(FILETIME* time)
-{
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::SetFileTime(m_File, NULL, time, NULL);
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ/nastavenÌ Ëasu poslednÌho z·pisu (musÌ b˝t otev¯en)
-
-BOOL CFile::GetLastWrite(FILETIME* time)
-{
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::GetFileTime(m_File, NULL, NULL, time);
-}
-
+BOOL CFile::GetCreationTime(FILETIME* time) { return PlatFileTime(m_Name, time, 0); }
+BOOL CFile::SetCreationTime(FILETIME* time) { return TRUE; }
+BOOL CFile::GetLastRead(FILETIME* time) { return PlatFileTime(m_Name, time, 1); }
+BOOL CFile::SetLastRead(FILETIME* time) { return TRUE; }
+BOOL CFile::GetLastWrite(FILETIME* time) { return PlatFileTime(m_Name, time, 2); }
 BOOL CFile::SetLastWrite(FILETIME* time)
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::SetFileTime(m_File, NULL, NULL, time);
+	if (m_File != NULL) fflush((FILE*)m_File);
+	return PlatFileSetTime(m_Name, time);
 }
 
-
 //////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ atribut˘ souboru (nemusÌ b˝t otev¯en, -1=chyba)
+// atributy
 
 int CFile::Attribute()
 {
-	return ::GetFileAttributes(m_Name);
+	return PlatFileAttr(m_Name);
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// nastavenÌ atribut˘ souboru (nemusÌ b˝t otev¯en)
 
 BOOL CFile::Attribute(int atr)
 {
-	return ::SetFileAttributes(m_Name, atr & 
-		~(FILE_ATTRIBUTE_DIRECTORY | 
-		FILE_ATTRIBUTE_COMPRESSED |
-		FILE_ATTRIBUTE_OFFLINE |
-		FILE_ATTRIBUTE_TEMPORARY));
+	return PlatFileSetAttr(m_Name, atr);
 }
 
-
 //////////////////////////////////////////////////////////////////////////////
-// resetov·nÌ ukazatele v souboru
+// ukazatel v souboru
 
 BOOL CFile::Reset()
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::SetFilePointer(m_File, 0, NULL, FILE_BEGIN);
+	return Seek(0);
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// poskytnutÌ ukazatele v souboru (-1 = chyba)
 
 int CFile::Seek()
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ::SetFilePointer(m_File, 0, NULL, FILE_CURRENT);
+	if (m_File == NULL) return -1;
+	return (int)ftell((FILE*)m_File);
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// nastavenÌ ukazatele v souboru
 
 BOOL CFile::Seek(int pos)
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ((int)::SetFilePointer(m_File, pos, NULL, FILE_BEGIN) != -1);
+	if (m_File == NULL) return FALSE;
+	return fseek((FILE*)m_File, pos, SEEK_SET) == 0;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// relativnÌ nastavenÌ ukazatele v souboru
 
 BOOL CFile::SeekRel(int pos)
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ((int)::SetFilePointer(m_File, pos, NULL, FILE_CURRENT) != -1);
+	if (m_File == NULL) return FALSE;
+	return fseek((FILE*)m_File, pos, SEEK_CUR) == 0;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// nastavenÌ ukazatele v souboru na konec
 
 BOOL CFile::End()
 {
-	ASSERT(m_File != INVALID_HANDLE_VALUE);
-	return ((int)::SetFilePointer(m_File, 0, NULL, FILE_END) != -1);
+	if (m_File == NULL) return FALSE;
+	return fseek((FILE*)m_File, 0, SEEK_END) == 0;
 }
 
-
 //////////////////////////////////////////////////////////////////////////////
-// oper·tor p¯i¯azenÌ
+// oper·tor p¯i¯azenÌ (handle z˘st·v· jen v p˘vodnÌm objektu: p¯enese se)
 
-const CFile& _fastcall CFile::operator= (const CFile& file)
+const CFile& CFile::operator= (const CFile& file)
 {
-	ASSERT(m_File == INVALID_HANDLE_VALUE);
-	m_File = file.m_File;
+	if (this == &file) return *this;
+	Close();
 	m_Name = file.m_Name;
+	m_File = file.m_File;
+	m_Detached = file.m_Detached;
+	((CFile&)file).m_File = NULL;
+	((CFile&)file).m_Detached = FALSE;
 	return *this;
 }
 
@@ -353,44 +229,25 @@ const CFile& _fastcall CFile::operator= (const CFile& file)
 *																			*
 \***************************************************************************/
 
-//////////////////////////////////////////////////////////////////////////////
-// konstruktor
-
 CBuf::CBuf()
 {
-	m_Adr = NULL;				// adresa bufferu v pamÏti
-	m_End = NULL;				// adresa za koncem bufferu
-	m_Size = 0;					// velikost bufferu
+	m_Adr = NULL;
+	m_Size = 0;
+	m_End = NULL;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// statick˝ konstruktor
-
-//void CBuf::Init()
-//{
-//	m_Adr = NULL;				// adresa bufferu v pamÏti
-//	m_End = NULL;				// adresa za koncem bufferu
-//	m_Size = 0;					// velikost bufferu
-//}
-
 
 //////////////////////////////////////////////////////////////////////////////
 // kontrola platnosti bloku
 
 BOOL CBuf::IsValid(void* adr, int size)
 {
-	return (((DWORD)size <= (DWORD)m_Size) &&
-			IsValid(adr) && IsValid((BYTE*)adr + size - 1));
+	return ((adr >= m_Adr) && (size >= 0) && ((BYTE*)adr + size <= m_End) && ((BYTE*)adr + size >= (BYTE*)adr));
 }
-
 
 BOOL CBuf::IsNotValid(void* adr, int size)
 {
-	return (((DWORD)size > (DWORD)m_Size) ||
-			IsNotValid(adr) || IsNotValid((BYTE*)adr + size - 1));
+	return !IsValid(adr, size);
 }
-
 
 //////////////////////////////////////////////////////////////////////////////
 // adresa NT z·hlavÌ souboru EXE (NULL=nenÌ)
@@ -398,120 +255,55 @@ BOOL CBuf::IsNotValid(void* adr, int size)
 IMAGE_NT_HEADERS* CBuf::NTHeader()
 {
 // kontrola DOS z·hlavÌ
-	IMAGE_DOS_HEADER* dos = (IMAGE_DOS_HEADER*)Adr();	// adresa DOS z·hlavÌ
-	if (IsNotValid(dos, sizeof(IMAGE_DOS_HEADER)) ||	// velikost pro DOS z·hlavÌ
-		(dos->e_magic != IMAGE_DOS_SIGNATURE))			// identifik·tor
+	IMAGE_DOS_HEADER* dos = (IMAGE_DOS_HEADER*)Adr();
+	if (IsNotValid(dos, sizeof(IMAGE_DOS_HEADER)) || (dos->e_magic != IMAGE_DOS_SIGNATURE))
 		return NULL;
 
 // adresa NT z·hlavÌ
-	int off = dos->e_lfanew;						// offset NT z·hlavÌ
-	IMAGE_NT_HEADERS* hdr = (IMAGE_NT_HEADERS*)(Adr() + off); // adresa NT z·hlavÌ
+	int off = dos->e_lfanew;
+	if ((off < 0x40) || (off >= 0x1000)) return NULL;
+	IMAGE_NT_HEADERS* hdr = (IMAGE_NT_HEADERS*)(Adr() + off);
 
 // kontrola NT z·hlavÌ
-	if ((off < 0x60) ||								// min. offset NT z·hlavÌ
-		(off >= 0x1000) ||							// max. offset NT z·hlavÌ
-		(IsNotValid(hdr, sizeof(IMAGE_NT_HEADERS))) ||	// kontrola velikosti bufferu
-		(hdr->Signature != IMAGE_NT_SIGNATURE))		// identifik·tor
+	if (IsNotValid(hdr, sizeof(IMAGE_NT_HEADERS)) || (hdr->Signature != IMAGE_NT_SIGNATURE))
 		return NULL;
 
 // kontrola velikosti z·hlavÌ vËetnÏ sekcÌ
-	off = hdr->FileHeader.SizeOfOptionalHeader;		// velikost volitelnÈ sekce
-	int sekce = hdr->FileHeader.NumberOfSections;	// poËet sekcÌ
-	if ((sekce < 1) ||								// minim·lnÏ sekcÌ
-		(sekce > 1000) ||							// maxim·lnÏ sekcÌ
-		(off < 50) ||								// minim·lnÌ velikost z·hlavÌ
-		(off > 10000) ||							// maxim·lnÌ velikost z·hlavÌ
-		(IsNotValid(hdr, sizeof(DWORD) + 
-			sizeof(IMAGE_FILE_HEADER) + off + 
-			sekce*IMAGE_SIZEOF_SECTION_HEADER)))	// kontrola velikosti sekcÌ
+	off = hdr->FileHeader.SizeOfOptionalHeader;
+	int sekce = hdr->FileHeader.NumberOfSections;
+	if ((sekce < 1) || (sekce > 1000) || (off < 50) || (off > 10000) ||
+		IsNotValid(hdr, sizeof(DWORD) + sizeof(IMAGE_FILE_HEADER) + off + sekce * IMAGE_SIZEOF_SECTION_HEADER))
 		return NULL;
 
-// adresa NT z·hlavÌ
 	return hdr;
 }
-
 
 //////////////////////////////////////////////////////////////////////////////
 // nalezenÌ NT sekce souboru EXE (NULL=nenÌ)
 
-IMAGE_SECTION_HEADER* CBuf::NTSection(IMAGE_NT_HEADERS* hdr, char* name)
+IMAGE_SECTION_HEADER* CBuf::NTSection(IMAGE_NT_HEADERS* hdr, const char* name)
 {
-// poËet sekcÌ
 	int num = hdr->FileHeader.NumberOfSections;
-
-// adresa prvnÌ sekce
 	IMAGE_SECTION_HEADER* sec = (IMAGE_SECTION_HEADER*)
 		((BYTE*)(&hdr->OptionalHeader) + hdr->FileHeader.SizeOfOptionalHeader);
 
-// cyklus p¯es vöechny sekce
 	for (; num > 0; num--)
 	{
-// adresa jmen
-		char* src = name;
-		char* dst = (char*)sec->Name;
-
-// porovn·nÌ jmÈna sekce
-		int i = 0;
-		while (*src == *dst)
-		{
-			if (*src == 0)
-			{
-				return sec;
-			}
-			src++;
-			dst++;
-			i++;
-			if (i == 8)
-			{
-				return sec;
-			}
-		}
-
-// adresa dalöÌ sekce
+		if (strncmp(name, (const char*)sec->Name, 8) == 0) return sec;
 		sec++;
 	}
-
-// sekce nenalezena
 	return NULL;
 }
 
 
-/*
-//////////////////////////////////////////////////////////////////////////////
-// nalezenÌ resource dat souboru EXE (NULL=nenÌ)
-
-BYTE* CBuf::NTResource()
-{
-// p¯Ìprava NT z·hlavÌ
-	IMAGE_NT_HEADERS* hdr = NTHeader();
-	if (hdr == NULL) return NULL;
-
-// p¯Ìprava sekce resource
-	IMAGE_SECTION_HEADER* sec = NTSection(hdr, ".rsrc");
-	if (sec == NULL) return NULL;
-
-// adresa resource dat
-	BYTE* res = Adr() + sec->PointerToRawData;
-	if (IsNotValid(res, sec->SizeOfRawData)) return NULL;
-
-// adresa dat
-	return res;
-}
-*/
-
-
 /***************************************************************************\
 *																			*
-*					PamÏùovÏ mapovan˝ soubor (jen pro ËtenÌ)				*
+*					Soubor naËten˝ do pamÏti (jen pro ËtenÌ)				*
 *																			*
 \***************************************************************************/
 
-//////////////////////////////////////////////////////////////////////////////
-// konstruktor a destruktor
-
 CFileMap::CFileMap()
 {
-	m_Map = NULL;				// nenÌ mapov·nÌ
 }
 
 CFileMap::~CFileMap()
@@ -519,96 +311,32 @@ CFileMap::~CFileMap()
 	Close();
 }
 
-
-//////////////////////////////////////////////////////////////////////////////
-// statick˝ konstruktor a destruktor
-
-//void CFileMap::Init()
-//{
-//	CBuf::Init();				// inicializace bufferu
-//	CFile::Init();				// inicializace souboru
-//	m_Map = NULL;				// nenÌ mapov·nÌ
-//}
-//
-//void CFileMap::Term()
-//{
-//	CFile::Term();
-//	Close();
-//}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ
-
 BOOL CFileMap::Open(const CString& name)
 {
-// otev¯enÌ mapovanÈho souboru
+	Close();
 	CFile::Name(name);
-	if (CFile::OpenRead())
+	if (!OpenRead()) return FALSE;
+	int size = CFile::Size();
+	if (size < 0) { CFile::Close(); return FALSE; }
+	BYTE* buf = (BYTE*)MemGet(size > 0 ? size : 1);
+	if (!CFile::Read(buf, size))
 	{
-
-// zjiötÏnÌ velikosti souboru
-		ASSERT(Size() == 0);
-		Size(CFile::Size());
-		if (Size() != -1)
-		{
-
-// vytvo¯enÌ mapov·nÌ
-			ASSERT(m_Map == NULL);
-			m_Map = ::CreateFileMapping(CFile::File(), NULL, PAGE_READONLY, 0, Size(), NULL);
-			if (m_Map != NULL)
-			{
-
-// namapov·nÌ do okna v pamÏti
-				ASSERT(Adr() == NULL);
-				Adr((BYTE*)::MapViewOfFile(m_Map, FILE_MAP_READ, 0, 0, Size()));
-				if (Adr() != NULL)
-				{
-
-// operace je OK
-					return TRUE;
-				}
-
-// uzav¯enÌ mapov·nÌ p¯i chybÏ
-				::CloseHandle(m_Map);
-				m_Map = NULL;
-			}
-		}
-
-// uzav¯enÌ souboru p¯i chybÏ
-		Size(0);
+		MemFree(buf);
 		CFile::Close();
+		return FALSE;
 	}
-
-// chybov˝ n·vrat
-	return FALSE;
+	CFile::Close();
+	CBuf::AdrSize(buf, size);
+	return TRUE;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// uzav¯enÌ
 
 void CFileMap::Close()
 {
-// uvolnÏnÌ okna v pamÏti
-	ASSERT(Adr() != NULL);
-	if (Adr() != NULL)
+	if (CBuf::Adr() != NULL)
 	{
-		::UnmapViewOfFile(Adr());
-		Adr(NULL);
+		MemFree(CBuf::Adr());
+		CBuf::AdrSize(NULL, 0);
 	}
-
-// uzav¯enÌ mapov·nÌ
-	ASSERT(m_Map != NULL);
-	if (m_Map != NULL)
-	{
-		::CloseHandle(m_Map);
-		m_Map = NULL;
-	}
-
-// uzav¯enÌ souboru
-	Size(0);
-	CFile::Close();
 }
 
 
@@ -618,117 +346,32 @@ void CFileMap::Close()
 *																			*
 \***************************************************************************/
 
-//////////////////////////////////////////////////////////////////////////////
-// konstruktor a destruktor
-
 CResource::CResource()
 {
-	m_Instance = NULL;			// implicitnÌ instance
 }
 
 CResource::~CResource()
 {
-	CloseFile();				// uzav¯enÌ souboru
-	Close();					// uzav¯enÌ resource
+	Close();
 }
 
-
-//////////////////////////////////////////////////////////////////////////////
-// statick˝ konstruktor a destruktor
-
-//void CResource::Init()
-//{
-//	CBuf::Init();				// inicializace bufferu
-//	m_Instance = NULL;			// implicitnÌ instance
-//}
-//
-//void CResource::Term()
-//{
-//	CloseFile();				// uzav¯enÌ souboru
-//	Close();					// uzav¯enÌ resource
-//}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// naËtenÌ souboru s resource
-
-BOOL CResource::OpenFile(LPCTSTR name)
+BOOL CResource::Open(int id, const char* typ)
 {
-	ASSERT(m_Instance == NULL);
-	m_Instance = ::LoadLibrary(name);
-	return (m_Instance != NULL);
+	const BYTE* data = NULL;
+	int size = 0;
+	if (!PlatResource(id, typ, &data, &size)) return FALSE;
+	CBuf::AdrSize((BYTE*)data, size);
+	return TRUE;
 }
 
-
-//////////////////////////////////////////////////////////////////////////////
-// uzav¯enÌ souboru s resource
-
-void CResource::CloseFile()
-{
-	if (m_Instance)
-	{
-		::FreeLibrary(m_Instance);
-		m_Instance = NULL;
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ resource
-
-BOOL CResource::Open(int id, LPCTSTR typ)
-{
-// nalezenÌ resource
-	HRSRC res = ::FindResource(m_Instance, MAKEINTRESOURCE(id), typ);
-	if (res)
-	{
-
-// zjiötÏnÌ velikosti dat
-		ASSERT(Size() == 0);
-		Size(::SizeofResource(m_Instance, res));
-		if (Size() > 0)
-		{
-
-// naËtenÌ dat do pamÏti
-			HGLOBAL glob = ::LoadResource(m_Instance, res);
-			if (glob)
-			{
-
-// uzamknutÌ dat
-				ASSERT(Adr() == NULL);
-				Adr((BYTE*)::LockResource(glob));
-				if (Adr())
-				{
-
-// operace je OK
-					return TRUE;
-				}
-			}
-		}
-		Size(0);
-	}
-
-// chybov˝ n·vrat
-	return FALSE;
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// otev¯enÌ kopie dat (pro moûnost z·pisu, buffer je nutno po pouûitÌ zruöit)
-
-BOOL CResource::OpenCopy(int id, LPCTSTR typ)
+BOOL CResource::OpenCopy(int id, const char* typ)
 {
 	if (!Open(id, typ)) return FALSE;
-
 	BYTE* buf = (BYTE*)MemGet(Size());
 	MemCopy(buf, Adr(), Size());
 	Adr(buf);
 	return TRUE;
 }
-
-
-//////////////////////////////////////////////////////////////////////////////
-// zruöenÌ bufferu s kopiÌ resource dat
 
 void CResource::CloseCopy()
 {
@@ -736,12 +379,7 @@ void CResource::CloseCopy()
 	Close();
 }
 
-
-//////////////////////////////////////////////////////////////////////////////
-// uzav¯enÌ (rezervov·no - zatÌm nenÌ nutnÈ prov·dÏt)
-
 void CResource::Close()
 {
-	Adr(0);
-	Size(0);
+	CBuf::AdrSize(NULL, 0);
 }

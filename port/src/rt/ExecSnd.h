@@ -21,7 +21,7 @@ typedef struct SOUNDCHAN_ {
 	double	SpeedB;					// (8) pøírustek ukazatele dat (v bajtech)
 	int		Loop;					// (4) èítaè opakování zvuku (BigInt = nekoneèný)
 	CSound	Sound;					// (4) promìnná se zvukem
-	IDirectSoundBuffer* DSBuffer;	// (4) DirectSound buffer
+	void*	DSBuffer;	// (4) DirectSound buffer
 	int		DSFreq;					// (4) frekvence pro DirectSound
 	short	DSVolume;				// (2) hlasitost pro DirectSound
 	short	DSBalance;				// (2) vyvážení pro DirectSound
@@ -29,8 +29,6 @@ typedef struct SOUNDCHAN_ {
 	short	res;					// (2) .. pro zarovnání
 } SOUNDCHAN;
 
-extern	HWAVEOUT	WaveOut;						// handle výstupního zaøízení (NULL=není otevøeno)
-extern	WAVEHDR		WaveHeader[SOUNDBUFFERU];		// popisovaèe dat
 extern	BYTE*		SoundBuf[SOUNDBUFFERU];			// zvukové buffery
 extern	int			SoundKanalu;					// poèet aktivních zvukových kanálù
 extern	SOUNDCHAN*	SoundChan;						// buffer zvukových kanálù
@@ -46,7 +44,6 @@ extern	WORD		SoundID;						// rozlišovací kód zvuku
 /////////////////////////////////////////////////////////////////////////////
 // funkce pro inicializaci DirectSound
 
-typedef	HRESULT (WINAPI *DIRECTSOUNDCREATE) (LPGUID, LPDIRECTSOUND*, IUnknown FAR *);
 
 /////////////////////////////////////////////////////////////////////////////
 // deinicializace DirectSound

@@ -93,7 +93,7 @@ inline int ferror(FILE* file) { return 0; }
 
 #include "..\\JPEG\\jdapimin.c"
 #include "..\\JPEG\\jdinput.c"
-#include "jdmarker.c"
+#include "JDMARKER.c"
 #include "..\\JPEG\\jmemmgr.c"
 #include "..\\JPEG\\jcomapi.c"
 #include "..\\JPEG\\jutils.c"

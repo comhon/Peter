@@ -460,7 +460,7 @@ extern	int D3DAverageFreqI;						// frekvence Integer
 /////////////////////////////////////////////////////////////////////////////
 // globální promìnné
 
-extern	HWND		MainFrame;				// hlavní okno aplikace
+extern	void*		MainFrame;				// hlavní okno aplikace
 extern	TCHAR		MainFrameClass[];		// název tøídy hlavního okna
 
 extern	int			MainFrameStyleEx;		// rozšíøený styl
@@ -468,7 +468,7 @@ extern	int			MainFrameStyle;			// styl okna
 
 //extern	TCHAR		MainFrameSubClass[];	// název tøídy podokna
 extern	bool		MainFrameVisible;		// hlavní okno zobrazeno
-extern	HWND		StatusBar;				// stavová lišta
+extern	void*		StatusBar;				// stavová lišta
 
 extern	int			MainFrameX;				// souøadnice X støedu hlavního okna
 extern	int			MainFrameY;				// souøadnice Y støedu hlavního okna
@@ -481,10 +481,10 @@ extern	RECT		ClientRect;				// klientská oblast hlavního okna
 extern	int			ClientWidth;			// šíøka klientské oblasti
 extern	int			ClientHeight;			// výška klientské oblasti
 
-//extern	HCURSOR		CurAkt;					// aktivní kurzor
-extern	HCURSOR		CurArrow;				// (standardní) šipka
-extern	HCURSOR		CurArrow2;				// (standardní) šipka pro DirectX
-//extern	HCURSOR		CurWait;				// èekání
+//extern	void*		CurAkt;					// aktivní kurzor
+extern	void*		CurArrow;				// (standardní) šipka
+extern	void*		CurArrow2;				// (standardní) šipka pro DirectX
+//extern	void*		CurWait;				// èekání
 
 extern	CString		AktCaptionText;			// text titulku hlavního okna
 extern	CString		AktStatusText;			// zobrazený text stavové lišty
@@ -508,7 +508,7 @@ extern	bool		ProgramFill;			// plnìní prvku okna programem
 extern	LPTSTR		FindBuff;				// buffer hledaného textu (v oknì RichEdit)
 extern	bool		FindMatchCase;			// pøi hledání rozlišena velká a malá písmena
 extern	bool		FindWholeWord;			// hledat jen celá slova
-extern	HWND		FindDialogBox;			// handle na dialog hledání (NULL=není)
+extern	void*		FindDialogBox;			// handle na dialog hledání (NULL=není)
 extern	UINT		FindMsgString;			// identifikátor zprávy hledání
 
 /////////////////////////////////////////////////////////////////////////////
@@ -745,10 +745,6 @@ void SetConsoleText();
 
 void SetCaptionText(CString& text);
 
-/////////////////////////////////////////////////////////////////////////////
-// obsluha zprávy pøed rozesláním do oken
-
-BOOL PreTranslateMessage(MSG* msg);
 
 
 /////////////////////////////////////////////////////////////////////////////

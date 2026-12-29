@@ -11,15 +11,15 @@
 
 typedef struct ICONDATA_
 {
-	long	Refer;					// (4) èítaè referencí na ikonu
-	long	Param;					// (4) parametry (prùhlednost ikony)
-	HICON	HIcon;					// (4) handle ikony Windows (NULL = nevytvoøena)
-	HCURSOR	Cursor;					// (4) handle kurzoru myši (NULL = nevytvoøen)
-	long	res;					// (4) ...rezerva pro zarovnání
+	LONG	Refer;					// (4) èítaè referencí na ikonu
+	LONG	Param;					// (4) parametry (prùhlednost ikony)
+	void*	HIcon;					// (4) handle ikony Windows (NULL = nevytvoøena)
+	void*	Cursor;					// (4) handle kurzoru myši (NULL = nevytvoøen)
+	LONG	res;					// (4) ...rezerva pro zarovnání
 	BYTE*	Data;					// (4) ukazatel na data ikony
 } ICONDATA;
 
-#define SIZEOFICONDATA	(5*sizeof(long) + sizeof(BYTE*)) // velikost záhlaví
+#define SIZEOFICONDATA	sizeof(ICONDATA)	// velikost záhlaví (the port has 64 bit pointers in it)
 
 extern ICONDATA EmptyIconData;		// data prázdné ikony (kurzor myši = implicitní šipka)
 
@@ -55,12 +55,12 @@ private:
 		{
 			if (pData->HIcon != NULL)
 			{
-				::DestroyIcon(pData->HIcon);
+				PlatDestroyIcon(pData->HIcon);
 			}
 
 			if (pData->Cursor != NULL)
 			{
-				::DestroyCursor(pData->Cursor);
+				PlatDestroyCursor(pData->Cursor);
 			}
 
 			ASSERT(pData->Data);
@@ -136,10 +136,10 @@ public:
 	void SaveFile();
 
 // vytvoøení ikony WINDOWS
-	HICON HIcon();
+	void* HIcon();
 
 // vytvoøení kurzoru myši
-	HCURSOR Cursor();
+	void* Cursor();
 
 // dekomprimace dat ikony (jsou-li komprimována)
 	void DeComp();

@@ -158,14 +158,14 @@ extern	int		FileTextNLen;		// délka textu s pevnou délkou
 extern	bool	FileTextUnicode;	// text je v kódu UNICODE
 
 extern	CString	FileRead;			// jméno souboru pro ètení
-extern	HANDLE	FileReadHandle;		// handle souboru pro ètení
+extern	void*	FileReadHandle;		// handle souboru pro ètení
 extern	int		FileReadOff;		// offset v souboru pro ètení
 extern	BYTE*	FileReadBuf;		// buffer pro ètení
 extern	int		FileReadBufOff;		// offset bufferu pro ètení
 extern	int		FileReadBufN;		// poèet bajtù v bufferu pro ètení
 
 extern	CString	FileWrite;			// jméno souboru pro zápis
-extern	HANDLE	FileWriteHandle;	// handle souboru pro zápis
+extern	void*	FileWriteHandle;	// handle souboru pro zápis
 extern	int		FileWriteOff;		// offset v souboru pro zápis
 extern	BYTE*	FileWriteBuf;		// buffer pro zápis
 extern	int		FileWriteBufOff;	// offset bufferu pro zápis
@@ -214,15 +214,15 @@ extern	int		ButtonEsc;				// tlaèítko pro Esc
 
 extern	int		StdColorBtnFace;		// systémová barva podkladu tlaèítek
 extern	int		StdColorBtnText;		// systémová barva textu tlaèítek
-extern	HBRUSH	StdBrushBtn;			// štìtec pozadí tlaèítek
+extern	void*	StdBrushBtn;			// štìtec pozadí tlaèítek
 
 extern	int		StdColorWindow;			// systémová barva podkladu editoru
 extern	int		StdColorWindowText;		// systémová barva textu editoru
-extern	HBRUSH	StdBrushWindow;			// štìtec pozadí editoru
+extern	void*	StdBrushWindow;			// štìtec pozadí editoru
 
 extern	int		StdColorHighlightText;	// systémová barva textu kurzoru
 extern	int		StdColorHighlight;		// systémová barva pozadí kurzoru
-extern	HBRUSH	StdBrushHighlight;		// štìtec pozadí kurzoru
+extern	void*	StdBrushHighlight;		// štìtec pozadí kurzoru
 
 // správce fontù
 typedef struct FONTITEM_
@@ -236,7 +236,7 @@ typedef struct FONTITEM_
 	int		Height;					// bodová výška znakù (0=bìžná)
 	double	Width;					// relativní šíøka znakù (0=bìžná, 1=základní)
 	double	Angle;					// úhel sklonu v radiánech (0=bìžný)
-	HFONT	Font;					// vytvoøený font (NULL=volná položka)
+	void*	Font;					// vytvoøený font (NULL=volná položka)
 	DWORD	CharSet;				// znaková sada fontu
 	CString	UserFont;				// jméno uživatelského fontu
 	int		Used;					// èítaè použití fontu (blokování proti zrušení)
@@ -246,7 +246,7 @@ typedef struct FONTITEM_
 #define	FONTTABSTD	4				// poèet standardních fontù na zaèátku tabulky
 extern	int			FontNext;		// index pøíštího volného fontu k uložení
 extern	FONTITEM*	FontTab;		// tabulka fontù
-extern	HFONT		FontDefault;	// implicitní systémový font (pøi chybì fontù)
+extern	void*		FontDefault;	// implicitní systémový font (pøi chybì fontù)
 extern	CString		UserFont;		// uživatelský font
 extern	CString		FontList;		// seznam systémových fontù
 
@@ -257,7 +257,7 @@ typedef struct MOUSEREG_
 	int			y1;						// (4) poèátek oblasti dole (vèetnì)
 	int			x2;						// (4) konec oblasti vpravo (bez)
 	int			y2;						// (4) konec oblasti nahoøe (bez)
-	HCURSOR		Cursor;					// (4) handle kurzoru myši
+	void*		Cursor;					// (4) handle kurzoru myši
 	int			res;					// (4) ... rezerva pro zarovnání
 } MOUSEREG;
 
@@ -275,139 +275,8 @@ extern	CString	DirectPlayConnects;		// seznam spojení DirectPlay
 extern	CString	DirectPlayConnectsAkt;	// aktivní spojení (prázdné = nevybráno)
 extern	CString	DirectPlayGames;		// seznam her DirectPlay
 extern	CString	DirectPlayGamesAkt;		// aktivní hra (prázdné = nevybráno)
-extern	DWORD	DirectPlayGamesParam[4];// parametry hry (15 bitù èíslo + 0x4000, 16. bit = pøíznak)
-extern	bool	DirectPlayGamesHost;	// poèítaè je hostitelem
-extern	int		DirectPlayPlayersMax;	// maximální poèet hráèù (0 = neomezeno)
-extern	CString	DirectPlayPlayers;		// seznam hráèù DirectPlay
-extern	CString	DirectPlayPlayersAkt;	// aktivní hráè (prázdné = nevybrán)
-extern	int		DirectPlayPlayersAktN;	// aktivní hráè (-1 = není)
-extern	BYTE*	DirectPlayDataIn;		// datový blok vstupních dat (první 2 bajty = odesílatel)
-extern	int		DirectPlayDataInN;		// velikost vstupních dat
-extern	int		DirectPlayDataInO;		// offset ètení ze vstupních dat
+// (DirectPlay and the WSA library of the original: networking of the port comes with its own platform layer)
 
-extern	GUID DirectPlayGuidData;		// identifikátor spojení DirectPlay
-extern	CString	DirectPlayGuidText;		// identifikaèní text pro DirectPlay
-
-// WSA 1.1 rozhraní pro DirectPlay a UDP
-typedef	int (PASCAL FAR *WSASTARTUP) (WORD wVersionRequired, LPWSADATA lpWSAData);
-typedef	int (PASCAL FAR *WSACLEANUP) ();
-typedef	int (PASCAL FAR *WSAGETHOSTNAME) (char FAR* name, int namelen);
-typedef	struct hostent FAR* (PASCAL FAR *WSAGETHOSTBYNAME) (const char FAR* name);
-typedef	char FAR* (PASCAL FAR *WSAINET_NTOA) (struct in_addr in);
-
-extern	WSASTARTUP	pWSAStartup;		// funkce "WSAStartup"
-extern	WSACLEANUP	pWSACleanup;		// funkce "WSACleanup"
-extern	WSAGETHOSTNAME	pWSAGetHostName;// funkce "gethostname"
-extern	WSAGETHOSTBYNAME pWSAGetHostByName;// funkce "gethostbyname"
-extern	WSAINET_NTOA pWSAInetNtoa;		// funkce "inet_ntoa"
-// PC formát IP adresy: první èíslo je nejvýše, tj. napø. 127.0.0.1 je 0x7f000001
-// WSA formát IP adresy je v MAC formátu: napø. 127.0.0.1 je 0x0100007f
-
-// rozšíøení pro UDP
-typedef SOCKET (PASCAL FAR *WSASOCKET) (int af, int type, int protocol);
-typedef WORD (PASCAL FAR *WSAHTONS) (WORD hostshort);
-typedef int (PASCAL FAR *WSASETSOCKOPT) (SOCKET s, int level, int optname,
-								const char FAR * optval, int optlen);
-typedef int (PASCAL FAR *WSABIND) (SOCKET s, const struct sockaddr FAR * name, int namelen);
-typedef int (PASCAL FAR *WSACLOSESOCKET) (SOCKET s);
-typedef int (PASCAL FAR *WSASENDTO) (SOCKET s, const char FAR * buf, int len,
-				int flags, const struct sockaddr FAR * to, int tolen);
-typedef int (PASCAL FAR *WSARECVFROM) (SOCKET s, char FAR * buf, int len,
-				int flags, struct sockaddr FAR * from, OUT int FAR * fromlen);
-typedef DWORD (PASCAL FAR *WSAINETADDR) (const char FAR * cp);
-typedef int (PASCAL FAR *WSASELECT) (int nfds, fd_set FAR * readfds, fd_set FAR * writefds,
-				fd_set FAR *exceptfds, const struct timeval FAR * timeout);
-
-extern	WSASOCKET pWSASocket;			// funkce "socket"
-extern	WSAHTONS pWSAhtons;				// funkce "htons" (pøevede WORD èíslo portu - na PC prohodí bajty)
-extern	WSASETSOCKOPT pWSASetSockOpt;	// funkce "setsockopt"
-extern	WSABIND pWSABind;				// funkce "bind"
-extern	WSACLOSESOCKET pWSACloseSocket;	// funkce "closesocket"
-extern	WSASENDTO pWSASendTo;			// funkce "sendto"
-extern	WSARECVFROM pWSARecvFrom;		// funkce "recvfrom"
-extern	WSAINETADDR pWSAInetAddr;		// funkce "inet_addr"
-extern	WSASELECT pWSASelect;			// funkce "select"
-
-// knihovna WSA
-extern	HINSTANCE WSALibrary;			// WSA knihovna
-extern	bool	Wsaload;				// knihovna WSA byla naèítána
-extern	bool	Wsainit;				// knihovna WSA 1.1 úspìšnì inicializována
-extern	bool	Wsainit2;				// rozšíøení pro UDP úspìšnì inicializováno
-extern	WSADATA	Wsadata;				// data knihovny WSA
-extern	CString	HostIP;					// IP adresa poèítaèe
-extern	int		HostIPValid;			// èítaè platnosti IP adresy poèítaèe (je-li > 0)
-
-// porty (není u MINI verze)
-typedef struct COMITEM_
-{
-	HANDLE		File;					// identifikátor (INVALID_HANDLE_VALUE = nepoužitý)
-	DCB			Dcb;					// informace o portu
-} COMITEM;
-
-#define	COMSMAX		64					// max. poèet portù
-extern	COMITEM*	Coms;				// tabulky portù
-extern	int			ComAkt;				// aktivní port
-
-// mixer (není u MINI verze)
-typedef struct MIXDEV_
-{
-	CString	Name;						// jméno mixážního zaøízení
-	int		Dest;						// poèet cílových signálù
-} MIXDEV;
-
-typedef struct MIXLINE_
-{
-	CString Name;						// jméno signálu
-	int		Dest;						// index cílového signálu
-	int		Source;						// index zdrojového signálu (-1=jen cílový)
-	int		SourceI;					// index poèáteèního zdrojového signálu
-	DWORD	LineID;						// identifikátor signálu
-	DWORD	Type;						// typ signálu
-	int		Channels;					// poèet samostatných kanálù
-	int		Sources;					// poèet pøipojených zdrojových signálù
-	int		Controls;					// poèet ovládacích prvkù signálu
-} MIXLINE;
-
-typedef struct MIXCTRL_
-{
-	CString	Name;						// jméno ovládacího prvku
-	DWORD	ControlID;					// identifikátor ovládacího prvku
-	DWORD	Type;						// typ ovládacího prvku
-	int		Steps;						// poèet krokù nastavení hodnoty bez poèáteèní 0 (0=maximálnì)
-	int		Channels;					// poèet samostatných kanálù
-	int		List;						// poèet prvkù pro seznam (1=není seznam)
-	double	Min;						// minimální hodnota prvku
-	double	Max;						// maximální hodnota prvku
-	double	Rozsah;						// rozsah hodnot prvku
-	double	Inc;						// pøírustek kroku prvku
-} MIXCTRL;
-
-extern	int		MixDevN;				// poèet mixážních zaøízení
-extern	int		MixDevA;				// aktivní mixážní zaøízení (-1=není)
-extern	CString	MixDevT;				// víceøádkový seznam mixážních zaøízení
-extern	MIXDEV*	MixDev;					// seznam mixážních zaøízení
-extern	HMIXER	MixDevH;				// handle mixeru (NULL=není)
-
-extern	int		MixDest;				// poèet cílových signálù mixeru
-extern	int		MixLineN;				// poèet signálù mixeru
-extern	MIXLINE* MixLine;				// seznam signálù (na zaèátku jsou cílové)
-extern	CString	MixLineDT;				// víceøádkový seznam cílových signálù
-extern	CString	MixLineST;				// víceøádkový seznam zdrojových signálù
-
-extern	int		MixLineDA;				// aktivní cílový signál
-extern	int		MixLineSA;				// aktivní zdrojový signál (-1=jen cílový)
-extern	int		MixLineA;				// aktivní signál absolutnì (v tabulce)
-
-extern	int		MixCtrlN;				// poèet ovládacích prvkù signálu
-extern	MIXCTRL* MixCtrl;				// seznam ovládacích prvkù
-extern	CString	MixCtrlT;				// víceøádkový seznam ovládacích prvkù
-extern	int		MixCtrlA;				// aktivní ovládací prvek (-1=není)
-extern	int		MixChannel;				// nastavovaný kanál (-1=všechny)
-
-extern	int		MixValN;				// poèet hodnot prvku (1=není seznam hodnot)
-extern	CString* MixVal;				// buffer jmen ovládacích prvkù
-extern	CString	MixValT;				// seznam hodnot prvku seznamu
-extern	int		MixValA;				// aktivní prvek seznamu
 
 // obsluha DDE
 extern	CString		DDEDefApp;			// implicitní jméno aplikace pro DDE
@@ -432,7 +301,7 @@ typedef	struct DDESERVITEM_				// položka serveru
 	int			AppIndex;				// index aplikace
 	CString		ServName;				// plné jméno serveru s handle okna ([12345678] Name)
 	int			ServNext;				// index dalšího serveru s tímto jménem aplikace (-1=není)
-	HWND		ServHandle;				// handle okna serveru
+	void*		ServHandle;				// handle okna serveru
 	int			ServServ;				// poèet témat, pro které je to aktivní server
 	CString		Execute;				// pøíkaz k provedení	
 	int			TopicFirst;				// index prvního tématu tohoto serveru
@@ -493,14 +362,6 @@ extern CString		INIKey;				// jméno konfiguraèního parametru
 extern int			REGKey;				// skupina registrù (1=CURRENT_USER, 2=LOCAL_MACHINE)
 extern CString		REGSubkey;			// jméno klíèe
 extern CString		REGValue;			// jméno položky
-
-// UDP
-extern SOCKET		UDPSocket;			// UDP soket (INVALID_SOCKET = není)
-extern SOCKADDR_IN	UDPSendAddr;		// vysílací adresa UDP
-extern SOCKADDR_IN	UDPRecAddr;			// pøijímací adresa UDP
-extern SOCKADDR_IN	UDPRecRecAddr;		// pøijatá adresa UDP
-extern char*		UDPRecBuf;			// pøijímací buffer UDP
-extern int			UDPRecBufSize;		// velikost pøijímacího bufferu UDP
 
 /////////////////////////////////////////////////////////////////////////////
 // obsluha DDE
@@ -573,9 +434,9 @@ int RecUDP();							// pøíjem UDP paketu (vrací velikost dat v pøijímacím buffer
 
 void DialogOn(bool on);					// režim dialogu
 void WindowNew(int typ, int styl);		// vytvoøení okna
-HFONT GetFont(bool bold, bool italic, bool underline, bool strikeout,
+void* GetFont(bool bold, bool italic, bool underline, bool strikeout,
 			  bool serif, bool fixed, int height, double width, double angle); // vytvoøení fontu (nutné uvolnìní pomocí FreeFont)
-void FreeFont(HFONT font);				// uvolnìní fontu pøidìleného s GetFont
+void FreeFont(void* font);				// uvolnìní fontu pøidìleného s GetFont
 void WindowSetFont(WINITEM* item);	// aktualizace fontu
 void WindowItemNew(int typ, CString& classname, int width, int height, int style, int exstyle); // vytvoøení prvku okna
 void WindowDel(int inx);				// zrušení prvku

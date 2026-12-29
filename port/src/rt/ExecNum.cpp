@@ -2339,7 +2339,7 @@ double FGetFileWordS()
 
 double FGetFileWordU()
 { 
-	long cislo = 0;
+	LONG cislo = 0;
 	((BYTE*)&cislo)[0] = FileReadByte();
 	((BYTE*)&cislo)[1] = FileReadByte();
 	return cislo;
@@ -2351,7 +2351,7 @@ double FGetFileWordU()
 
 double FGetFile3ByteS()
 { 
-	long cislo = 0;
+	LONG cislo = 0;
 	((BYTE*)&cislo)[0] = FileReadByte();
 	((BYTE*)&cislo)[1] = FileReadByte();
 	((BYTE*)&cislo)[2] = FileReadByte();
@@ -2370,7 +2370,7 @@ double FGetFile3ByteS()
 
 double FGetFile3ByteU()
 { 
-	long cislo = 0;
+	LONG cislo = 0;
 	((BYTE*)&cislo)[0] = FileReadByte();
 	((BYTE*)&cislo)[1] = FileReadByte();
 	((BYTE*)&cislo)[2] = FileReadByte();
@@ -2383,7 +2383,7 @@ double FGetFile3ByteU()
 
 double FGetFileDWordS()
 { 
-	long cislo;
+	LONG cislo;
 	((BYTE*)&cislo)[0] = FileReadByte();
 	((BYTE*)&cislo)[1] = FileReadByte();
 	((BYTE*)&cislo)[2] = FileReadByte();
@@ -2402,7 +2402,7 @@ double FGetFileDWordU()
 	((BYTE*)&cislo)[1] = FileReadByte();
 	((BYTE*)&cislo)[2] = FileReadByte();
 	((BYTE*)&cislo)[3] = FileReadByte();
-	((long*)&cislo)[1] = 0;
+	((LONG*)&cislo)[1] = 0;
 	return (double)cislo;
 }
 
@@ -7740,7 +7740,7 @@ double FMemoryCompare()
 double FGetMemoryByteS()
 {
 	char* buf = (char*)DLLMemoryRead;
-	long data = (long)*buf;
+	LONG data = (LONG)*buf;
 	buf++;
 	DLLMemoryRead = buf;
 	return data;
@@ -7752,7 +7752,7 @@ double FGetMemoryByteS()
 double FGetMemoryByteU()
 {
 	BYTE* buf = (BYTE*)DLLMemoryRead;
-	long data = (long)*buf;
+	LONG data = (LONG)*buf;
 	buf++;
 	DLLMemoryRead = buf;
 	return data;
@@ -7764,7 +7764,7 @@ double FGetMemoryByteU()
 double FGetMemoryWordS()
 {
 	short* buf = (short*)DLLMemoryRead;
-	long data = (long)*buf;
+	LONG data = (LONG)*buf;
 	buf++;
 	DLLMemoryRead = buf;
 	return data;
@@ -7776,7 +7776,7 @@ double FGetMemoryWordS()
 double FGetMemoryWordU()
 {
 	WORD* buf = (WORD*)DLLMemoryRead;
-	long data = (long)*buf;
+	LONG data = (LONG)*buf;
 	buf++;
 	DLLMemoryRead = buf;
 	return data;
@@ -7788,7 +7788,7 @@ double FGetMemoryWordU()
 double FGetMemory3ByteS()
 {
 	char* buf = (char*)DLLMemoryRead;
-	long data;
+	LONG data;
 	*(WORD*)&data = *(WORD*)buf;
 	((short*)&data)[1] = (short)buf[2];
 	buf += 3;
@@ -7802,7 +7802,7 @@ double FGetMemory3ByteS()
 double FGetMemory3ByteU()
 {
 	BYTE* buf = (BYTE*)DLLMemoryRead;
-	long data;
+	LONG data;
 	*(WORD*)&data = *(WORD*)buf;
 	((WORD*)&data)[1] = (WORD)buf[2];
 	buf += 3;
@@ -7815,8 +7815,8 @@ double FGetMemory3ByteU()
 
 double FGetMemoryDWordS()
 {
-	long* buf = (long*)DLLMemoryRead;
-	long data = *buf;
+	LONG* buf = (LONG*)DLLMemoryRead;
+	LONG data = *buf;
 	buf++;
 	DLLMemoryRead = buf;
 	return data;

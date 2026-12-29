@@ -63,7 +63,7 @@ void CIcon::CopyData(BYTE* src)
 {
 	ASSERT(src);
 	ICONDATA* data = pData;			// adresa starých dat (záhlaví)
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{
@@ -75,12 +75,12 @@ void CIcon::CopyData(BYTE* src)
 #ifdef _MT
 			if (data->HIcon != NULL)
 			{
-				::DestroyIcon(data->HIcon);
+				PlatDestroyIcon(data->HIcon);
 			}
 
 			if (data->Cursor != NULL)
 			{
-				::DestroyCursor(data->Cursor);
+				PlatDestroyCursor(data->Cursor);
 			}
 
 			MemFree(data->Data);	// pøípadné zrušení dat
@@ -92,13 +92,13 @@ void CIcon::CopyData(BYTE* src)
 	{
 		if (data->HIcon != NULL)
 		{
-			::DestroyIcon(data->HIcon);
+			PlatDestroyIcon(data->HIcon);
 			data->HIcon = NULL;
 		}
 
 		if (data->Cursor != NULL)
 		{
-			::DestroyCursor(data->Cursor);
+			PlatDestroyCursor(data->Cursor);
 			data->Cursor = NULL;
 		}
 	}
@@ -131,7 +131,7 @@ void CIcon::CopyKonvData(BYTE* src)
 {
 	ASSERT(src);
 	ICONDATA* data = pData;			// adresa starých dat (záhlaví)
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{
@@ -143,12 +143,12 @@ void CIcon::CopyKonvData(BYTE* src)
 #ifdef _MT
 			if (data->HIcon != NULL)
 			{
-				::DestroyIcon(data->HIcon);
+				PlatDestroyIcon(data->HIcon);
 			}
 
 			if (data->Cursor != NULL)
 			{
-				::DestroyCursor(data->Cursor);
+				PlatDestroyCursor(data->Cursor);
 			}
 			MemFree(data->Data);	// pøípadné zrušení dat
 			MemFree(data);			// pøípadné zrušení záhlaví
@@ -159,13 +159,13 @@ void CIcon::CopyKonvData(BYTE* src)
 	{
 		if (data->HIcon != NULL)
 		{
-			::DestroyIcon(data->HIcon);
+			PlatDestroyIcon(data->HIcon);
 			data->HIcon = NULL;
 		}
 
 		if (data->Cursor != NULL)
 		{
-			::DestroyCursor(data->Cursor);
+			PlatDestroyCursor(data->Cursor);
 			data->Cursor = NULL;
 		}
 	}
@@ -181,7 +181,7 @@ void CIcon::CopyWrite()
 {
 	DeComp();
 	ICONDATA* data = pData;			// adresa starých dat (záhlaví)
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{
@@ -195,12 +195,12 @@ void CIcon::CopyWrite()
 #ifdef _MT
 			if (data->HIcon != NULL)
 			{
-				::DestroyIcon(data->HIcon);
+				PlatDestroyIcon(data->HIcon);
 			}
 
 			if (data->Cursor != NULL)
 			{
-				::DestroyCursor(data->Cursor);
+				PlatDestroyCursor(data->Cursor);
 			}
 			MemFree(data->Data);	// pøípadné zrušení dat
 			MemFree(data);			// pøípadné zrušení záhlaví
@@ -211,13 +211,13 @@ void CIcon::CopyWrite()
 	{
 		if (data->HIcon != NULL)
 		{
-			::DestroyIcon(data->HIcon);
+			PlatDestroyIcon(data->HIcon);
 			data->HIcon = NULL;
 		}
 
 		if (data->Cursor != NULL)
 		{
-			::DestroyCursor(data->Cursor);
+			PlatDestroyCursor(data->Cursor);
 			data->Cursor = NULL;
 		}
 	}

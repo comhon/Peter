@@ -563,18 +563,18 @@ CString LoadText0()
 // nalezení adresy textu
 	int lan;
 	char* data = JazykUkaz[Jazyk];
-	if ((data == NULL) || (*(long*)data == 0))
+	if ((data == NULL) || (*(LONG*)data == 0))
 	{
 		data = JazykUkaz[JazykDefImp];
-		if ((data == NULL) || (*(long*)data == 0))
+		if ((data == NULL) || (*(LONG*)data == 0))
 		{
 			data = JazykUkaz[JAZYKENG];
-			if ((data == NULL) || (*(long*)data == 0))
+			if ((data == NULL) || (*(LONG*)data == 0))
 			{
 				for (lan = 0; lan < JAZYKNUM; lan++)
 				{
 					data = JazykUkaz[lan];
-					if ((data != NULL) && (*(long*)data != 0)) break;
+					if ((data != NULL) && (*(LONG*)data != 0)) break;
 				}
 			}
 		}
@@ -585,7 +585,7 @@ CString LoadText0()
 
 	if (data != NULL)
 	{
-		int n = *(long*)data;					// délka textu
+		int n = *(LONG*)data;					// délka textu
 		data = data + 4;						// pøeskoèení délky textu
 
 		txt.Term();
@@ -613,7 +613,7 @@ CString LoadText0()
 
 		if (data != NULL)
 		{
-			data = data + *(long*)data;
+			data = data + *(LONG*)data;
 			data = data + 4;
 			JazykUkaz[lan] = data;
 		}
@@ -666,7 +666,7 @@ void Load()
 
 			for (i = PetAdr->piText.Pocet; i > 0; i--)
 			{
-				data += *(long*)data;
+				data += *(LONG*)data;
 				data = data + 4;
 			}
 		}
@@ -714,7 +714,7 @@ void Load()
 			ico->Cursor = NULL;
 			ico->Data = data;
 			Icon.Add(ico);
-			data += *(long*)data + 4;
+			data += *(LONG*)data + 4;
 		}
 		ASSERT(Icon.Num() == PetAdr->piIcon.Pocet);
 		ASSERT((BYTE*)data - BufAdr(BufIcoID) == PetAdr->piIcon.Delka);
@@ -732,7 +732,7 @@ void Load()
 			int height = data->Height;
 			CMap map(width, height);
 			n = width*height;
-			long* src = (long*)data->Data;
+			LONG* src = (LONG*)data->Data;
 			for (j = 0; j < n; j++)
 			{
 				map[j].Icon = Icon.Get(*src);
@@ -777,7 +777,7 @@ void Load()
 #endif // _MINI
 
 			Picture.Add(pic);
-			int size = *(long*)data->Data + 4;
+			int size = *(LONG*)data->Data + 4;
 			data = (PICPROG*)((BYTE*)data + SIZEOFPICPROG + size);
 		}
 		ASSERT(Picture.Num() == PetAdr->piPic.Pocet);
@@ -823,7 +823,7 @@ void Load()
 #endif // _MINI
 
 				spr[j] = pic;
-				src += *(long*)src + 4;
+				src += *(LONG*)src + 4;
 			}
 			Sprite.Add(spr);
 			data = (SPRITEPROG*)src;
@@ -875,8 +875,8 @@ void Load()
 		{
 			MUSICDATA* mus = (MUSICDATA*)MemGet(SIZEOFMUSICDATA);
 			mus->Refer = BigInt;
-			int size = *(long*)data;
-			data += sizeof(long);
+			int size = *(LONG*)data;
+			data += sizeof(LONG);
 			mus->Size = size;
 			ASSERT(size >= 0);
 			mus->Data = data;

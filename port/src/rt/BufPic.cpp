@@ -396,7 +396,7 @@ void CPicture::CopyWrite()
 	DeComp();
 
 	PICTUREDATA* data = pData;		// adresa starých dat
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 
 	if (*refer > 1)					// je nìjaký jiný majitel?
 	{
@@ -1723,7 +1723,7 @@ void CPicture::CopyData(BYTE* src)
 {
 	ASSERT(src);
 	PICTUREDATA* data = pData;		// adresa starých dat (záhlaví)
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 	int width = data->Width;		// šíøka obrázku
 	int height = data->Height;		// výška obrázku;
 
@@ -1762,7 +1762,7 @@ void CPicture::CopyKonvData(BYTE* src)
 {
 	ASSERT(src);
 	PICTUREDATA* data = pData;		// adresa starých dat (záhlaví)
-	long* refer = &(data->Refer);	// poèet referencí
+	LONG* refer = &(data->Refer);	// poèet referencí
 	int width = data->Width;		// šíøka obrázku
 	int height = data->Height;		// výška obrázku;
 

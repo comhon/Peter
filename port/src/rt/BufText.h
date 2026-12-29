@@ -11,13 +11,13 @@
 
 typedef struct STRINGDATA_
 {
-	long	Refer;					// (4) èítaè referencí na textový øetìzec
-	long	Length;					// (4) délka øetìzce ve znacích
-	long	Orig;					// (4) index originálního textu v programu (-1 není)
+	LONG	Refer;					// (4) èítaè referencí na textový øetìzec
+	LONG	Length;					// (4) délka øetìzce ve znacích
+	LONG	Orig;					// (4) index originálního textu v programu (-1 není)
 	TCHAR	Data[1];				// (x*1 nebo x*2) textová data
 } STRINGDATA;
 
-#define SIZEOFSTRINGDATA	(3*sizeof(long)) // velikost záhlaví datové položky (bez dat)
+#define SIZEOFSTRINGDATA	(3*sizeof(LONG)) // velikost záhlaví datové položky (bez dat)
 
 extern STRINGDATA EmptyStringData;	// data prázdného øetìzce
 
@@ -274,20 +274,6 @@ public:
 
 // poskytnutí posledního znaku øetìzce (pro prázdný øetìzec vrací 0)
 	TCHAR _fastcall LastChar() const;
-
-// ------- text oken
-
-// naètení textu okna
-	void GetWindowText(const HWND wnd);
-
-// nastavení textu okna
-	void _fastcall SetWindowText(const HWND wnd) const;
-
-// naètení textu dialogového prvku
-	void GetDialogText(const HWND wnd, int id);
-
-// nastavení textu dialogového prvku
-	void _fastcall SetDialogText(const HWND wnd, int id) const;
 
 // -------- adresáøe a soubory
 

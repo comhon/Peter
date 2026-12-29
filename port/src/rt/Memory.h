@@ -23,19 +23,19 @@ void MemTerm();
 /////////////////////////////////////////////////////////////////////////////
 // pøidìlení bloku pamìti (povolena 0) (NULL=chyba)
 
-void* _fastcall MemGet(int size);
+void* MemGet(int size);
 
 
 /////////////////////////////////////////////////////////////////////////////
 // uvolnìní bloku pamìti (povoleno NULL)
 
-void _fastcall MemFree(void* adr);
+void MemFree(void* adr);
 
 
 /////////////////////////////////////////////////////////////////////////////
 // zmìna velikosti bloku pamìti (povolena adresa NULL i velikost 0)
 
-void* _fastcall MemSize(void* adr, int size);
+void* MemSize(void* adr, int size);
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -44,74 +44,26 @@ void* _fastcall MemSize(void* adr, int size);
 #define MemBuf(adr, items)	*((void**)&adr) = MemSize((void*)adr, (items) * sizeof(adr[0]))
 
 
-/////////////////////////////////////////////////////////////////////////////
-// operátor new
-
-inline void* operator new (unsigned int size)
-{
-	return MemGet(size);
-}
 
 
-/////////////////////////////////////////////////////////////////////////////
-// operátor delete
-
-inline void operator delete (void* adr)
-{
-	MemFree(adr);
-}
 
 
 /////////////////////////////////////////////////////////////////////////////
 // vícetoková inkrementace èísla LONG INT
 
-#ifdef _MT
-#ifdef _M_IX86
-
-void _fastcall LongIncrement(long* num);
-
-#else	// _M_IX86
-
-inline void LongIncrement(long* num)
-{
-	::InterlockedIncrement(num);
-}
-
-#endif	// _M_IX86
-#else	// _MT
-
-inline void LongIncrement(long* num)
+inline void LongIncrement(LONG* num)
 {
 	(*num)++;
 }
-
-#endif	// _MT
 
 
 /////////////////////////////////////////////////////////////////////////////
 // vícetoková dekrementace èísla LONG INT (vrací true = výsledek je 0)
 
-#ifdef _MT
-#ifdef _M_IX86
-
-bool _fastcall LongDecrement(long* num);
-
-#else	// _M_IX86
-
-inline BOOL LongDecrement(long* num)
-{
-	return (::InterlockedDecrement(num) == 0);
-}
-
-#endif	// _M_IX86
-#else	// _MT
-
-inline BOOL LongDecrement(long* num)
+inline BOOL LongDecrement(LONG* num)
 {
 	return (--(*num) == 0);
 }
-
-#endif	// _MT
 
 
 /////////////////////////////////////////////////////////////////////////////

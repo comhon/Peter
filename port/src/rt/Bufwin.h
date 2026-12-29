@@ -46,7 +46,7 @@ enum WINTYP {
 
 typedef struct WINITEM_
 {
-	HWND	Wnd;					// handle prvku
+	void*	Wnd;					// handle prvku
 	int		Parent;					// index rodièe prvku (0=hlavní okno, -1=nic)
 	int		Typ;					// typ prvku
 	int		Prev;					// pøedcházející prvek okna (vèetnì samotného okna)
@@ -84,8 +84,8 @@ typedef struct WINITEM_
 	double	Angle;					// úhel sklonu (0=bìžný)
 	int		FontCol;				// barva textu
 	int		FontBack;				// barva pozadí
-	HBRUSH	FontBrush;				// štìtec pozadí
-	HFONT	Font;					// aktuální font
+	void*	FontBrush;				// štìtec pozadí
+	void*	Font;					// aktuální font
   // tabulka
 	bool	TabHead;				// tabulka má záhlaví
 	int		TabCol;					// aktivní sloupec tabulky

@@ -11,15 +11,15 @@
 
 typedef struct MUSICDATA_
 {
-	long	Refer;					// (4) èítaè referencí
-	long	Size;					// (4) velikost dat (bajtù)
-	long	Res;					// (4) ... rezerva (pro zarovnání)
+	LONG	Refer;					// (4) èítaè referencí
+	LONG	Size;					// (4) velikost dat (bajtù)
+	LONG	Res;					// (4) ... rezerva (pro zarovnání)
 	BYTE*	Data;					// (4) ukazatel na data
 
 } MUSICDATA;
 
 // velikost položky dat hudby (bez dat)
-#define SIZEOFMUSICDATA	(3*sizeof(long) + sizeof(BYTE*))
+#define SIZEOFMUSICDATA	sizeof(MUSICDATA)
 
 extern MUSICDATA EmptyMusicData;			// data prázdné hudby
 

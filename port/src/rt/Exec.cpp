@@ -1478,14 +1478,14 @@ void SetPlayerAct(CString txt)
 	{
 
 // pøíprava identifikaèního kódu hráèe
-		long id = 0;
+		LONG id = 0;
 		for (; id < DirectPlayPlayersSize; id++)
 		{
 			if (DirectPlayPlayersNames[id].IsEmpty()) break;
 		}
 
 // vytvoøení hráèe
-		if (DirectPlay->CreatePlayer(&DirectPlayPlayersAktID, &name, NULL, &id, sizeof(long), 0) == DP_OK)
+		if (DirectPlay->CreatePlayer(&DirectPlayPlayersAktID, &name, NULL, &id, sizeof(LONG), 0) == DP_OK)
 		{
 			DirectPlayPlayersAktCreate = true;
 			DirectPlayPlayersAkt = txt;
@@ -1518,8 +1518,8 @@ BOOL FAR PASCAL EnumPlayersCallback2(
 	if (txt.IsEmpty()) return TRUE;
 
 // pøíprava a kontrola èísla hráèe
-	long id = DirectPlayPlayersSize;
-	DWORD size = sizeof(long);
+	LONG id = DirectPlayPlayersSize;
+	DWORD size = sizeof(LONG);
 	DirectPlay->GetPlayerData(dpId, &id, &size, 0);
 	if ((DWORD)id >= (DWORD)MAXDIRECTPLAYERS) return TRUE;
 
@@ -1636,14 +1636,14 @@ bool DirectPlayEnumPlayers()
 	{
 
 // pøíprava nového identifikaèního kódu hráèe
-		long id = 0;
+		LONG id = 0;
 		for (; id < DirectPlayPlayersSize; id++)
 		{
 			if (DirectPlayPlayersNames[id].IsEmpty()) break;
 		}
 
 // zmìna identifikaèního kódu hráèe
-		DirectPlay->SetPlayerData(DirectPlayPlayersAktID, &id, sizeof(long), DPSET_GUARANTEED);
+		DirectPlay->SetPlayerData(DirectPlayPlayersAktID, &id, sizeof(LONG), DPSET_GUARANTEED);
 
 // nutná aktualizace
 		DirectPlayPlayersTime = 0;
