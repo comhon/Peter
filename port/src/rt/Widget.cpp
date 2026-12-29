@@ -1207,6 +1207,15 @@ void WidgetCompose(DWORD* screen, int w, int h)
 	CV = screen; CW = w; CH = h;
 	SetClip(0, 0, w, h);
 
+// a dialog without graphics: the whole window has the color of the background (Windows paints it again when a control is hidden, moved or
+// deleted; here it is painted at every display, the controls cover it)
+	if (DialogMode && !DialogGraph && Win.Num() > 1 && Win.IsValid(0))
+	{
+		COLORREF cr = Win[0].FontBack;
+		DWORD rgb = ((cr & 0xff) << 16) | (cr & 0xff00) | ((cr >> 16) & 0xff);
+		for (size_t i = 0, n = (size_t)w * h; i < n; i++) screen[i] = rgb;
+	}
+
 	if (StatusVisible && h > STATUSBARHEIGHT)
 	{
 		int y = h - STATUSBARHEIGHT;
@@ -1720,4 +1729,18 @@ bool WidgetChar(int ch)
 	EnsureCaret(item, tw, th);
 	NotifyChange(item);
 	return true;
+}
+
+// the controls or the status bar are shown: the platform shows the display again at every tick (the controls change without a drawing)
+bool WidgetsShown()
+{
+	return StatusVisible || Win.Num() > 1;
+}
+
+// the focused control takes a text: a soft keyboard is wanted (Android)
+bool WidgetWantsText()
+{
+	if (FocusId < 0 || Win.IsNotValid(FocusId)) return false;
+	WINITEM* item = &Win[FocusId];
+	return !item->Disable && (IsEditType(item->Typ) || item->Typ == WINITEM_COMBOEDIT);
 }

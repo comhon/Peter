@@ -7487,7 +7487,7 @@ double FWindowHandle()
 
 	if (Win.IsValid(prvek))
 	{
-		return (int)(Win[prvek].Wnd);
+		return (int)(size_t)(Win[prvek].Wnd);
 	}
 	else
 	{
@@ -7575,45 +7575,54 @@ double FD3DMemory()
 	{
 		D3DFITEM* item = D3DF_Get(inx);
 
-		int* mem = (int*)MemGet(8*sizeof(int));
+		// the blocks are in the memory of the programs (VMem.cpp): a pointer would not fit into the 32 bit number
+		DWORD memA = VMemNew(8*sizeof(int));
+		int* mem = (int*)VMemPtr(memA);
 
 		mem[0] = 0;
 
 		int vN = item->VertNum;
 		mem[1] = vN;
 
-		D3DVECTOR* v = (D3DVECTOR*)MemGet(vN * sizeof(D3DVECTOR));
+		DWORD vA = VMemNew(vN * sizeof(D3DVECTOR));
+		D3DVECTOR* v = (D3DVECTOR*)VMemPtr(vA);
 		MemCopy(v, item->Vertex, vN * sizeof(D3DVECTOR));
-		mem[2] = (int)v;
+		mem[2] = (int)vA;
 
-		D3DVECTOR* n = (D3DVECTOR*)MemGet(vN * sizeof(D3DVECTOR));
+		DWORD nA = VMemNew(vN * sizeof(D3DVECTOR));
+		D3DVECTOR* n = (D3DVECTOR*)VMemPtr(nA);
 		MemCopy(n, item->Normal, vN * sizeof(D3DVECTOR));
-		mem[3] = (int)n;
+		mem[3] = (int)nA;
 
+		DWORD texA = 0;
 		float* tex = NULL;
 		if (item->TextUV[0] != NULL)
 		{
-			tex = (float*)MemGet(vN * 2 * sizeof(float));
+			texA = VMemNew(vN * 2 * sizeof(float));
+			tex = (float*)VMemPtr(texA);
 			MemCopy(tex, item->TextUV[0], vN * 2 * sizeof(float));
 		}
-		mem[4] = (int)tex;
+		mem[4] = (int)texA;
 
+		DWORD colA = 0;
 		D3DCOLORVALUE* col = NULL;
 		if (item->VertColF != NULL)
 		{
-			col = (D3DCOLORVALUE*)MemGet(vN * sizeof(D3DCOLORVALUE));
+			colA = VMemNew(vN * sizeof(D3DCOLORVALUE));
+			col = (D3DCOLORVALUE*)VMemPtr(colA);
 			MemCopy(col, item->VertColF, vN * sizeof(D3DCOLORVALUE));
 		}
-		mem[5] = (int)col;
+		mem[5] = (int)colA;
 
 		int fN = item->FaceNum;
 		mem[6] = fN;
 
-		int* face = (int*)MemGet(fN * 3 * sizeof(int));
+		DWORD faceA = VMemNew(fN * 3 * sizeof(int));
+		int* face = (int*)VMemPtr(faceA);
 		MemCopy(face, item->Face, fN * 3 * sizeof(int));
-		mem[7] = (int)face;
+		mem[7] = (int)faceA;
 
-		return (int)mem;
+		return (int)memA;
 	}
 	else
 	{

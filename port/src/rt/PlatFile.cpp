@@ -813,7 +813,9 @@ int PlatLanguage()
 	return 9;
 }
 
+#ifndef PET_BACKEND_ANDROID
 BOOL PlatTextDialog(const char*, const char*, const char*, const char*, const char*, char*, int) { return FALSE; }
+#endif
 
 void PlatEnumFonts(CString& list) { list.Empty(); }
 
@@ -832,8 +834,10 @@ int PlatMessageBox(const char* text, const char* title, int flags)
 }
 #endif
 
+#ifndef PET_BACKEND_ANDROID				// Android: Java ends the process (PlatAndroid.cpp)
 void PlatExit(int code)
 {
 	fflush(NULL);
 	_exit(code);				// the global objects of the runtime are not destroyed: the program has released what it uses
 }
+#endif

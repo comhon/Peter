@@ -178,8 +178,8 @@ public:
 	void Empty();
 
 // test, zda je obrázek prázdný
-	inline BOOL IsEmpty() { return ((DWORD)pData == (DWORD)&EmptyPictureData); };
-	inline BOOL IsNotEmpty() { return ((DWORD)pData != (DWORD)&EmptyPictureData); };
+	inline BOOL IsEmpty() { return ((size_t)pData == (size_t)&EmptyPictureData); };
+	inline BOOL IsNotEmpty() { return ((size_t)pData != (size_t)&EmptyPictureData); };
 
 // vytvoøení nového obrázku (pøipraveno k zápisu, data jsou náhodná)
 	void New(int width, int height);
@@ -271,10 +271,10 @@ public:
 
 // operátory porovnání
 	friend inline BOOL operator==(const CPicture& s1, const CPicture& s2)
-		{ return (DWORD)s1.pData == (DWORD)s2.pData; };
+		{ return (size_t)s1.pData == (size_t)s2.pData; };
 
 	friend inline BOOL operator!=(const CPicture& s1, const CPicture& s2)
-		{ return (DWORD)s1.pData != (DWORD)s2.pData; };
+		{ return (size_t)s1.pData != (size_t)s2.pData; };
 };
 
 /////////////////////////////////////////////////////////////////////////////

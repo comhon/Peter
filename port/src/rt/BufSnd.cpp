@@ -805,7 +805,7 @@ void _fastcall CSound::ConvMono()
 
 		for(; size > 0; size--)
 		{
-			*dst = (BYTE)((WORD)(src[0] + src[1] + ((int)dst & 1))/2);
+			*dst = (BYTE)((WORD)(src[0] + src[1] + ((int)((size_t)dst & 1)))/2);
 			src++;
 			src++;
 			dst++;

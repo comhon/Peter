@@ -308,8 +308,8 @@ public:
 	void Empty();
 
 // test, zda je sprajt prázdný
-	inline BOOL IsEmpty() { return ((DWORD)pData == (DWORD)EmptySpriteData); };
-	inline BOOL IsNotEmpty() { return ((DWORD)pData != (DWORD)EmptySpriteData); };
+	inline BOOL IsEmpty() { return ((size_t)pData == (size_t)EmptySpriteData); };
+	inline BOOL IsNotEmpty() { return ((size_t)pData != (size_t)EmptySpriteData); };
 
 // vytvoøení nového sprajtu (pøipraveno k zápisu, data jsou náhodná)
 	void New(int faze, int smer);
@@ -369,10 +369,10 @@ public:
 
 // operátory porovnání
 	friend inline BOOL operator==(const CSprite& s1, const CSprite& s2)
-		{ return (DWORD)s1.pData == (DWORD)s2.pData; };
+		{ return (size_t)s1.pData == (size_t)s2.pData; };
 
 	friend inline BOOL operator!=(const CSprite& s1, const CSprite& s2)
-		{ return (DWORD)s1.pData != (DWORD)s2.pData; };
+		{ return (size_t)s1.pData != (size_t)s2.pData; };
 };
 
 /***************************************************************************\

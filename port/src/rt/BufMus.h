@@ -106,8 +106,8 @@ public:
 	void Empty();
 
 // test, zda je hudba prázdná
-	inline BOOL IsEmpty() { return ((DWORD)pData == (DWORD)&EmptyMusicData); };
-	inline BOOL IsNotEmpty() { return ((DWORD)pData != (DWORD)&EmptyMusicData); };
+	inline BOOL IsEmpty() { return ((size_t)pData == (size_t)&EmptyMusicData); };
+	inline BOOL IsNotEmpty() { return ((size_t)pData != (size_t)&EmptyMusicData); };
 
 // vytvoøení nové hudby (pøipraveno k zápisu, data jsou náhodná)
 	void New(int size);
@@ -124,10 +124,10 @@ public:
 
 // operátory porovnání
 	friend inline BOOL operator==(const CMusic& s1, const CMusic& s2)
-		{ return (DWORD)s1.pData == (DWORD)s2.pData; };
+		{ return (size_t)s1.pData == (size_t)s2.pData; };
 
 	friend inline BOOL operator!=(const CMusic& s1, const CMusic& s2)
-		{ return (DWORD)s1.pData != (DWORD)s2.pData; };
+		{ return (size_t)s1.pData != (size_t)s2.pData; };
 };
 
 /***************************************************************************\

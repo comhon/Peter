@@ -157,17 +157,25 @@ namespace
 	// tries to make a context of the kind
 	bool TryKind(int kind, int w, int h)
 	{
-		const EGLint cattr[] =
-		{
-			EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
-			EGL_RENDERABLE_TYPE, (kind == 1) ? EGL_OPENGL_ES2_BIT : EGL_OPENGL_BIT,
-			EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
-			EGL_DEPTH_SIZE, 24, EGL_STENCIL_SIZE, StencilWanted ? 8 : 0,
-			EGL_NONE
-		};
 		if (!E.BindAPI(kind == 1 ? EGL_OPENGL_ES_API : EGL_OPENGL_API)) return false;
-		EGLint n = 0;
-		if (!E.ChooseConfig(Dpy, cattr, &Cfg, 1, &n) || (n < 1)) return false;
+		// the depth and stencil buffers: what is wanted first, then what a small device may offer
+		static const int tries[][2] = { { 24, 8 }, { 24, 0 }, { 16, 8 }, { 16, 0 } };
+		bool found = false;
+		for (int t = 0; t < 4 && !found; t++)
+		{
+			if (!StencilWanted && tries[t][1]) continue;
+			const EGLint cattr[] =
+			{
+				EGL_SURFACE_TYPE, EGL_PBUFFER_BIT,
+				EGL_RENDERABLE_TYPE, (kind == 1) ? EGL_OPENGL_ES2_BIT : EGL_OPENGL_BIT,
+				EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8, EGL_ALPHA_SIZE, 8,
+				EGL_DEPTH_SIZE, tries[t][0], EGL_STENCIL_SIZE, tries[t][1],
+				EGL_NONE
+			};
+			EGLint n = 0;
+			if (E.ChooseConfig(Dpy, cattr, &Cfg, 1, &n) && (n >= 1)) found = true;
+		}
+		if (!found) return false;
 
 		if (kind == 1)
 		{

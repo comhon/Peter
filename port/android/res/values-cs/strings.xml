@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Peter</string>
+    <string name="search_hint">Hledat programy</string>
+    <string name="empty_title">Zatím žádné programy</string>
+    <string name="empty_text">Přidejte programy vytvořené v Peterovi (soubory exe) ze svého zařízení. Zkopírují se do aplikace a poběží tady.</string>
+    <string name="add_programs">Přidat programy</string>
+    <string name="add">Přidat</string>
+    <string name="add_files">Soubory programů</string>
+    <string name="add_files_text">Jeden nebo více souborů exe, nebo archiv zip s programy</string>
+    <string name="add_folder">Složka</string>
+    <string name="add_folder_text">Složka s programem a soubory, které k němu patří</string>
+    <string name="importing">Přidávání programů</string>
+    <string name="import_failed">Přidání se nepodařilo</string>
+    <string name="nothing_title">Nenalezen žádný program</string>
+    <string name="nothing_text">Ve vybraném nebyl žádný soubor exe.</string>
+    <string name="play">Spustit</string>
+    <string name="details">Podrobnosti</string>
+    <string name="remove">Odebrat</string>
+    <string name="remove_title">Odebrat %1$s?</string>
+    <string name="remove_text">Program a jeho soubory se smažou z aplikace. Původní soubory ve vašem zařízení zůstanou.</string>
+    <string name="detail_text">Složka: %1$s\nSoubor: %2$s\nVelikost: %3$s\nZměněno: %4$s</string>
+    <plurals name="programs">
+        <item quantity="one">%d program</item>
+        <item quantity="few">%d programy</item>
+        <item quantity="many">%d programu</item>
+        <item quantity="other">%d programů</item>
+    </plurals>
+    <plurals name="added">
+        <item quantity="one">Přidán %d program</item>
+        <item quantity="few">Přidány %d programy</item>
+        <item quantity="many">Přidáno %d programu</item>
+        <item quantity="other">Přidáno %d programů</item>
+    </plurals>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Zrušit</string>
+    <string name="yes">Ano</string>
+    <string name="no">Ne</string>
+    <string name="retry">Opakovat</string>
+    <string name="ignore">Ignorovat</string>
+    <string name="abort">Přerušit</string>
+    <string name="stop_title">Zastavit program?</string>
+    <string name="stop_text">Zavřít okno programu, jako byste stiskli jeho zavírací tlačítko, nebo program hned zastavit.</string>
+    <string name="stop">Zastavit</string>
+    <string name="close_window">Zavřít okno</string>
+
+    <string name="settings">Nastavení</string>
+    <string name="appearance">Vzhled</string>
+    <string name="theme">Motiv</string>
+    <string name="theme_system">Podle systému</string>
+    <string name="theme_light">Světlý</string>
+    <string name="theme_dark">Tmavý</string>
+    <string name="dynamic">Barvy tapety</string>
+    <string name="dynamic_text">Použít barvy systému místo zelené z králíka</string>
+    <string name="player">Přehrávání</string>
+    <string name="graphics">3D grafika</string>
+    <string name="graphics_gpu">Grafický čip (OpenGL ES)</string>
+    <string name="graphics_cpu">Procesor (softwarově, pomaleji)</string>
+    <string name="orientation">Orientace obrazovky</string>
+    <string name="orientation_land">Na šířku</string>
+    <string name="orientation_auto">Podle telefonu</string>
+    <string name="orientation_port">Na výšku</string>
+    <string name="pad">Ovladač na obrazovce</string>
+    <string name="pad_text">Šipky a tlačítka pro programy, které používají klávesnici</string>
+    <string name="haptics">Vibrace při dotyku</string>
+    <string name="haptics_text">Krátké zavibrování při každém dotyku obrazovky</string>
+    <string name="keepon">Nevypínat obrazovku</string>
+    <string name="about">O aplikaci</string>
+    <string name="about_text">Peter je programovací jazyk a nástroj na tvorbu her od Miroslava Němečka. Tohle je jeho běhové prostředí přenesené na Android.</string>
+    <string name="source">Zdrojový kód</string>
+    <string name="crash_title">Poslední spuštění skončilo chybou</string>
+    <string name="crash_text">Program nebo aplikace se neočekávaně zastavily. Můžete poslat hlášení, pomůže to najít příčinu.</string>
+    <string name="crash_share">Sdílet hlášení</string>
+    <string name="crash_dismiss">Zavřít</string>
+</resources>

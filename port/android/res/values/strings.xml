@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Peter</string>
+    <string name="search_hint">Search programs</string>
+    <string name="empty_title">No programs yet</string>
+    <string name="empty_text">Add programs made in Peter (exe files) from your device. They are copied into the app and run here.</string>
+    <string name="add_programs">Add programs</string>
+    <string name="add">Add</string>
+    <string name="add_files">Program files</string>
+    <string name="add_files_text">One or more exe files, or a zip archive with programs</string>
+    <string name="add_folder">Folder</string>
+    <string name="add_folder_text">A folder with a program and the files that belong to it</string>
+    <string name="importing">Adding programs</string>
+    <string name="import_failed">Adding failed</string>
+    <string name="nothing_title">No program found</string>
+    <string name="nothing_text">There was no exe file in what you chose.</string>
+    <string name="play">Play</string>
+    <string name="details">Details</string>
+    <string name="remove">Remove</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_text">The program and its files are deleted from the app. The original files on your device stay as they are.</string>
+    <string name="detail_text">Folder: %1$s\nFile: %2$s\nSize: %3$s\nChanged: %4$s</string>
+    <plurals name="programs">
+        <item quantity="one">%d program</item>
+        <item quantity="other">%d programs</item>
+    </plurals>
+    <plurals name="added">
+        <item quantity="one">%d program added</item>
+        <item quantity="other">%d programs added</item>
+    </plurals>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="retry">Retry</string>
+    <string name="ignore">Ignore</string>
+    <string name="abort">Abort</string>
+    <string name="stop_title">Stop the program?</string>
+    <string name="stop_text">Close the window of the program as if you pressed its close button, or stop the program at once.</string>
+    <string name="stop">Stop</string>
+    <string name="close_window">Close window</string>
+
+    <string name="settings">Settings</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">Follow the system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic">Colors of the wallpaper</string>
+    <string name="dynamic_text">Use the colors of the system instead of the green of the rabbit</string>
+    <string name="player">Playing</string>
+    <string name="graphics">3D graphics</string>
+    <string name="graphics_gpu">Graphics chip (OpenGL ES)</string>
+    <string name="graphics_cpu">Processor (software, slower)</string>
+    <string name="orientation">Screen orientation</string>
+    <string name="orientation_land">Landscape</string>
+    <string name="orientation_auto">Follow the phone</string>
+    <string name="orientation_port">Portrait</string>
+    <string name="pad">Pad on the screen</string>
+    <string name="pad_text">Arrows and buttons for programs that use the keyboard</string>
+    <string name="haptics">Vibrate on touch</string>
+    <string name="haptics_text">A short tap of the motor with each touch of the screen</string>
+    <string name="keepon">Keep the screen on</string>
+    <string name="about">About</string>
+    <string name="about_text">Peter is a programming language and a game maker by Miroslav Němeček. This is its runtime ported to Android.</string>
+    <string name="source">Source code</string>
+    <string name="crash_title">The last run ended with an error</string>
+    <string name="crash_text">The program or the app stopped unexpectedly. You can send the report, it helps to find the cause.</string>
+    <string name="crash_share">Share report</string>
+    <string name="crash_dismiss">Dismiss</string>
+</resources>

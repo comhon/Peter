@@ -122,8 +122,8 @@ public:
 	void Empty();
 
 // test, zda je ikona prázdná
-	inline BOOL IsEmpty() { return ((DWORD)pData == (DWORD)&EmptyIconData); };
-	inline BOOL IsNotEmpty() { return ((DWORD)pData != (DWORD)&EmptyIconData); };
+	inline BOOL IsEmpty() { return ((size_t)pData == (size_t)&EmptyIconData); };
+	inline BOOL IsNotEmpty() { return ((size_t)pData != (size_t)&EmptyIconData); };
 
 // vytvoøení nové ikony (pøipraveno k zápisu, data jsou náhodná)
 	void New();
@@ -150,10 +150,10 @@ public:
 
 // operátory porovnání
 	friend inline BOOL operator==(const CIcon& s1, const CIcon& s2)
-		{ return (DWORD)s1.pData == (DWORD)s2.pData; };
+		{ return (size_t)s1.pData == (size_t)s2.pData; };
 
 	friend inline BOOL operator!=(const CIcon& s1, const CIcon& s2)
-		{ return (DWORD)s1.pData != (DWORD)s2.pData; };
+		{ return (size_t)s1.pData != (size_t)s2.pData; };
 };
 
 

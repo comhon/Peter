@@ -115,6 +115,8 @@ Choose the renderer when running tests:
 * Run the same demo with a fixed `PETER_TIME` twice and the pictures are identical; run it with `PETER_GL=es|core|compat` and
   it is the software picture with an average difference below 1 of 255 (the wire frame lines of DESCRIPT differ by the
   line rasterisation rules, the 3D demos of the original distribution all render).
+* `androidhost` (see the backends) tests the Android backend on a Linux computer: the picture and its size, the fitting of the view, the
+  scaling of the touches, keys, typed text and the soft keyboard request, message boxes, pause and resume, closing.
 * The demo programs of the original distribution are test data and are not in this repository.
 
 ## Backends and how to build
@@ -138,6 +140,36 @@ Choose the renderer when running tests:
 * SDL makes its own OpenGL context for the window surface unless `SDL_HINT_FRAMEBUFFER_ACCELERATION` is 0; the backend sets it,
   otherwise the context of the 3D renderer is taken away behind the back of the runtime.
 
+* **android** (`-DPET_BACKEND=android`): `libpeter.so` for the application in `port/android/` (see below).  `PlatAndroid.cpp` is the
+  platform layer: the runtime runs on a thread of its own (16 MB stack), the Java side posts touches, keys and typed text into a queue
+  that `PlatPump` drains on the runtime thread; the display goes to an `ANativeWindow` (the buffer has the size of the client area of
+  the program and the system scales it).  A touch is the left button of the mouse (double tap = double click; the right button
+  comes from the menu of the player or a tap with two fingers); the soft keyboard is shown while a control that takes a text has the
+  focus (`WidgetWantsText`).  A press lasts at least one timer tick (a program that looks at the buttons once per tick would miss a very
+  quick tap).  `PlatAudioAndroid.cpp`: OpenSL ES, a buffer queue of 4 x 20 ms.  `PlatGLEgl.cpp`: hardware 3D through an EGL pbuffer
+  and GLES 2, read back into the overlay of the display (`PETER_GL=es|soft`, chosen in the settings of the application).
+* **android-host** (`-DPET_BACKEND=android-host`): the same `PlatAndroid.cpp` on a Linux computer, with a fake JNI environment and a fake
+  `ANativeWindow` (`tools/androidhost/harness.cpp`) so that the backend can be tested without a phone.  The headers of the NDK
+  (`jni.h`, `android/*.h`) are not in the repository (`-DPET_ANDROID_HEADERS=<dir>` with `hostcompat.h` that fakes the rest).  A script
+  plays the part of the Java side: `window w h`, `touch action x y button`, `key code down|up`, `vkey`, `text`, `pause`/`resume`, `close`,
+  `dump file.ppm`, `expect finished|view|size|messages|keyboard|frames`, `answer n`, `stat`.
+
+The Android application (`port/android/`, package `io.github.comhon.peter`, minSdk 21): no AndroidX and no downloads from Maven; the Material 3
+look (tonal colors, dynamic color on Android 12+, dialogs, bottom sheets, list items, buttons, search field) is made from the widgets of
+the platform in `Ui.java`.  `MainActivity` is the library of programs (import an exe, a zip or a folder; thumbnails of the last picture of
+each program), `SettingsActivity` (theme, dynamic color, 3D on the GPU or software, orientation, on-screen keys, haptics, screen on),
+`PlayerActivity` runs in a process of its own (`:player`; the runtime keeps its state in global variables, so the process ends with the program).
+A crash of the native code or of Java writes `crash.txt`, and the library offers to share it at the next start.  Build:
+
+      ANDROID_HOME=<sdk> ANDROID_NDK=<ndk> PETER_KEYSTORE=... PETER_KEYSTORE_PASS=... PETER_KEY_ALIAS=... sh port/android/build.sh
+
+(`aapt2`, `javac`, `d8`, `zipalign`, `apksigner` of the build tools; the key is never in the repository, without one a test key is made.)
+Programs of the user are never part of the application.
+
+Pointer sizes: the runtime was written for 32 bits.  The places where a pointer was stored in a `DWORD` are cast through `size_t` (clang
+refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into
+a number of the program).  `-fsigned-char` for the runtime: `char` is unsigned on ARM.
+
 The window icon is the original one of Peter (`Peter250src/Res/Peter4.ico`, rabbit Petrik), made into `PlatIcon.inc` by `tools/mkicon.py`.
 (`peter.png` in the root of the repository is a screenshot of the editor, not an icon; it is the reference for the look of the editor.)
 
@@ -147,7 +179,7 @@ The window icon is the original one of Peter (`Peter250src/Res/Peter4.ico`, rabb
 2. Compiler of the program to executable items (`Comp*`) and the executor (`Exec*`).  *done*
 3. Headless runner `peterrt`; all demo programs of the distribution run.  *done*
 4. Text, controls (widgets), sound mixer, 3D (software + hardware OpenGL/ES).  *done in the headless backend*
-5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the native Android activity; the first run on Windows.
+5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the Android application *built and tested with the host harness, not yet on a phone*; the first run on Windows.
 6. Original DirectX drivers compiled on Windows; Vulkan back end.
 7. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor and app (Material Design 3).
 

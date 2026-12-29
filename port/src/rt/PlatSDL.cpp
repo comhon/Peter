@@ -777,6 +777,7 @@ int PlatPump(BOOL wait)
 		NextTick += (__int64)TimerMs * 1000000LL;
 		if (NextTick < now) NextTick = now + (__int64)TimerMs * 1000000LL;
 		res |= PLAT_TICK;
+		if (WidgetsShown()) Dirty = true;			// the controls change without a drawing of the program
 	}
 
 	if (Dirty && (SDL_GetTicks() - LastPresent >= 16)) PresentNow();

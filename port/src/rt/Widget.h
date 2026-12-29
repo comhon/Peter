@@ -177,6 +177,7 @@ bool WidgetMouse(int x, int y, int buttons, int what);			// true = a control use
 bool WidgetKey(int vk, bool down);								// true = the focused control used the key
 bool WidgetChar(int ch);										// true = the focused control used the character
 
+bool WidgetsShown();									// there are controls (or the status bar) over the graphics
 void WidgetReadText(WINITEM* item);					// reads the current text of the control into item->Text (the text of an edit box, the selected line of a list ...)
 
 #endif

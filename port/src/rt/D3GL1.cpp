@@ -330,12 +330,12 @@ void D3GL1TextureSet(D3DTITEM* item, int stage)
 	{
 		PICTUREDATA* picdata = item->Pic.Data();
 		pglGenTextures(1, (GLuint*)&(item->Data1));
-		pglBindTexture(GL_TEXTURE_2D, (GLuint)item->Data1);
+		pglBindTexture(GL_TEXTURE_2D, (GLuint)(size_t)item->Data1);
 		GLTexture(picdata, item->Mips);
 	}
 
 	pglTexEnvi(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-	pglBindTexture(GL_TEXTURE_2D, (GLuint)item->Data1);
+	pglBindTexture(GL_TEXTURE_2D, (GLuint)(size_t)item->Data1);
 	// po pøíkazu glBindTexture jsou pøepínaèe neplatné
 	ResetD3DSwitch();
 }

@@ -1,0 +1,36 @@
+package io.github.comhon.peter;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** The settings of the application. */
+final class Prefs
+{
+  private static SharedPreferences p(Context c) { return c.getSharedPreferences("peter", Context.MODE_PRIVATE); }
+
+  /** 0 = follow the system, 1 = light, 2 = dark */
+  static int theme(Context c) { return p(c).getInt("theme", 0); }
+  static void setTheme(Context c, int v) { p(c).edit().putInt("theme", v).apply(); }
+
+  /** The colours of the wallpaper (Android 12 and newer) instead of the green of the rabbit. */
+  static boolean dynamic(Context c) { return p(c).getBoolean("dynamic", false); }
+  static void setDynamic(Context c, boolean v) { p(c).edit().putBoolean("dynamic", v).apply(); }
+
+  /** The 3D graphics: "es" = the graphics chip (OpenGL ES), "soft" = the processor (the software renderer of the runtime). */
+  static String graphics(Context c) { return p(c).getString("gl", "es"); }
+  static void setGraphics(Context c, String v) { p(c).edit().putString("gl", v).apply(); }
+
+  /** 0 = the screen turns with the phone, 1 = landscape, 2 = portrait */
+  static int orientation(Context c) { return p(c).getInt("orientation", 1); }
+  static void setOrientation(Context c, int v) { p(c).edit().putInt("orientation", v).apply(); }
+
+  /** The pad (arrows and buttons) on the screen of the player. */
+  static boolean pad(Context c) { return p(c).getBoolean("pad", false); }
+  static void setPad(Context c, boolean v) { p(c).edit().putBoolean("pad", v).apply(); }
+
+  static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
+  static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
+
+  static boolean keepOn(Context c) { return p(c).getBoolean("keepon", true); }
+  static void setKeepOn(Context c, boolean v) { p(c).edit().putBoolean("keepon", v).apply(); }
+}
