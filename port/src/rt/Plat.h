@@ -18,6 +18,8 @@ BOOL PlatFileSetAttr(const char* name, int attr);
 BOOL PlatFileDelete(const char* name);
 BOOL PlatFileTime(const char* name, FILETIME* time, int which);	// 0 creation, 1 last read, 2 last write
 BOOL PlatFileSetTime(const char* name, const FILETIME* time);
+BOOL PlatFileSetTimes(const char* name, const FILETIME* create, const FILETIME* access, const FILETIME* write);	// NULL = unchanged (the creation time cannot be set on Unix)
+BOOL PlatFileSetSize(void* file, int size);				// of an open file (FILE*)
 
 // --- built-in data of the runtime (palettes, standard icons ...) ---
 BOOL PlatResource(int id, const char* type, const BYTE** data, int* size);
@@ -161,5 +163,30 @@ void PlatFillRect(int left, int top, int width, int height, DWORD rgb);	// 0x00R
 void PlatPresent();										// makes what was drawn visible
 const DWORD* PlatScreen(int* width, int* height);		// the pixels drawn so far (0x00RRGGBB), for tests and screenshots
 void PlatSetCaption(const char* text);
+
+// the state of the window of the program
+#define PLAT_WIN_HIDE		0
+#define PLAT_WIN_SHOW		1
+#define PLAT_WIN_MAXIMIZE	2
+#define PLAT_WIN_MINIMIZE	3
+#define PLAT_WIN_RESTORE	4
+void PlatShowWindow(int state);
+void PlatSetClientSize(int width, int height);			// resizes the window (the centre stays)
+void PlatSetTopmost(BOOL top);
+void PlatSetForeground(BOOL front);						// the program becomes (front) / stops being the active one
+void PlatSetCursor(void* cursor);						// the mouse cursor made from an icon of the program (NULL = the arrow)
+void PlatSetMousePos(int x, int y);						// moves the mouse (in the client area)
+void PlatScreenCapture(int x, int y, int width, int height, BYTE* rgb);	// 24 bits B,G,R from the screen, rows from the bottom; FALSE data when not possible
+
+// draws a line of text into a 1-bit mask (DIB layout, rows from the bottom up, 0 = the text, width rounded to 16 bits):
+// font style flags PLAT_FONT_*, height in pixels (0 = default), relative width, angle in radians
+#define PLAT_FONT_BOLD		1
+#define PLAT_FONT_ITALIC	2
+#define PLAT_FONT_UNDERLINE	4
+#define PLAT_FONT_STRIKEOUT	8
+#define PLAT_FONT_SERIF		16
+#define PLAT_FONT_MONO		32
+void PlatTextMask(const char* text, int x, int y, int height, double width, double angle, int flags, BYTE* mask, int maskWidth, int maskHeight);
+int PlatTextWidth(const char* text, int height, double width, int flags);
 
 #endif

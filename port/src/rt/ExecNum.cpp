@@ -3010,12 +3010,10 @@ double FGroupBoxNew()
 /////////////////////////////////////////////////////////////////////////////
 // indikátor
 
-CString	ProgressClass(PROGRESS_CLASS);
+CString	ProgressClass(_T(""));
 
 double FProgressNew()
 {
-	::InitCommonControls();
-
 	WindowItemNew(WINITEM_PROGRESS, ProgressClass, 202, 16, 0, 0);
 	return WindowID;
 }
@@ -3023,20 +3021,16 @@ double FProgressNew()
 /////////////////////////////////////////////////////////////////////////////
 // táhlo
 
-CString	TrackbarClass(TRACKBAR_CLASS);
+CString	TrackbarClass(_T(""));
 
 double FHTrackbarNew()
 {
-	::InitCommonControls();
-
 	WindowItemNew(WINITEM_HTRACKBAR, TrackbarClass, 16*8, 34, TBS_HORZ | TBS_TOP | TBS_AUTOTICKS | WS_GROUP | WS_TABSTOP, 0);
 	return WindowID;
 }
 
 double FVTrackbarNew()
 {
-	::InitCommonControls();
-
 	WindowItemNew(WINITEM_VTRACKBAR, TrackbarClass, 42, 16*8, TBS_VERT | TBS_BOTH | TBS_AUTOTICKS | WS_GROUP | WS_TABSTOP, 0);
 	return WindowID;
 }
@@ -3070,50 +3064,38 @@ double FGetWindowPos()
 		switch (item->Typ)
 		{
 		case WINITEM_HTRACKBAR:
-			return ((double)::SendMessage(item->Wnd, TBM_GETPOS, 0, 0) / 100);
+			return ((double)WidgetGetPos(item) / 100);
 
 		case WINITEM_VTRACKBAR:
-			return ((double)(100 - ::SendMessage(item->Wnd, TBM_GETPOS, 0, 0)) / 100);
+			return ((double)(100 - WidgetGetPos(item)) / 100);
 
 		case WINITEM_PROGRESS:
-			return ((double)::SendMessage(item->Wnd, PBM_GETPOS, 0, 0) / 100);
+			return ((double)WidgetGetPos(item) / 100);
 
 		case WINITEM_LISTBOX:
-			// není-li nic označeno, vrací LB_ERR = -1
-			return (double)(int)::SendMessage(item->Wnd, LB_GETCURSEL, 0, 0);
-
 		case WINITEM_TABS:
-			// není-li nic označeno, vrací -1
-			return (double)(int)::SendMessage(item->Wnd, TCM_GETCURSEL, 0, 0);
-
 		case WINITEM_LISTEDIT:
 		case WINITEM_COMBOBOX:
 		case WINITEM_COMBOEDIT:
-			// není-li nic označeno, vrací CB_ERR = -1
-			return (double)(int)::SendMessage(item->Wnd, CB_GETCURSEL, 0, 0);
+			// není-li nic označeno, vrací -1
+			return (double)WidgetGetPos(item);
 
 		case WINITEM_EDIT:
 			{
-				DWORD pos = 0;
-				::SendMessage(item->Wnd, EM_GETSEL, (LPARAM)&pos, NULL);
-				return (double)pos;
+				int from = 0;
+				int to = 0;
+				WidgetGetSel(item, &from, &to);
+				return (double)from;
 			}
 
 		case WINITEM_MEMO:
-			{
-				int sel;
-				::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&sel, 0);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel, 0);
-				return (double)radek;
-			}
-
 		case WINITEM_RICHEDIT:
 		case WINITEM_RICHMEMO:
 			{
-				CHARRANGE sel;
-				::SendMessage(item->Wnd, EM_GETSEL, 0, (LPARAM)&sel);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel.cpMin, 0);
-				return (double)radek;
+				int from = 0;
+				int to = 0;
+				WidgetGetSel(item, &from, &to);
+				return (double)WidgetLineFromChar(item, from);
 			}
 
 		case WINITEM_TABLE:
@@ -3143,22 +3125,14 @@ double FGetWindowPos2()
 		switch (item->Typ)
 		{
 		case WINITEM_MEMO:
-			{
-				int sel;
-				::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&sel, 0);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel, 0);
-				int pozice = sel - ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
-				return (double)pozice;
-			}
-
 		case WINITEM_RICHEDIT:
 		case WINITEM_RICHMEMO:
 			{
-				CHARRANGE sel;
-				::SendMessage(item->Wnd, EM_EXGETSEL, 0, (LPARAM)&sel);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel.cpMin, 0);
-				int pozice = sel.cpMin - ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
-				return (double)pozice;
+				int from = 0;
+				int to = 0;
+				WidgetGetSel(item, &from, &to);
+				int radek = WidgetLineFromChar(item, from);
+				return (double)(from - WidgetLineIndex(item, radek));
 			}
 
 		case WINITEM_TABLE:
@@ -3193,24 +3167,8 @@ double FMemoNew()
 }
 
 
-HINSTANCE RichEditLib = NULL;
-
 double RichNew(int typ, int par)
 {
-// !!!!!!!!!!!!!!!!! Novější verze RichEdit při načtení textu vymaže UNDO buffer
-// !!!!!!!!!!!!!!!!! u novější verze RichEdit nefunguje hledání textu
-	if (RichEditLib == NULL)
-	{
-//		RichEditLib = ::LoadLibrary(_T("RICHED20.DLL"));
-//		if (RichEditLib != NULL)
-//		{
-//			RichEditClassName = RICHEDIT_CLASS;
-//		}
-//		else
-		{
-			RichEditLib = ::LoadLibrary(_T("RICHED32.DLL"));
-		}
-	}		
 	WindowItemNew(typ, RichEditClassName, 20*8, 73, par, WS_EX_CLIENTEDGE);
 
 	return WindowID;
@@ -3262,8 +3220,6 @@ double FComboEditNew()
 
 double FTabsNew()
 {
-	::InitCommonControls();
-
 	WindowItemNew(WINITEM_TABS, TabsClassName, 32*8, 24*8, WS_CLIPSIBLINGS | WS_GROUP | WS_TABSTOP, 0);
 	return WindowID;
 }
@@ -3271,7 +3227,7 @@ double FTabsNew()
 /////////////////////////////////////////////////////////////////////////////
 // tabulka
 
-CString	ListviewClass(WC_LISTVIEW);
+CString	ListviewClass(_T(""));
 
 double FTableNew()
 {
@@ -3285,7 +3241,8 @@ double FTableNew()
 // příprava jednotlivých titulků
 	CBufText coltit;
 	bool head = false;
-	for (int i = 0; i < cols; i++)
+	int i;
+	for (i = 0; i < cols; i++)
 	{
 		coltit.New();
 		coltit[i] = text.GetLine(i);
@@ -3293,8 +3250,6 @@ double FTableNew()
 	}
 
 // vytvoření tabulky
-	::InitCommonControls();
-
 	WindowItemNew(WINITEM_TABLE, ListviewClass, 32*8, 128, LVS_REPORT | LVS_SINGLESEL | LVS_OWNERDRAWFIXED | LVS_SHOWSELALWAYS
 		| WS_GROUP | WS_TABSTOP | (head ? LVS_NOSORTHEADER : LVS_NOCOLUMNHEADER), WS_EX_STATICEDGE);
 
@@ -3302,26 +3257,13 @@ double FTableNew()
 	item->HasCaption = true;
 
 // vytvoření sloupečků
-	HWND wnd = item->Wnd;
 	item->TabAlign = (BYTE*)MemGet(cols*sizeof(BYTE));
-
-	BYTE fm;
 
 	for (i = 0; i < cols; i++)
 	{
 		item->TabCols++;
-
-		LVCOLUMN col;
-		MemFill(&col, sizeof(col), 0);
-		col.mask = LVCF_FMT | LVCF_WIDTH | LVCF_TEXT | LVCF_SUBITEM;
-		fm = (BYTE)((i == 0) ? LVCFMT_LEFT : LVCFMT_CENTER);
-		col.fmt = fm;
 		item->TabAlign[i] = 2;
-		col.cx = (16*8);
-		col.pszText = (LPTSTR)(LPCTSTR)coltit[i];
-		col.iSubItem = i;
-
-		::SendMessage(wnd, LVM_INSERTCOLUMN, i, (LPARAM)&col);
+		WidgetTableAddColumn(item, i, coltit[i], 16*8, (i == 0) ? 0 : 1);
 	}
 
 // vytvoření prvního řádku
@@ -3338,12 +3280,7 @@ double FTableNew()
 
 	item->TabRows = 1;
 
-	LVITEM lvi;
-	MemFill(&lvi, sizeof(lvi), 0);
-	lvi.mask = LVIF_TEXT | LVIF_NORECOMPUTE;
-	lvi.pszText = LPSTR_TEXTCALLBACK;
-
-	::SendMessage(wnd, LVM_INSERTITEM, 0, (LPARAM)&lvi);
+	WidgetTableAddRow(item, 0);
 
 	return WindowID;
 }
@@ -3359,13 +3296,7 @@ double FGetTableWidth()
 		{
 			if (item->Typ == WINITEM_TABLE)
 			{
-				LVCOLUMN lvc;
-				lvc.mask =  LVCF_WIDTH;
-				lvc.cx = 0;
-				lvc.iSubItem = col;
-				::SendMessage(item->Wnd, LVM_GETCOLUMN, col, (LPARAM)&lvc);
-
-				return ((double)lvc.cx / ICONWIDTH);
+				return ((double)WidgetTableColumnWidth(item, col) / ICONWIDTH);
 			}
 		}
 	}
@@ -3403,13 +3334,13 @@ double FWinTextNew()
 
 double FWinTextNewCenter()
 {
-	WindowItemNew(WINITEM_WINTEXT, StaticClassName, 16*8, 16, SS_CENTER | SS_NOTIFY | SS_NOPREFIX, 0);
+	WindowItemNew(WINITEM_WINTEXT, StaticClassName, 16*8, 16, WG_CENTER | SS_NOTIFY | SS_NOPREFIX, 0);
 	return WindowID;
 }
 
 double FWinTextNewRight()
 {
-	WindowItemNew(WINITEM_WINTEXT, StaticClassName, 16*8, 16, SS_RIGHT | SS_NOTIFY | SS_NOPREFIX, 0);
+	WindowItemNew(WINITEM_WINTEXT, StaticClassName, 16*8, 16, WG_RIGHT | SS_NOTIFY | SS_NOPREFIX, 0);
 	return WindowID;
 }
 
@@ -3607,89 +3538,61 @@ double FGetFocus() { return WindowFocus; };
 // zjištění číselné hodnoty hry 1
 
 double FGetGameN1()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[0] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 2
 
 double FGetGameN2()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[1] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 3
 
 double FGetGameN3()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[2] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 4
 
 double FGetGameN4()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[3] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 5
 
 double FGetGameN5()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[4] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 6
 
 double FGetGameN6()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[5] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 7
 
 double FGetGameN7()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[6] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění číselné hodnoty hry 8
 
 double FGetGameN8()
-{
-	int n = (int)(((WORD*)DirectPlayGamesParam)[7] & 0x7fff) - 0x4000;
-	return n;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění max. počtu hráčů
 
 double FGetPlayerMax()
-{
-	return DirectPlayPlayersMax;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění indexu hráče
 
 double FPlayerInx()
-{
-	return DirectPlayPlayersAktN;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // příjem paketu
@@ -3729,38 +3632,25 @@ double FGetGameDataB()
 // zjištění vysílacího portu UDP
 
 double FGetUDPSendPort()
-{
-	int n = UDPSendAddr.sin_port;
-	return ((n & 0xff) << 8) | (n >> 8);
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění velikosti přijímacího bufferu UDP
 
 double FGetUDPRecSize()
-{
-	return UDPRecBufSize;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přijatého portu UDP
 
 double FGetUDPRecPort()
-{
-	int n = UDPRecRecAddr.sin_port;
-	return ((n & 0xff) << 8) | (n >> 8);
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // příjem datového bloku UDP
 
 double FGetUDPMem()
-{
-	int n = RecUDP();
-	MemCopy(DLLMemoryWrite, UDPRecBuf, n);
-	DLLMemoryWrite = (BYTE*)DLLMemoryWrite + n;
-	return n;
-}
+{ return 0; }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -3899,143 +3789,31 @@ double FGetLanguage() { return LangID; }
 // otevření portu
 
 double FComOpen()
-{
-// načtení textu
-	CString text;
-	FText(text);
-
-// korekce textu
-	int id;
-	text.UpperCase();
-	text.TrimLeft();
-	text.TrimRight();
-	while ((id = text.Find(_T(' '))) >= 0)
-	{
-		text.Delete(id, 1);
-	}
-
-// nalezení volné položky
-	for (id = 0; id < COMSMAX; id++)
-	{
-		if (Coms[id].File == INVALID_HANDLE_VALUE) break;
-	}
-	if (id == COMSMAX) return -1;
-
-	COMITEM* item = Coms + id;
-
-// otevření zařízení
-	HANDLE file = ::CreateFile(
-		text,									// jméno zařízení
-		GENERIC_READ | GENERIC_WRITE,			// požadovaný přístup
-		0,										// sdílení není povoleno
-		NULL,									// nelze sdílet s podprocesy
-		OPEN_EXISTING,							// zařízení musí existovat
-		FILE_ATTRIBUTE_NORMAL,					// atributy normální
-		NULL);									// není šablona
-	if (file == INVALID_HANDLE_VALUE) return -1;
-	item->File = file;
-
-// inicializace bufferů (pro přijímací buffer > 1024 dělá chyby v datech nad 1024 !!!!)
-	::SetupComm(file, 1010, 64);
-
-// hlášení událostí se nebude používat
-	::SetCommMask(file, 0);
-
-// vyprázdnění bufferů
-	::PurgeComm(file, PURGE_TXABORT | PURGE_RXABORT | PURGE_TXCLEAR | PURGE_RXCLEAR);
-
-// nastavení time-out
-	COMMTIMEOUTS to;
-	to.ReadIntervalTimeout = 100;
-	to.ReadTotalTimeoutMultiplier = 100;
-	to.ReadTotalTimeoutConstant = 0;
-	to.WriteTotalTimeoutMultiplier = 100;
-	to.WriteTotalTimeoutConstant = 0;
-	::SetCommTimeouts(file, &to);
-
-// nastavení jako aktivní port
-	ComAkt = id;
-
-// inicializace parametrů portu
-	GetComDCB();
-
-	DCB olddcb;
-	DCB* dcb = &item->Dcb;
-
-	MemCopy(&olddcb, dcb, sizeof(DCB));
-
-	dcb->fBinary = TRUE;
-	dcb->fOutxCtsFlow = FALSE;
-	dcb->fOutxDsrFlow = FALSE;
-	dcb->fDtrControl = DTR_CONTROL_DISABLE;
-	dcb->fDsrSensitivity = FALSE;
-	dcb->fOutX = FALSE;
-	dcb->fInX = FALSE;
-	dcb->fNull = FALSE;
-	dcb->fRtsControl = RTS_CONTROL_DISABLE;
-	dcb->fAbortOnError = FALSE;
-	dcb->ErrorChar = (char)(BYTE)0xff;
-	dcb->fErrorChar = TRUE;
-	dcb->EofChar = 0;
-
-// aktualizace parametrů, pokud byla změna
-	if (!MemCompare(&olddcb, dcb, sizeof(DCB)))
-	{
-		SetComDCB();
-	}
-
-	return id;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // aktivní port
 
 double FGetComID()
-{
-	return ComAkt;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přenosové rychlosti portu
 
 double FGetComBaud()
-{
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		return item->Dcb.BaudRate;
-	}
-	return 1200;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění počtu bitů portu
 
 double FGetComBits()
-{
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		return item->Dcb.ByteSize;
-	}
-	return 8;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění parity
 
 double FGetComParit()
-{
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-
-		if (!dcb->fParity) return 0;
-		return dcb->Parity;
-	}
-	return 0;
-}
+{ return 0; }
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -4063,25 +3841,13 @@ double FGetComNum()
 // zjištění typu signálu
 
 double FGetLineType()
-{
-// inicializace mixeru
-	if (!MixDevInit() || ((DWORD)MixLineA >= (DWORD)MixLineN)) return -1;
-
-// zjištění typu signálu
-	return MixLine[MixLineA].Type;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění typu ovládacího prvku
 
 double FGetCtrlType()
-{
-// inicializace mixeru
-	if (!MixDevInit() || ((DWORD)MixCtrlA >= (DWORD)MixCtrlN)) return -1;
-
-// zjištění typu ovládacího prvku
-	return MixCtrl[MixCtrlA].Type;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění hodnoty ovládacího prvku
@@ -4095,13 +3861,7 @@ double FGetCtrlVal()
 // zjištění počtu kanálů prvku
 
 double FGetMixChannel()
-{
-// inicializace mixeru
-	if (!MixDevInit() || ((DWORD)MixCtrlA >= (DWORD)MixCtrlN)) return 0;
-
-// zjištění počtu kanálů
-	return MixCtrl[MixCtrlA].Channels;
-}
+{ return 0; }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -5484,18 +5244,17 @@ READERROR:
 	}
 
 // otevření souboru
-	HANDLE file = ::CreateFile(text, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-			NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+	FILE* file = (FILE*)PlatFOpen(text, "rb");
 
-	if (FileReadHandle == INVALID_HANDLE_VALUE) goto READERROR;
+	if (file == NULL) goto READERROR;
 
 // zjištění velikosti souboru
-	int size = (int)::GetFileSize(file, NULL);
+	int size = PlatFileSize(file);
 
 	if (size <= 10)
 	{	
 READERROR2:
-		::CloseHandle(file);
+		fclose(file);
 		goto READERROR;
 	}
 
@@ -5503,15 +5262,14 @@ READERROR2:
 	BYTE* data = (BYTE*)MemGet(size);
 
 // načtení souboru
-	DWORD read = 0;
+	DWORD read = (DWORD)fread(data, 1, size, file);
 
-	if ((::ReadFile(file, (void*)data, size, &read, NULL) == FALSE) ||
-		((int)read != size))
+	if ((int)read != size)
 	{
 		MemFree(data);
 		goto READERROR2;
 	}
-	::CloseHandle(file);
+	fclose(file);
 
 // příprava cesty do adresáře souboru
 	text.Delete(text.RevFind('\\'));
@@ -6553,7 +6311,8 @@ double FD3DTerrainMap()
 
 			ICONNEIGH* item = iconneigh;
 
-			for (int k = 0; k < neighN; k++)
+			int k;
+			for (k = 0; k < neighN; k++)
 			{
 				if ((item->icon == icoinx) &&
 					(item->smer == j) &&
@@ -7487,43 +7246,7 @@ double AddPrecTimer = 0;			// přidaná hodnota k čítači (přetečení po 49 
 
 double FPreciseTimer()
 {
-// zjištění, zda je přesný měřič času
-	if (!PrecTimerInit)
-	{
-		PrecTimerInit = true;
-
-		if (::QueryPerformanceFrequency((LARGE_INTEGER*)&PerfCounter) &&
-			(PerfCounter > (__int64)1000))
-		{
-			PerfFrequency = (double)PerfCounter;
-
-			IsPerformanceTimer = true;
-		}
-	}
-
-// obsluha pomocí čítače přesného času
-	if (IsPerformanceTimer)
-	{
-		if (::QueryPerformanceCounter((LARGE_INTEGER*)&PerfCounter))
-		{
-			return (double)PerfCounter / PerfFrequency;
-		}
-	}
-
-// načtení multimediálního čítače
-	double time = (double)(DWORD)::timeGetTime() * 0.001;
-	double newtime;
-
-// korekce při přetečení měřící periody (49.71 dnů)
-	for (;;)
-	{
-		newtime = time + AddPrecTimer;
-		if (newtime >= OldPrecTimer) break;
-		AddPrecTimer = AddPrecTimer + (double)4294967296;
-	}
-	OldPrecTimer = newtime;
-
-	return newtime;
+	return (double)PlatCounter() / (double)PlatCounterFreq();
 }
 
 /***************************************************************************\
@@ -7539,127 +7262,20 @@ double FPreciseTimer()
 // načtení DLL knihovny
 
 double FDLLLoad()
-{
-// načtení jména knihovny
-	CString jmeno;
-	FText(jmeno);
-
-// načtení knihovny
-	HINSTANCE inst = ::LoadLibrary(jmeno);
-	
-	return (double)(int)inst;
-}
+{ return 0; }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // importování DLL funkce
 
 double FDLLImport()
-{
-// načtení handle knihovny
-	int module = FIntR();
-
-// načtení jména funkce
-	CString jmeno;
-	FText(jmeno);
-
-// načtení počtu parametrů
-	int param = FIntR();
-
-// načtení příznaku volací konvence C
-	bool conv = FBool();
-
-// kontrola zadání parametrů
-	if ((module == 0) || jmeno.IsEmpty() || (param < 0) || (param > 0xffff)) return 0;
-
-// importování funkce
-	FARPROC proc = ::GetProcAddress((HMODULE)module, (LPCSTR)jmeno);
-
-// při neúspěchu doplnění o písmeno "A"
-	if (proc == NULL)
-	{
-		jmeno += 'A';
-		proc = ::GetProcAddress((HMODULE)module, (LPCSTR)jmeno);
-	}
-
-// při neúspěchu druhý pokus - vyhledání číslem
-/*
-	if (proc == NULL)
-	{
-		if ((jmeno.Length() > 1) && (jmeno[0] == '#') &&
-			((jmeno[1] == '$') ||
-			((jmeno[1] >= '0') && (jmeno[1] <= '9'))))
-		{
-			int n = Int((LPCTSTR)(CString)jmeno.Mid(1));
-
-			proc = ::GetProcAddress((HMODULE)module, (LPCSTR)n);
-		}
-	}
-*/
-// kontrola platnosti funkce
-	if (proc == NULL) return 0;
-
-// vytvoření bloku parametrů
-	int* blok = (int*)MemGet(param*4 + 8);
-
-// inicializace bloku parametrů
-	blok[0] = (int)proc;
-	blok[1] = param;
-	if (conv) blok[1] |= 0x10000;
-	MemFill(blok + 2, param * 4, 0);
-
-	return (double)(int)blok;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // provedení DLL funkce
 
 double FDLLExecNum()
-{
-// načtení bloku parametrů funkce
-	int* blok = (int*)FIntR();
-
-	int	retcode = 0;
-
-#ifndef _M_IX86
-	nepodporovaný překlad!!!!	
-#endif
-
-_asm {
-		push	ecx
-
-		mov		esi,[blok]			// bloku parametrů
-		or		esi,esi				// jsou platná data?
-		jz		pasconv				// není platný blok dat
-		lods	dword ptr [esi]		// adresa funkce
-
-		xor		ecx,ecx
-		mov		cx,[esi]			// počet parametrů
-		shl		ecx,2				// délka dat v bajtech
-		sub		esp,ecx				// vytvoření místa pro parametry
-		mov		edi,esp
-		mov		cx,[esi]			// počet parametrů
-		add		esi,4				// začátek parametrů v bloku
-		rep		movs dword ptr [edi], dword ptr [esi]
-
-		call	eax					// volání funkce
-		mov		[retcode],eax		// návratový kód
-
-		mov		esi,[blok]			// blok parametrů
-		test	byte ptr [esi+6],1	// je volací konvence C ?
-		jz		pasconv				// není C, je Pascal
-
-		xor		eax,eax
-		mov		ax,[esi+4]			// EAX <- počet parametrů
-		shl		eax,2				// počet bajtů
-		add		esp,eax				// návrat ukazatele zásobníku
-
-pasconv:
-		pop		ecx
-	}
-
-	return retcode;
-}
+{ return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // vytvoření bloku paměti
@@ -8072,30 +7688,13 @@ double FGetRegKey()
 
 int GetRegNum(int cislo)
 {
-// otevření klíče
-	HKEY hkey;
+	int type = 0;
+	int size = 4;
+	int value = 0;
 
-	if (::RegOpenKeyEx(
-		(HKEY) (REGKey | 0x80000000),
-		REGSubkey,
-		0,
-		KEY_QUERY_VALUE,
-		&hkey) == ERROR_SUCCESS)
+	if (PlatRegGet(REGKey | 0x80000000, REGSubkey, REGValue, &type, &value, &size) && (type == REG_DWORD))
 	{
-
-// načtení hodnoty klíče
-		DWORD bufsize = 4;
-
-		::RegQueryValueEx(
-			hkey,
-			REGValue,
-			0,
-			NULL,
-			(BYTE*)&cislo,
-			&bufsize);
-
-// uzavření klíče
-		::RegCloseKey(hkey);
+		cislo = value;
 	}
 
 	return cislo;

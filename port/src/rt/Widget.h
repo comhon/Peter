@@ -100,6 +100,59 @@ void WidgetEnable(WINITEM* item, bool enable);
 void WidgetSetFont(WINITEM* item);					// the font of the item changed
 void WidgetInvalidate(WINITEM* item);				// the control must be drawn again (NULL = the whole window)
 void WidgetSetCheck(WINITEM* item, int state);		// the state of a check box or a radio button (0 off, 1 on, 2 undetermined)
+int WidgetGetPos(WINITEM* item);					// the position: trackbar and progress 0..100, the selected line of a list, tab, combo box (-1 = none)
+void WidgetGetSel(WINITEM* item, int* from, int* to);	// the selection (the cursor) in a text
+int WidgetLineFromChar(WINITEM* item, int pos);		// the line of a character position in a text
+int WidgetLineIndex(WINITEM* item, int line);		// the position of the first character of a line
+void WidgetTableAddColumn(WINITEM* item, int col, const char* title, int width, int align);	// align: 0 left, 1 center
+void WidgetTableAddRow(WINITEM* item, int row);
+int WidgetTableColumnWidth(WINITEM* item, int col);
+
+// the text and the selection
+void WidgetSetText(WINITEM* item, const char* text);	// the text of the control (the title of a button, the content of an edit box)
+void WidgetSelectString(WINITEM* item, const char* text);	// selects the line of a list or a combo box with this text
+void WidgetSetSel(WINITEM* item, int from, int to);
+void WidgetScrollCaret(WINITEM* item);					// scrolls the text so that the cursor is visible
+int WidgetFirstLine(WINITEM* item);						// the first visible line of a text
+void WidgetScrollLines(WINITEM* item, int lines);
+void WidgetSetRedraw(WINITEM* item, bool redraw);		// stops (false) and resumes the drawing while a lot of changes is made
+void WidgetSetRichText(WINITEM* item, const char* text, bool rtf);	// the content of a rich edit box (rtf = the text is in the RTF format)
+void WidgetSetReadOnly(WINITEM* item, bool readonly);
+
+// lists, combo boxes and tabs
+void WidgetListClear(WINITEM* item);
+void WidgetListAdd(WINITEM* item, const char* text);
+void WidgetSetPos(WINITEM* item, int pos);				// the position of a trackbar and a progress bar (0..100) or the selected line
+
+// scroll bars (pos and page in the range of SCROLLRANGE)
+void WidgetSetScroll(WINITEM* item, int pos, int page);
+
+// table
+void WidgetTableClear(WINITEM* item);
+void WidgetTableSetText(WINITEM* item, int row, int col);	// the text of the cell changed (it is in item->TabData)
+void WidgetTableSelect(WINITEM* item, int row, bool focus);	// row -1 = nothing selected
+void WidgetTableEnsureVisible(WINITEM* item, int row);
+void WidgetTableSetColumnWidth(WINITEM* item, int col, int width);
+void WidgetTableSetNoScroll(WINITEM* item, bool noscroll, bool noheader);
+#define WG_COLOR_TEXT		0
+#define WG_COLOR_BACK		1
+void WidgetSetColor(WINITEM* item, int what, DWORD rgb);
+
+// window, button images and the frame
+void WidgetShow(WINITEM* item, bool show);
+void WidgetMove(WINITEM* item);							// the position and size in the item changed
+void WidgetFrame(WINITEM* item);						// the frame (HasBorder, HasSize, HasCaption) changed
+void WidgetSetIcon(WINITEM* item, void* icon);			// the icon of a window, a button or an icon box
+void WidgetSetTop(WINITEM* item, bool top);				// the window is always on top
+void WidgetState(WINITEM* item, int state);				// the window: PLAT_WIN_* state (Plat.h)
+
+// the range of a selection
+struct CHARRANGE
+{
+	LONG cpMin;
+	LONG cpMax;
+};
+
 void WidgetReadText(WINITEM* item);					// reads the current text of the control into item->Text (the text of an edit box, the selected line of a list ...)
 
 #endif

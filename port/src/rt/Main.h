@@ -557,6 +557,7 @@ extern	EXECITEM*	ExecItem;		// ukazatel prováděného programu
 #include "ExecSpr.h"					// provádění programu - sprajt
 #include "ExecTxt.h"					// provádění programu - text
 #include "Exec.h"						// provádění programu
+#include "PetFriends.h"				// funkce deklarované původně jen jako friend
 #include "Widget.h"					// ovládací prvky oken programu
 
 
