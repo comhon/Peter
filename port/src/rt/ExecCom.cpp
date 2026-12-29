@@ -968,84 +968,40 @@ void FSetLogLocList()
 
 void FSetMap()
 {
-// index plochy
 	int inx = ExecItem[-1].Data;
 
-// naËtenÌ mapy k nastavenÌ
 	CMap map;
 	FMap(map);
 
-// nastavenÌ plochy != 0
 	if (inx != 0)
 	{
 		Map[inx] = map;
 	}
 	else
-
-// nastavenÌ hlavnÌ plochy 0
 	{
-
-// ˙schova rozmÏr˘ plochy
 		int oldwidth = Width;
 		int oldheight = Height;
 
-// nastavenÌ plochy
 		Map[0] = map;
 
-// p¯Ìprava plochy pro z·pis
 		Map[0].CopyWrite();
 
-// inicializace informacÌ o ploöe
+// inicializace plochy
 		ExecInitMap();
 
-// test, zda je pot¯eba zmÏnit velikost okna
+// zmÏna velikosti okna
 		if ((oldwidth != Width) || (oldheight != Height))
 		{
-
-// zmÏna v reûimu DirectDraw
 			if (FullScreen)
 			{
 				ReSetDisplayMode();
 			}
 			else
 			{
-
-// naËtenÌ parametr˘ okna
-				WINDOWPLACEMENT wp;
-				wp.length = sizeof(WINDOWPLACEMENT);
-				::GetWindowPlacement(MainFrame, &wp);
-
-// souËasn˝ st¯ed okna
-				MainFrameX = (wp.rcNormalPosition.left + wp.rcNormalPosition.right)/2;
-				MainFrameY = (wp.rcNormalPosition.top + wp.rcNormalPosition.bottom)/2;
-
-// nastavenÌ nov˝ch parametr˘ okna
-				wp.length = sizeof(WINDOWPLACEMENT);
-				AdjustMainFrame(&wp.rcNormalPosition);
-				::SetWindowPlacement(MainFrame, &wp);
-
-// pro norm·lnÌ zobrazenÌ okna aktualizace rozmÏr˘ a pozice
-				switch (wp.flags)
-				{
-				case SW_HIDE:
-				case SW_MINIMIZE:
-				case SW_SHOWMAXIMIZED:
-				case SW_SHOWMINIMIZED:
-				case SW_SHOWMINNOACTIVE:
-					break;
-
-				default:
-					::SetWindowPos(MainFrame, NULL,
-							wp.rcNormalPosition.left, 
-							wp.rcNormalPosition.top,
-							wp.rcNormalPosition.right - wp.rcNormalPosition.left,
-							wp.rcNormalPosition.bottom - wp.rcNormalPosition.top, 
-							SWP_NOZORDER | SWP_NOCOPYBITS);
-				}
+				PlatSetClientSize(Width * ICONWIDTH, Height * ICONHEIGHT);
 			}
 		}
 
-// p¯ekreslenÌ okna
 		AktLeft = 0;				// lev˝ okraj k p¯ekreslenÌ
 		AktTop = 0;					// hornÌ okraj k p¯ekreslenÌ
 		AktRight = Width;			// prav˝ okraj k p¯ekreslenÌ
@@ -2403,7 +2359,7 @@ void FFileAct()
 	FText(text);
 
 // nastavenÌ aktivnÌho adres·¯e
-	if (!::SetCurrentDirectory(text)) FileError = true;
+	if (!PlatSetCurrentDir(text)) FileError = true;
 }
 
 
@@ -2416,8 +2372,8 @@ void FDiskLabel()
 	CString text;
 	FText(text);
 
-// nastavenÌ jmÈna disku
-	if (!::SetVolumeLabel(NULL, text)) FileError = true;
+// jmÈno disku nelze nastavit
+	FileError = true;
 }
 
 
@@ -2487,21 +2443,16 @@ void _fastcall FFileAttrib(DWORD attrib)
 // musÌ b˝t platnÈ jmÈno v˝stupnÌho souboru
 	if (FileWrite.IsNotEmpty())
 	{
-
-// naËtenÌ aktu·lnÌch parametr˘
-		DWORD oldatr = ::GetFileAttributes(FileWrite);
+		DWORD oldatr = PlatFileAttr(FileWrite);
 		if ((int)oldatr != -1)
 		{
-
-// p¯Ìprava novÈho stavu atribut˘
 			DWORD newatr = oldatr | attrib;
 			if (!atr) newatr ^= attrib;
 
-// nastavenÌ nov˝ch atribut˘, pokud jsou zmÏnÏny
 			if (oldatr != newatr)
 			{
 				newatr &= ~(FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_COMPRESSED);
-				if (::SetFileAttributes(FileWrite, newatr)) return;
+				if (PlatFileSetAttr(FileWrite, newatr)) return;
 			}
 		}
 	}
@@ -2528,9 +2479,17 @@ void FFileCreate()
 	__int64 cas = FNumFileTimeUTC();
 
 // nastavenÌ Ëasu pro soubor
-	if (!FileWriteOpen() ||	!::SetFileTime(FileWriteHandle, (FILETIME*)&cas, NULL, NULL))
+	if (!FileWriteOpen())
 	{
 		FileError = true;
+	}
+	else
+	{
+		FileClose();
+		FILETIME ft;
+		ft.dwLowDateTime = (DWORD)(cas & 0xFFFFFFFF);
+		ft.dwHighDateTime = (DWORD)((QWORD)cas >> 32);
+		if (!PlatFileSetTimes(FileWrite, &ft, NULL, NULL)) FileError = true;
 	}
 }
 
@@ -2547,9 +2506,17 @@ void FFileOpen()
 	__int64 cas = FNumFileTimeUTC();
 
 // nastavenÌ Ëasu pro soubor
-	if (!FileWriteOpen() ||	!::SetFileTime(FileWriteHandle, NULL, (FILETIME*)&cas, NULL))
+	if (!FileWriteOpen())
 	{
 		FileError = true;
+	}
+	else
+	{
+		FileClose();
+		FILETIME ft;
+		ft.dwLowDateTime = (DWORD)(cas & 0xFFFFFFFF);
+		ft.dwHighDateTime = (DWORD)((QWORD)cas >> 32);
+		if (!PlatFileSetTimes(FileWrite, NULL, &ft, NULL)) FileError = true;
 	}
 }
 
@@ -2566,9 +2533,17 @@ void FFileModi()
 	__int64 cas = FNumFileTimeUTC();
 
 // nastavenÌ Ëasu pro soubor
-	if (!FileWriteOpen() ||	!::SetFileTime(FileWriteHandle, NULL, NULL, (FILETIME*)&cas))
+	if (!FileWriteOpen())
 	{
 		FileError = true;
+	}
+	else
+	{
+		FileClose();
+		FILETIME ft;
+		ft.dwLowDateTime = (DWORD)(cas & 0xFFFFFFFF);
+		ft.dwHighDateTime = (DWORD)((QWORD)cas >> 32);
+		if (!PlatFileSetTimes(FileWrite, NULL, NULL, &ft)) FileError = true;
 	}
 }
 
@@ -2586,9 +2561,7 @@ void FFileSize()
 	FileClose();
 
 // otev¯enÌ souboru pro z·pis a nastavenÌ jeho velikosti
-	if (!FileWriteOpen() ||
-		((int)::SetFilePointer(FileWriteHandle, size, NULL, FILE_BEGIN) == -1) ||
-		!::SetEndOfFile(FileWriteHandle))
+	if (!FileWriteOpen() || !PlatFileSetSize((void*)FileWriteHandle, size))
 	{
 		FileError = true;
 	}
@@ -2960,8 +2933,7 @@ void FTimeCurrent()
 // naËtenÌ Ëasu
 	FNumSysTime();
 
-// nastavenÌ novÈho Ëasu
-	::SetLocalTime(&SystemTime);
+// systÈmov˝ Ëas nelze nastavit
 }
 
 
@@ -4853,24 +4825,20 @@ void FTriangle()
 
 void FGraphText()
 {
-// naËtenÌ textu
+// naËtenÌ parametr˘
 	CString text;
 	FText(text);
 
 	int radku = text.LineNum();
 	int radek = 0;
 
-// naËtenÌ barvy
 	BYTE col = (BYTE)FNumCol();
 
-// sou¯adnice textu
 	int x = FIntX();
 	int y = Height - FIntY();
 
-// ˙hel sklonu
 	double uhel = FNum();
 
-// v˝öka znak˘
 	int height = (int)fabs(FNum() * ICONHEIGHT);
 	int height0 = height;
 	if (height == 0) height0 = 16;
@@ -4880,7 +4848,6 @@ void FGraphText()
 	y -= (int)(height0*(cos(uhel)));
 	x -= (int)(height0*(sin(uhel)));
 
-// naËtenÌ p¯epÌnaË˘
 	bool bold = FBool();						// BOLD
 	bool italic = FBool();					// ITALIC
 	bool underline = FBool();				// UNDERLINE
@@ -4888,207 +4855,86 @@ void FGraphText()
 	bool serif = FBool();					// SERIF
 	bool courier = FBool();					// COURIER
 
-// vytvo¯enÌ bufferu bitmapy
+// p¯Ìprava bufferu pro jednobitovou masku textu (¯·dky odspodu, 0 = text)
 	int widthbyte = ((Width + 15) & ~0xf)/8;
 	MemBuf(TextBuf, widthbyte * Height);
 	MemFill(TextBuf, widthbyte * Height, -1);
 
-// vytvo¯enÌ mono bitmapy
-	HBITMAP bitmap = ::CreateBitmap(Width, Height, 1, 1, TextBuf);
-	ASSERT(bitmap != NULL);
-	if (bitmap == NULL) return;
-
-// otev¯enÌ DC displeje
-	HDC dc = ::GetDC(MainFrame);
-	ASSERT(dc != NULL);
-	if (dc != NULL)
+// korekce pro standardnÌ velikost pÌsma
+	if ((height0 == 16) &&
+		(uhel == 0) &&
+		!italic &&
+		!underline &&
+		!strikeout &&
+		!serif &&
+		(width == 1))
 	{
-
-// vytvo¯enÌ kompatibilnÌho DC
-		HDC dcTemp = ::CreateCompatibleDC(dc);
-		ASSERT(dcTemp != NULL);
-		if (dcTemp != NULL)
+		if (bold)
 		{
-
-// nastavenÌ barvy pÌsma a pozadÌ
-//			::SetTextColor(dcTemp, 0xffffff);
-//			::SetBkColor(dcTemp, 0);
-//			::SetBkMode(dcTemp, OPAQUE); //TRANSPARENT);
-//			::SelectObject(dcTemp, ::GetStockObject(BLACK_BRUSH));
-//			::SetTextAlign(dcTemp, TA_BASELINE | TA_NOUPDATECP);
-
-// v˝bÏr bitmapy do DC
-			HBITMAP oldbitmap = (HBITMAP)::SelectObject(dcTemp, bitmap);
-
-// vytvo¯enÌ fontu
-			HFONT font;
-			if ((height0 == 16) &&
-				(uhel == 0) &&
-				!italic &&
-				!underline &&
-				!strikeout &&
-				!serif &&
-				(width == 1))
+			if (courier)
 			{
-				if (bold)
-				{
-					if (courier)
-					{
-						height0 = 15;
-						y++;
-					}
-				}
-				else
-				{
-					if (courier)
-					{
-						height0 = 10;
-						y += 6;
-					}
-					else
-					{
-						height0 = 13;
-						y += 3;
-					}
-				}
+				height0 = 15;
+				y++;
 			}
-
-			font = GetFont(
-				bold,
-				italic,
-				underline,
-				strikeout,
-				serif,
-				courier,
-				height,
-				width,
-				uhel);
-
-// v˝bÏr fontu
-			HFONT oldfont = (HFONT) ::SelectObject(dcTemp, font);
-
-// v˝pis textu
-			CString txt;
-			while (radek < radku)
-			{
-				txt = text.GetLine(radek);
-				int korx = 0;
-				if (GraphAreaWidth > 0)
-				{
-					SIZE size;
-					size.cx = 0;
-					if (::GetTextExtentPoint32(dcTemp, txt, txt.Length(), &size))
-					{
-						korx = (GraphAreaWidth - size.cx)/2;
-						if (korx < 0) korx = 0;
-					}
-				}
-
-				::TextOut(dcTemp, x+korx, y, txt, txt.Length());
-				radek++;
-				y += height0;
-			}
-
-// navr·cenÌ p˘vodnÌho fontu
-			::SelectObject(dcTemp, oldfont);
-			FreeFont(font);
-
-// navr·cenÌ p˘vodnÌ bitmapy
-			::SelectObject(dcTemp, oldbitmap);
-
-// naËtenÌ dat zpÏt do bufferu
-			struct {BITMAPINFOHEADER bmiHeader; RGBQUAD bmiColors[2]; } bmpinfo;
-			bmpinfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-			bmpinfo.bmiHeader.biWidth = Width;
-			bmpinfo.bmiHeader.biHeight = Height;
-			bmpinfo.bmiHeader.biPlanes = 1;
-			bmpinfo.bmiHeader.biBitCount = 1;
-			bmpinfo.bmiHeader.biCompression = BI_RGB;
-			bmpinfo.bmiHeader.biSizeImage = 0;
-			bmpinfo.bmiHeader.biXPelsPerMeter = 0;
-			bmpinfo.bmiHeader.biYPelsPerMeter = 0;
-			bmpinfo.bmiHeader.biClrUsed = 0;
-			bmpinfo.bmiHeader.biClrImportant = 0;
-			::GetDIBits(dcTemp, bitmap, 0, Height, TextBuf, (BITMAPINFO*) &bmpinfo, DIB_RGB_COLORS);
-
-// p¯enesenÌ dat do obr·zku
-			char* src = (char*)TextBuf;
-			BYTE* dst = BackBuf;
-			char data;
-			for (int i = widthbyte * Height-1; i >= 0; i--)
-			{
-				data = *src;
-				src++;
-				
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-				data <<= 1;
-
-				if (data >= 0)
-				{
-					*dst = col;
-				}
-				dst++;
-			}
-
-// aktualizace vöech ikon
-			AktIconBox(0, 0, WidthN-1, HeightN-1);
-
-// zruöenÌ pracovnÌho DC
-			::DeleteDC(dcTemp);
 		}
-
-// uvolnÏnÌ DC
-		::ReleaseDC(0, dc);
+		else
+		{
+			if (courier)
+			{
+				height0 = 10;
+				y += 6;
+			}
+			else
+			{
+				height0 = 13;
+				y += 3;
+			}
+		}
 	}
 
-// zruöenÌ bitmapy
-	::DeleteObject(bitmap);
+	int flags = (bold ? PLAT_FONT_BOLD : 0) | (italic ? PLAT_FONT_ITALIC : 0) | (underline ? PLAT_FONT_UNDERLINE : 0) |
+		(strikeout ? PLAT_FONT_STRIKEOUT : 0) | (serif ? PLAT_FONT_SERIF : 0) | (courier ? PLAT_FONT_MONO : 0);
+
+// vykreslenÌ ¯·dk˘ textu
+	CString txt;
+	while (radek < radku)
+	{
+		txt = text.GetLine(radek);
+
+		int korx = 0;
+		if (GraphAreaWidth > 0)
+		{
+			korx = (GraphAreaWidth - PlatTextWidth(txt, height, width, flags))/2;
+			if (korx < 0) korx = 0;
+		}
+
+		PlatTextMask(txt, x+korx, y, height, width, uhel, flags, TextBuf, Width, Height);
+		radek++;
+		y += height0;
+	}
+
+// p¯enesenÌ masky do obr·zku
+	char* src = (char*)TextBuf;
+	BYTE* dst = BackBuf;
+	char data;
+	int i;
+	for (i = widthbyte * Height-1; i >= 0; i--)
+	{
+		data = *src;
+		src++;
+
+		for (int bit = 0; bit < 8; bit++)
+		{
+			if (data >= 0)
+			{
+				*dst = col;
+			}
+			dst++;
+			data <<= 1;
+		}
+	}
+
+	AktIconBox(0, 0, WidthN-1, HeightN-1);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -5259,161 +5105,45 @@ void FPicDisp()
 
 void FTransparent()
 {
-// v˝poËet zdrojov˝ch sou¯adnic
-	POINT p;
-	p.x = DispLeft + Round(Width*(Meritko-1)/2);
-	p.y = DispTop + Round(Height*(Meritko-1)/2);
-	::ClientToScreen(MainFrame, &p);
-	int x = p.x;
-	int y = p.y;
+// snÌmek obrazovky pod oknem programu (pr˘hlednÈ pozadÌ): okno se na chvÌli skryje a z obrazovky se p¯eËte v˝¯ez
+	int x = DispLeft + Round(Width*(Meritko-1)/2);
+	int y = DispTop + Round(Height*(Meritko-1)/2);
 
-// vypnutÌ okna
 	if (MainFrameVisible)
 	{
-		::ShowWindow(MainFrame, SW_HIDE);
+		PlatShowWindow(PLAT_WIN_HIDE);
 		TimeWait(9);
 	}
 
-// otev¯enÌ DC obrazovky - zdroj
-	HDC hdcScreen = ::CreateDC(_T("DISPLAY"),NULL, NULL, NULL);
-	if (hdcScreen)
+	int widthbyte = ((3*Width + 3) & ~3);
+	BYTE* data = (BYTE*)MemGet((widthbyte+15) * (Height+2));
+	MemFill(data, (widthbyte+15) * (Height+2), 0);
+
+	PlatScreenCapture(x, y, Width, Height, data);
+
+	BYTE* dst = BackBuf;
+	BYTE* src = data;
+	widthbyte -= 3*Width;
+
+	for (int i = Height; i > 0; i--)
 	{
-// naËtenÌ rozmÏr˘ displeje
-		int horzres = ::GetDeviceCaps(hdcScreen, HORZRES);
-		int vertres = ::GetDeviceCaps(hdcScreen, VERTRES);
-
-// nastavenÌ vlastnÌch palet pro zdroj
-		HPALETTE OldPal = ::SelectPalette(hdcScreen, StdPalette, FALSE);
-		::RealizePalette(hdcScreen);
-
-// vytvo¯enÌ pamÏùovÈho DC pro ˙schovu obrazovky - cÌl
-		HDC hdcCompat = ::CreateCompatibleDC(hdcScreen);
-		if (hdcCompat)
+		for (int j = Width; j > 0; j--)
 		{
-
-// nastavenÌ vlastnÌch palet pro cÌl
-			HPALETTE OldPal2 = ::SelectPalette(hdcCompat, StdPalette, FALSE);
-			::RealizePalette(hdcCompat);
-
-// vytvo¯enÌ bitmapy pro pamÏùov˝ DC cÌle
-			HBITMAP hBitmap = ::CreateCompatibleBitmap(hdcScreen, Width, Height);
-			if (hBitmap)
-			{
-
-// v˝bÏr bitmapy do pamÏùovÈho DC cÌle
-				HBITMAP oldBitmap = (HBITMAP) ::SelectObject(hdcCompat, hBitmap);
-
-// inicializaËnÌ vymaz·nÌ plochy
-				RECT rc;
-				rc.left = 0;
-				rc.top = 0;
-				rc.right = Width;
-				rc.bottom = Height;
-				::FillRect(hdcCompat, &rc, (HBRUSH)::GetStockObject(BLACK_BRUSH));
-
-// omezenÌ zdrojov˝ch sou¯adnic
-				int x0 = 0;
-				int y0 = 0;
-				int width0 = Width;
-				int height0 = Height;
-
-				if (x < 0)
-				{
-					x0 = -x;
-					width0 -= x0;
-					x = 0;
-				}
-
-				if (x + width0 > horzres)
-				{
-					width0 = horzres - x;
-				}
-
-				if (y < 0)
-				{
-					y0 = -y;
-					height0 -= y0;
-					y = 0;
-				}
-
-				if (y + height0 > vertres)
-				{
-					height0 = vertres - y;
-				}
-
-// p¯enesenÌ v˝¯ezu do bitmapy
-				::BitBlt(hdcCompat, x0, y0, width0, height0, hdcScreen, x, y, SRCCOPY);
-
-// vytvo¯enÌ bufferu k naËtenÌ dat bitmapy
-				BITMAPINFO* bmi = (BITMAPINFO*)MemGet(sizeof(BITMAPINFOHEADER) + sizeof(RGBQUAD)*256);
-
-				int widthbyte = ((3*Width + 3) & ~3);
-
-				MemFill(bmi, sizeof(BITMAPINFOHEADER) + sizeof(RGBQUAD)*256, 0);
-				bmi->bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-				bmi->bmiHeader.biWidth = Width;
-				bmi->bmiHeader.biHeight = Height;
-				bmi->bmiHeader.biPlanes = 1;
-				bmi->bmiHeader.biBitCount = 24;
-				bmi->bmiHeader.biCompression = BI_RGB;
-				bmi->bmiHeader.biSizeImage = widthbyte * Height;
-
-				BYTE* data = (BYTE*)::MemGet((widthbyte+15) * (Height+2));
-
-// naËtenÌ dat bitmapy
-				if (::GetDIBits(hdcCompat, hBitmap, 0, Height, data, bmi, DIB_RGB_COLORS) == Height)
-				{
-
-// p¯enesenÌ dat
-					BYTE* dst = BackBuf;
-					BYTE* src = data;
-					widthbyte -= 3*Width;
-
-					for (int i = Height; i > 0; i--)
-					{
-						for (int j = Width; j > 0; j--)
-						{
-							*dst = PalImport(src[2], src[1], src[0]);
-							dst++;
-							src += 3;
-						}
-						src += widthbyte;
-					}
-				}
-
-
-// uvolnÏnÌ buffer˘
-				MemFree(data);
-				MemFree(bmi);
-
-// n·vrat p˘vodnÌ bitmapy
-				::SelectObject(hdcCompat, oldBitmap);
-
-// zruöenÌ bitmapy
-				::DeleteObject(hBitmap);
-			}
-
-// n·vrat p˘vodnÌch palet cÌle
-			::SelectPalette(hdcCompat, OldPal2, FALSE);
-
-// zruöenÌ pamÏùovÈho DC
-			::DeleteDC(hdcCompat);
+			*dst = PalImport(src[2], src[1], src[0]);
+			dst++;
+			src += 3;
 		}
-
-// n·vrat p˘vodnÌch palet zdroje
-		::SelectPalette(hdcScreen, OldPal, FALSE);
-
-// zruöenÌ DC displeje
-		::DeleteDC(hdcScreen);
+		src += widthbyte;
 	}
+
+	MemFree(data);
 
 // aktualizace ikon
 	AktAllIcon();
 
-// zapnutÌ okna
 	if (MainFrameVisible)
 	{
-		::ShowWindow(MainFrame, SW_SHOW);
+		PlatShowWindow(PLAT_WIN_SHOW);
 	}
 }
 
@@ -5757,8 +5487,6 @@ void SetTabSize(WINITEM* item, int rows)
 
 	int rows2 = item->TabRows;
 
-	LVITEM lvi;
-
 	while (rows > rows2)
 	{
 		int i = rows2;
@@ -5778,13 +5506,7 @@ void SetTabSize(WINITEM* item, int rows)
 			item->TabData[j].Init();
 		}
 
-		MemFill(&lvi, sizeof(lvi), 0);
-		lvi.mask = LVIF_TEXT | LVIF_NORECOMPUTE;
-		lvi.pszText = LPSTR_TEXTCALLBACK;
-		lvi.iItem = i;
-		lvi.iSubItem = 0;
-
-		::SendMessage(item->Wnd, LVM_INSERTITEM, i, (LPARAM)&lvi);
+		WidgetTableAddRow(item, i);
 	}
 }
 
@@ -5830,11 +5552,11 @@ void FWindowText()
 				case WINITEM_LISTEDIT:
 					{
 						int selstart;
-						::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&selstart, NULL);
+						WidgetGetSel(item, &selstart, NULL);
 						if (selstart > text.Length()) selstart = text.Length();
-						::SendMessage(item->Wnd, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)(LPCTSTR)text);
-						text.SetWindowText(item->Wnd);
-						::SendMessage(item->Wnd, EM_SETSEL, selstart, selstart);
+						WidgetSelectString(item, text);
+						WidgetSetText(item, text);
+						WidgetSetSel(item, selstart, selstart);
 					}
 					break;
 
@@ -5842,11 +5564,11 @@ void FWindowText()
 				case WINITEM_EDIT:
 					{
 						int selstart;
-						::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&selstart, NULL);
+						WidgetGetSel(item, &selstart, NULL);
 						if (selstart > text.Length()) selstart = text.Length();
-						text.SetWindowText(item->Wnd);
-						::SendMessage(item->Wnd, EM_SETSEL, selstart, selstart);
-						::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+						WidgetSetText(item, text);
+						WidgetSetSel(item, selstart, selstart);
+						WidgetScrollCaret(item);
 					}
 					break;
 
@@ -5854,35 +5576,35 @@ void FWindowText()
 				case WINITEM_MEMO:
 					{
 						// vypnutÌ p¯ekreslov·nÌ okna
-						::SendMessage(item->Wnd, WM_SETREDRAW, FALSE, 0);
+						WidgetSetRedraw(item, false);
 
 						// ˙schova pozice kurzoru
 						int selstart;
-						::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&selstart, NULL);
+						WidgetGetSel(item, &selstart, NULL);
 						if (selstart > text.Length()) selstart = text.Length();
 
 						// ˙schova poË·tku textu
-						int first = ::SendMessage(item->Wnd, EM_GETFIRSTVISIBLELINE, 0, 0);
+						int first = WidgetFirstLine(item);
 
 						// nastavenÌ novÈho textu
-						text.SetWindowText(item->Wnd);
+						WidgetSetText(item, text);
 
 						// n·vrat p˘vodnÌ pozice kurzoru
-						::SendMessage(item->Wnd, EM_SETSEL, selstart, selstart);
+						WidgetSetSel(item, selstart, selstart);
 
 						// rolov·nÌ kurzoru do okna
-						::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+						WidgetScrollCaret(item);
 
 						// n·vrat p˘vodnÌho poË·tku textu
-						first -= ::SendMessage(item->Wnd, EM_GETFIRSTVISIBLELINE, 0, 0);
+						first -= WidgetFirstLine(item);
 						if (first > 0)
 						{
-							::SendMessage(item->Wnd, EM_LINESCROLL, 0, first);
+							WidgetScrollLines(item, first);
 						}
 
 						// obnovenÌ p¯ekreslov·nÌ okna
-						::SendMessage(item->Wnd, WM_SETREDRAW, TRUE, 0);
-						::InvalidateRect(item->Wnd, NULL, TRUE);
+						WidgetSetRedraw(item, true);
+						WidgetInvalidate(item);
 					}
 					break;
 
@@ -5891,58 +5613,52 @@ void FWindowText()
 				case WINITEM_RICHEDIT:
 					{
 						// vypnutÌ p¯ekreslov·nÌ okna
-						::SendMessage(item->Wnd, WM_SETREDRAW, FALSE, 0);
+						WidgetSetRedraw(item, false);
 
 						// ˙schova pozice kurzoru
 						CHARRANGE sel;
-						::SendMessage(item->Wnd, EM_EXGETSEL, 0, (LPARAM)&sel);
+						WidgetGetSel(item, (int*)&sel.cpMin, (int*)&sel.cpMax);
 						if (sel.cpMin > text.Length()) sel.cpMin = text.Length();
 						sel.cpMax = sel.cpMin;
 
 						// ˙schova poË·tku textu
-						int first = ::SendMessage(item->Wnd, EM_GETFIRSTVISIBLELINE, 0, 0);
-
-						// p¯Ìprava textovÈho proudu
-						RichEditText = text;
-						RichEditData = 0;
-						EDITSTREAM stream;
-						stream.pfnCallback = EditStreamCallback;
+						int first = WidgetFirstLine(item);
 
 						// test, zda je to form·t RichEdit
 						CString txt0 = text.Left(RichEditIdent.Length());
 						txt0.UpperCase();
 						newtextvalid = (item->Typ == WINITEM_RICHEDIT) && (txt0 == RichEditIdent);
 
-						// odesl·nÌ textovÈho proudu
-						::SendMessage(item->Wnd, EM_STREAMIN, (newtextvalid) ? SF_RTF : SF_TEXT, (LPARAM)&stream);
+						// nastavenÌ textu
+						WidgetSetRichText(item, text, newtextvalid);
 
 						// n·vrat p˘vodnÌ pozice kurzoru
-						::SendMessage(item->Wnd, EM_EXSETSEL, 0, (LPARAM)&sel);
+						WidgetSetSel(item, sel.cpMin, sel.cpMax);
 
 						// rolov·nÌ kurzoru do okna
-						::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+						WidgetScrollCaret(item);
 
 						// n·vrat p˘vodnÌho poË·tku textu
-						first -= ::SendMessage(item->Wnd, EM_GETFIRSTVISIBLELINE, 0, 0);
+						first -= WidgetFirstLine(item);
 						if (first > 0)
 						{
-							::SendMessage(item->Wnd, EM_LINESCROLL, 0, first);
+							WidgetScrollLines(item, first);
 						}
 
 						// obnovenÌ p¯ekreslov·nÌ okna
-						::SendMessage(item->Wnd, WM_SETREDRAW, TRUE, 0);
-						::InvalidateRect(item->Wnd, NULL, TRUE);
+						WidgetSetRedraw(item, true);
+						WidgetInvalidate(item);
 					}
 					break;
 
 // nastavenÌ textu pro COMBOBOX	
 				case WINITEM_COMBOBOX:
-					::SendMessage(item->Wnd, CB_SELECTSTRING, (WPARAM)-1, (LPARAM)(LPCTSTR)text);
+					WidgetSelectString(item, text);
 					break;
 
 // nastavenÌ textu pro LISTBOX	
 				case WINITEM_LISTBOX:
-					::SendMessage(item->Wnd, LB_SELECTSTRING, (WPARAM)-1, (LPARAM)(LPCTSTR)text);
+					WidgetSelectString(item, text);
 					break;
 
 // pro obr·zek se nic nenastavÌ
@@ -5967,13 +5683,7 @@ void FWindowText()
 						{
 							item->TabData[row * cols + col] = item->Text;
 
-							LVITEM lvi;
-							lvi.mask = LVIF_TEXT | LVIF_NORECOMPUTE;
-							lvi.pszText = LPSTR_TEXTCALLBACK;
-							lvi.iItem = row;
-							lvi.iSubItem = col;
-
-							::SendMessage(item->Wnd, LVM_SETITEMTEXT, row, (LPARAM)&lvi);
+							WidgetTableSetText(item, row, col);
 						}
 						else
 						{
@@ -5984,7 +5694,7 @@ void FWindowText()
 
 // nastavenÌ textu prvku
 				default:
-					text.SetWindowText(item->Wnd);
+					WidgetSetText(item, text);
 				}
 				item->TextValid = newtextvalid;
 			}
@@ -6000,8 +5710,7 @@ void FWindowText()
 
 void _fastcall WindowMove(WINITEM* item)
 {
-	::SetWindowPos(item->Wnd, NULL, item->Left, item->Top, item->Width, item->Height,
-		SWP_NOACTIVATE | SWP_NOCOPYBITS | SWP_NOOWNERZORDER | SWP_NOZORDER);
+	WidgetMove(item);
 
 	if ((item->Typ == WINITEM_WINDOW) || (item->Typ == WINITEM_WINDOWRO)) InitClientRect(item);
 }
@@ -6133,7 +5842,7 @@ void FSetWindowPos()
 				int n = Round(pos*100);
 				if (n < 0) n = 0;
 				if (n > 100) n = 100;
-				::SendMessage(item->Wnd, TBM_SETPOS, TRUE, n);
+				WidgetSetPos(item, n);
 			}
 			break;
 
@@ -6142,7 +5851,7 @@ void FSetWindowPos()
 				int n = Round(pos*100);
 				if (n < 0) n = 0;
 				if (n > 100) n = 100;
-				::SendMessage(item->Wnd, TBM_SETPOS, TRUE, 100-n);
+				WidgetSetPos(item, 100-n);
 			}
 			break;
 
@@ -6151,16 +5860,16 @@ void FSetWindowPos()
 				int n = Round(pos*100);
 				if (n < 0) n = 0;
 				if (n > 100) n = 100;
-				::SendMessage(item->Wnd, PBM_SETPOS, n, 0);
+				WidgetSetPos(item, n);
 			}
 			break;
 
 		case WINITEM_LISTBOX:
 			{
 				int n = Round(pos);
-				if (n != (int)::SendMessage(item->Wnd, LB_GETCURSEL, 0, 0))
+				if (n != WidgetGetPos(item))
 				{
-					::SendMessage(item->Wnd, LB_SETCURSEL, n, 0);
+					WidgetSetPos(item, n);
 				}
 			}
 			break;
@@ -6168,9 +5877,9 @@ void FSetWindowPos()
 		case WINITEM_TABS:
 			{
 				int n = Round(pos);
-				if (n != (int)::SendMessage(item->Wnd, TCM_GETCURSEL, 0, 0))
+				if (n != WidgetGetPos(item))
 				{
-					::SendMessage(item->Wnd, TCM_SETCURSEL, n, 0);
+					WidgetSetPos(item, n);
 				}
 			}
 			break;
@@ -6180,9 +5889,9 @@ void FSetWindowPos()
 		case WINITEM_COMBOEDIT:
 			{
 				int n = Round(pos);
-				if (n != (int)::SendMessage(item->Wnd, CB_GETCURSEL, 0, 0))
+				if (n != WidgetGetPos(item))
 				{
-					::SendMessage(item->Wnd, CB_SETCURSEL, n, 0);
+					WidgetSetPos(item, n);
 				}
 			}
 			break;
@@ -6190,22 +5899,22 @@ void FSetWindowPos()
 		case WINITEM_EDIT:
 			{
 				int n = Round(pos);
-				::SendMessage(item->Wnd, EM_SETSEL, n, n);
-				::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+				WidgetSetSel(item, n, n);
+				WidgetScrollCaret(item);
 			}
 			break;
 
 		case WINITEM_MEMO:
 			{
 				int sel;
-				::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&sel, 0);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel, 0);
-				int pozice = sel - ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
+				WidgetGetSel(item, &sel, NULL);
+				int radek = WidgetLineFromChar(item, sel);
+				int pozice = sel - WidgetLineIndex(item, radek);
 
 				int n = Round(pos);
-				int n2 = ::SendMessage(item->Wnd, EM_LINEINDEX, n, 0) + pozice;
-				::SendMessage(item->Wnd, EM_SETSEL, n2, n2);
-				::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+				int n2 = WidgetLineIndex(item, n) + pozice;
+				WidgetSetSel(item, n2, n2);
+				WidgetScrollCaret(item);
 			}
 			break;
 
@@ -6213,19 +5922,19 @@ void FSetWindowPos()
 		case WINITEM_RICHMEMO:
 			{
 				CHARRANGE sel;
-				::SendMessage(item->Wnd, EM_EXGETSEL, 0, (LPARAM)&sel);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel.cpMin, 0);
-				int pozice = sel.cpMin - ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
+				WidgetGetSel(item, (int*)&sel.cpMin, (int*)&sel.cpMax);
+				int radek = WidgetLineFromChar(item, sel.cpMin);
+				int pozice = sel.cpMin - WidgetLineIndex(item, radek);
 
 				int n = Round(pos);
-				int n2 = ::SendMessage(item->Wnd, EM_LINEINDEX, n, 0) + pozice;
+				int n2 = WidgetLineIndex(item, n) + pozice;
 
 				CHARRANGE cr;
 				cr.cpMax = n2;
 				cr.cpMin = n2;
 
-				::SendMessage(item->Wnd, EM_EXSETSEL, 0, (LPARAM)&cr);
-				::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+				WidgetSetSel(item, cr.cpMin, cr.cpMax);
+				WidgetScrollCaret(item);
 			}
 			break;
 
@@ -6245,30 +5954,18 @@ void FSetWindowPos()
 
 						SetTabSize(item, row+1);
 
-						LVITEM lvi;
-
-						lvi.stateMask = LVIS_SELECTED;
-						lvi.state = LVIS_SELECTED;
-
-						if (AppActive)
-						{
-							lvi.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
-							lvi.state = LVIS_SELECTED | LVIS_FOCUSED;
-						}
-
 						if ((DWORD)row < (DWORD)item->TabRows)
 						{
-							::SendMessage(item->Wnd, LVM_SETITEMSTATE, row, (LPARAM)&lvi);
+							WidgetTableSelect(item, row, AppActive != FALSE);
 
 							if (item->Show)
 							{
-								::SendMessage(item->Wnd, LVM_ENSUREVISIBLE, row, FALSE);
+								WidgetTableEnsureVisible(item, row);
 							}
 						}
 						else
 						{
-							lvi.state = 0;
-							::SendMessage(item->Wnd, LVM_SETITEMSTATE, (WPARAM)-1, (LPARAM)&lvi);
+							WidgetTableSelect(item, -1, false);
 						}
 					}
 				}
@@ -6284,7 +5981,7 @@ void FSetWindowPos()
 				{
 					item->ScrollPos = pos;
 
-					::SetScrollPos(item->Wnd, SB_CTL, Round(item->ScrollMax * pos), TRUE);
+					WidgetSetScroll(item, Round(item->ScrollMax * pos), Round(SCROLLRANGE * item->ScrollPage));
 				}
 			}
 			break;
@@ -6312,13 +6009,13 @@ void FSetWindowPos2()
 		case WINITEM_MEMO:
 			{
 				int sel;
-				::SendMessage(item->Wnd, EM_GETSEL, (WPARAM)&sel, 0);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel, 0);
-				int radek2 = ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
+				WidgetGetSel(item, &sel, NULL);
+				int radek = WidgetLineFromChar(item, sel);
+				int radek2 = WidgetLineIndex(item, radek);
 
 				int n = Round(pos) + radek2;
-				::SendMessage(item->Wnd, EM_SETSEL, n, n);
-				::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+				WidgetSetSel(item, n, n);
+				WidgetScrollCaret(item);
 			}
 			break;
 
@@ -6326,17 +6023,17 @@ void FSetWindowPos2()
 		case WINITEM_RICHMEMO:
 			{
 				CHARRANGE sel;
-				::SendMessage(item->Wnd, EM_EXGETSEL, 0, (LPARAM)&sel);
-				int radek = ::SendMessage(item->Wnd, EM_LINEFROMCHAR, sel.cpMin, 0);
-				int radek2 = ::SendMessage(item->Wnd, EM_LINEINDEX, radek, 0);
+				WidgetGetSel(item, (int*)&sel.cpMin, (int*)&sel.cpMax);
+				int radek = WidgetLineFromChar(item, sel.cpMin);
+				int radek2 = WidgetLineIndex(item, radek);
 
 				int n = Round(pos) + radek2;
 
 				sel.cpMax = n;
 				sel.cpMin = n;
 
-				::SendMessage(item->Wnd, EM_EXSETSEL, 0, (LPARAM)&sel);
-				::SendMessage(item->Wnd, EM_SCROLLCARET, 0, 0);
+				WidgetSetSel(item, sel.cpMin, sel.cpMax);
+				WidgetScrollCaret(item);
 			}
 			break;
 
@@ -6363,13 +6060,7 @@ void FSetWindowPos2()
 					item->ScrollPage = pos;
 					item->ScrollMax = (SCROLLRANGE - Round(pos * SCROLLRANGE));
 
-					SCROLLINFO si;
-					si.cbSize = sizeof(SCROLLINFO);
-					si.fMask = SIF_PAGE | SIF_POS;
-					si.nPage = Round(SCROLLRANGE * pos);
-					si.nPos = Round(item->ScrollMax * item->ScrollPos);
-
-					::SetScrollInfo(item->Wnd, SB_CTL, &si, TRUE);
+					WidgetSetScroll(item, Round(item->ScrollMax * item->ScrollPos), Round(SCROLLRANGE * pos));
 				}
 			}
 			break;
@@ -6384,141 +6075,7 @@ void FSetWindowPos2()
 
 void AktWindowFrame(WINITEM* item)
 {
-// test, zda to je okno
-	bool wnd = ((item->Typ == WINITEM_WINDOW) || (item->Typ == WINITEM_WINDOWRO));
-
-// naËtenÌ aktu·lnÌho stylu
-	LONG style = ::GetWindowLong(item->Wnd, GWL_STYLE);
-	LONG extstyle = ::GetWindowLong(item->Wnd, GWL_EXSTYLE);
-
-// vynulov·nÌ p¯Ìznak˘
-	style &= ~(WS_CAPTION | WS_BORDER | WS_DLGFRAME | WS_THICKFRAME | WS_MAXIMIZEBOX | WS_MINIMIZEBOX);
-	extstyle &= ~(WS_EX_WINDOWEDGE | WS_EX_CLIENTEDGE | WS_EX_DLGMODALFRAME | WS_EX_TOOLWINDOW | WS_EX_STATICEDGE);
-
-
-// --- varianta pro okna
-	if (wnd)
-	{
-
-// mÏniteln· velikost okna - mohou b˝t ikony pro maximalizaci a minimalizaci
-		if (item->HasSize) style |= WS_MAXIMIZEBOX | WS_MINIMIZEBOX;
-
-// zapnutÌ r·meËku okna
-		if (item->HasBorder)
-		{
-			style |= WS_BORDER;
-
-			if (WindowID == 0) style |= WS_MINIMIZEBOX;
-
-			if (item->HasSize)
-			{
-				style |= WS_THICKFRAME;
-				extstyle |= WS_EX_WINDOWEDGE;
-			}
-			else
-			{
-				extstyle |= WS_EX_DLGMODALFRAME;
-			}
-		}
-
-// vypnutÌ r·meËku okna (je-li titulek, nahradÌ se tenk˝m r·meËkem)
-		else
-		{
-			if (item->HasCaption)
-			{
-				extstyle |= WS_EX_STATICEDGE;
-			}
-		}
-
-// zapnutÌ titulku
-		if (item->HasCaption)
-		{
-			style |= (WS_CAPTION | WS_BORDER);
-		}
-	}
-
-// --- varianta pro dialogovÈ prvky
-
-	else
-	{
-		if (!item->HasSize)
-		{
-
-// zapnutÌ r·meËku okna
-			if (item->HasBorder)
-			{
-				style |= WS_BORDER;
-
-				extstyle |= WS_EX_CLIENTEDGE;
-
-				if (item->HasCaption)
-				{
-					extstyle |= WS_EX_DLGMODALFRAME;
-				}
-			}
-
-// vypnutÌ r·meËku okna (je-li titulek, nahradÌ se tenk˝m r·meËkem)
-			else
-			{
-				if (item->HasCaption)
-				{
-					extstyle |= WS_EX_STATICEDGE;
-				}
-			}
-		}
-		else
-		{
-
-// zapnutÌ r·meËku okna
-			if (item->HasBorder)
-			{
-				style |= WS_BORDER;
-				extstyle |= WS_EX_STATICEDGE;
-
-				if (item->HasCaption)
-				{
-					extstyle |= WS_EX_CLIENTEDGE | WS_EX_STATICEDGE;
-				}
-			}
-
-// vypnutÌ r·meËku okna (je-li titulek, nahradÌ se vyv˝öen˝m r·meËkem)
-			else
-			{
-				if (item->HasCaption)
-				{
-					extstyle |= WS_EX_DLGMODALFRAME;
-				}
-				else
-				{
-					style |= WS_BORDER;
-				}
-			}
-		}
-	}
-
-// nastavenÌ novÈho stylu
-	::SetWindowLong(item->Wnd, GWL_EXSTYLE, extstyle); 
-	::SetWindowLong(item->Wnd, GWL_STYLE, style);
-
-// korekce rozmÏr˘ hlavnÌho okna
-	if (WindowID == 0)
-	{
-		MainFrameStyle = style;
-		MainFrameStyleEx = extstyle;
-
-		RECT rc;
-		AdjustMainFrame(&rc);
-
-		::SetWindowPos(item->Wnd, NULL, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top, SWP_FRAMECHANGED | SWP_DRAWFRAME |
-			SWP_NOACTIVATE | SWP_NOCOPYBITS | SWP_NOOWNERZORDER | SWP_NOZORDER);
-	}
-	else
-
-// aktualizace zobrazenÌ okna
-	{
-		::SetWindowPos(item->Wnd, NULL, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_DRAWFRAME |
-			SWP_NOACTIVATE | SWP_NOCOPYBITS | SWP_NOOWNERZORDER | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
-	}
+	WidgetFrame(item);
 
 // aktualizace informacÌ o prvku
 	InitClientRect(item);
@@ -6595,13 +6152,12 @@ void FSetWindowMaxim()
 		{
 			MainFrameVisible = true;
 			OnSize(&Win[0]);
-			::ShowWindow(MainFrame, SW_SHOWMAXIMIZED);
-			::SetFocus(MainFrame);
+			PlatShowWindow(PLAT_WIN_MAXIMIZE);
 		}
 	}
 	else
 	{
-		::ShowWindow(Win[DialogParent].Wnd, maxim ? SW_MAXIMIZE : SW_RESTORE);
+		WidgetState(&Win[DialogParent], maxim ? PLAT_WIN_MAXIMIZE : PLAT_WIN_RESTORE);
 	}
 }
 
@@ -6618,12 +6174,12 @@ void FSetWindowMinim()
 		{
 			MainFrameVisible = true;
 			OnSize(&Win[0]);
-			::ShowWindow(MainFrame, SW_SHOWMINNOACTIVE);
+			PlatShowWindow(PLAT_WIN_MINIMIZE);
 		}
 	}
 	else
 	{
-		::ShowWindow(Win[DialogParent].Wnd, minim ? SW_MINIMIZE : SW_RESTORE);
+		WidgetState(&Win[DialogParent], minim ? PLAT_WIN_MINIMIZE : PLAT_WIN_RESTORE);
 	}
 }
 
@@ -6633,6 +6189,7 @@ void FSetWindowMinim()
 void FSetWindowTop()
 {
 	bool top = FBool();
+
 	if (Win.IsValid(WindowID))
 	{
 		WINITEM* item = &Win[WindowID];
@@ -6642,15 +6199,7 @@ void FSetWindowTop()
 			if ((item->Typ == WINITEM_WINDOW) || (item->Typ == WINITEM_WINDOWRO))
 			{
 				item->AlwaysTop = top;
-
-				if (WindowID == 0)
-				{
-					MainFrameStyleEx &= ~WS_EX_TOPMOST;
-					if (top) MainFrameStyleEx |= WS_EX_TOPMOST;
-				}
-
-				::SetWindowPos(item->Wnd, top ? HWND_TOPMOST : HWND_NOTOPMOST,
-						0, 0, 0, 0, SWP_NOACTIVATE | SWP_NOCOPYBITS | SWP_NOMOVE | SWP_NOSIZE);
+				WidgetSetTop(item, top);
 			}
 		}
 	}
@@ -6666,7 +6215,7 @@ void FWindowVisible()
 	{
 		WINITEM* item = &Win[WindowID];
 		item->Show = !item->Show;
-		::ShowWindow(item->Wnd, item->Show ? SW_SHOW : SW_HIDE);
+		WidgetShow(item, item->Show);
 
 		if (item->Show && (item->Typ == WINITEM_TABLE))
 		{
@@ -6674,19 +6223,8 @@ void FWindowVisible()
 
 			if ((DWORD)row < (DWORD)item->TabRows)
 			{
-				LVITEM lvi;
-				lvi.stateMask = LVIS_SELECTED;
-				lvi.state = LVIS_SELECTED;
-
-				if (AppActive)
-				{
-					lvi.stateMask = LVIS_SELECTED | LVIS_FOCUSED;
-					lvi.state = LVIS_SELECTED | LVIS_FOCUSED;
-				}
-
-				::SendMessage(item->Wnd, LVM_SETITEMSTATE, row, (LPARAM)&lvi);
-
-				::SendMessage(item->Wnd, LVM_ENSUREVISIBLE, row, FALSE);
+				WidgetTableSelect(item, row, AppActive != FALSE);
+				WidgetTableEnsureVisible(item, row);
 			}
 		}
 	}
@@ -6720,31 +6258,20 @@ void FWindowDisable()
 				(item->Typ == WINITEM_RICHEDIT) ||
 				(item->Typ == WINITEM_RICHMEMO))
 			{
-				::SendMessage(item->Wnd, EM_SETREADONLY, item->Disable, 0);
+				WidgetSetReadOnly(item, item->Disable);
 			}
 			else
 			{
 				if (item->Typ == WINITEM_TABLE)
 				{
-					int styl = ::GetWindowLong(item->Wnd, GWL_STYLE);
-
-				// pozn·mka: u jiû zobrazenÈho okna nelze posuvnÌky vypnout
-					styl ^= LVS_NOSCROLL;
-
-				// pozn·mka: moûn· je to chyba systÈmu, ûe vypÌn· hlaviËku, je-li z·kaz
-				// scrolov·nÌ; pro jednoznaËnost je to zde zajiötÏno natrvdo
-					if (item->TabHead)
-					{
-						item->TabHead = false;
-						styl |= LVS_NOSORTHEADER;
-						styl &= ~LVS_NOCOLUMNHEADER;
-					}
-
-					::SetWindowLong(item->Wnd, GWL_STYLE, styl);
+					// zak·zan· tabulka: bez posuvnÌk˘, z·hlavÌ z˘stane pevnÈ
+					bool head = item->TabHead;
+					if (head) item->TabHead = false;
+					WidgetTableSetNoScroll(item, item->Disable, head);
 				}
 				else
 				{
-					::EnableWindow(item->Wnd, !item->Disable);
+					WidgetEnable(item, !item->Disable);
 				}
 			}
 		}
@@ -6790,7 +6317,7 @@ void FCheckBoxOn()
 
 				item->Check = !item->Check;
 				item->Check3 = false;
-				::SendMessage(item->Wnd, BM_SETCHECK, item->Check ? BST_CHECKED : BST_UNCHECKED, 0);
+				WidgetSetCheck(item, item->Check ? 1 : 0);
 
 				ProgramFill = false;
 			}
@@ -6832,7 +6359,7 @@ void FButton3On()
 			
 				item->Check = false;
 				item->Check3 = !item->Check3;
-				::SendMessage(item->Wnd, BM_SETCHECK, item->Check3 ? BST_INDETERMINATE : BST_UNCHECKED, 0);
+				WidgetSetCheck(item, item->Check3 ? 2 : 0);
 
 				ProgramFill = false;
 			}
@@ -6861,16 +6388,14 @@ void FButton3OnSet()
 
 void FFocus()
 {
-// zapnutÌ hlavnÌho okna
 	MainFrameShow();
 
-// nastavenÌ prvku se zamÏ¯enÌm
 	int focus = FIntR();
 	if (Win.IsValid(focus) && (Win[focus].Typ != WINITEM_WINDOW) && (Win[focus].Typ != WINITEM_WINDOWRO))
 	{
 		WindowFocus = focus;
 		ProgramFill = true;
-		::SetFocus(Win[focus].Wnd);
+		WidgetFocus(&Win[focus]);
 		ProgramFill = false;
 	}
 }
@@ -7036,51 +6561,23 @@ void FFontColSet()
 
 		if (item->Typ == WINITEM_TABLE)
 		{
-			::SendMessage(item->Wnd, LVM_SETTEXTCOLOR, 0, color);
+			WidgetSetColor(item, WG_COLOR_TEXT, color);
 		}
-		::InvalidateRect(item->Wnd, NULL, FALSE);
+		WidgetInvalidate(item);
 	}
 }
 
 void FFontBackSet()
 {
 	int color = (FIntR() & 0xffffff);
+
 	if (Win.IsValid(WindowID) && (Win[WindowID].FontBack != color))
 	{
 		WINITEM* item = &Win[WindowID];
 		item->FontBack = color;
 
-		if ((item->FontBrush != StdBrushBtn) &&
-			(item->FontBrush != StdBrushWindow) &&
-			(item->FontBrush != NULL))
-		{
-			::DeleteObject(item->FontBrush);
-		}
-
-		if (color == StdColorBtnFace)
-		{
-			item->FontBrush = StdBrushBtn;
-		}
-		else
-		{
-			if (color == StdColorWindow)
-			{
-				item->FontBrush = StdBrushWindow;
-			}
-			else
-			{
-//				HBRUSH brush = ::CreateHatchBrush(HS_CROSS, item->FontBack);
-				HBRUSH brush = ::CreateSolidBrush(item->FontBack);
-				if (brush != NULL) item->FontBrush = brush;
-			}
-		}
-
-		if (item->Typ == WINITEM_TABLE)
-		{
-			::SendMessage(item->Wnd, LVM_SETTEXTBKCOLOR, 0, color);
-			::SendMessage(item->Wnd, LVM_SETBKCOLOR, 0, color);
-		}
-		::InvalidateRect(item->Wnd, NULL, TRUE);
+		WidgetSetColor(item, WG_COLOR_BACK, color);
+		WidgetInvalidate(item);
 	}
 }
 
@@ -7096,27 +6593,13 @@ void FListBoxAdd()
 	{
 		WINITEM* item = &Win[WindowID];
 
-		if (item->Typ == WINITEM_LISTBOX)
-		{
-			::SendMessage(item->Wnd, LB_ADDSTRING, 0, (LPARAM)(LPCTSTR)text);
-		}
-
-		if (item->Typ == WINITEM_TABS)
-		{
-			TCITEM tcitem;
-			tcitem.mask = TCIF_TEXT;
-			tcitem.pszText = (LPTSTR)(LPCTSTR)text;
-
-			::SendMessage(item->Wnd, TCM_INSERTITEM, 
-				::SendMessage(item->Wnd, TCM_GETITEMCOUNT, 0, 0),
-				(LPARAM)&tcitem);
-		}
-
-		if ((item->Typ == WINITEM_COMBOBOX) || 
+		if ((item->Typ == WINITEM_LISTBOX) ||
+			(item->Typ == WINITEM_TABS) ||
+			(item->Typ == WINITEM_COMBOBOX) || 
 			(item->Typ == WINITEM_COMBOEDIT) ||
 			(item->Typ == WINITEM_LISTEDIT))
 		{
-			::SendMessage(item->Wnd, CB_ADDSTRING, 0, (LPARAM)(LPCTSTR)text);
+			WidgetListAdd(item, text);
 		}
 	}
 }
@@ -7129,60 +6612,43 @@ void FListBoxClear()
 	if (Win.IsValid(WindowID))
 	{
 		WINITEM* item = &Win[WindowID];
-		HWND wnd = item->Wnd;
 
 		switch (item->Typ)
 		{
 		case WINITEM_LISTBOX:
-			::SendMessage(wnd, LB_RESETCONTENT, 0, 0);
-			item->TextValid = false;
-			break;
-
 		case WINITEM_TABS:
-			::SendMessage(wnd, TCM_DELETEALLITEMS, 0, 0);
-			item->TextValid = false;
-			break;
-
 		case WINITEM_COMBOBOX:
 		case WINITEM_COMBOEDIT:
 		case WINITEM_LISTEDIT:
-			::SendMessage(wnd, CB_RESETCONTENT, 0, 0);
+			WidgetListClear(item);
 			item->TextValid = false;
 			break;
 
 		case WINITEM_TABLE:
 			{
 				int oldrows = item->TabRows;
-
 				item->TabRows = 0;
 				item->TabRow = 0;
 				item->TabRowF = 0;
 				item->TabCol = 0;
-
-				::SendMessage(wnd, LVM_DELETEALLITEMS, 0, 0);
-
+				WidgetTableClear(item);
 				item->TextValid = false;
 
+// zruöenÌ text˘ bunÏk (prvnÌ ¯·dek z˘stane pr·zdn˝)
 				int cols = item->TabCols;
-
-				for (int i = oldrows * cols - 1; i >= cols; i--)
+				int i;
+				for (i = oldrows * cols - 1; i >= cols; i--)
 				{
 					item->TabData[i].Term();
 				}
-
 				for (; i >= 0; i--)
 				{
 					item->TabData[i].Empty();
 				}
 
+// prvnÌ ¯·dek
 				item->TabRows = 1;
-
-				LVITEM lvi;
-				MemFill(&lvi, sizeof(lvi), 0);
-				lvi.mask = LVIF_TEXT | LVIF_NORECOMPUTE;
-				lvi.pszText = LPSTR_TEXTCALLBACK;
-
-				::SendMessage(wnd, LVM_INSERTITEM, 0, (LPARAM)&lvi);
+				WidgetTableAddRow(item, 0);
 			}
 			break;
 		}
@@ -7207,7 +6673,7 @@ void FSetTableWidth()
 			if (width <= 0) width = 0;
 			int w0 = Round(width * ICONWIDTH);
 
-			::SendMessage(item->Wnd, LVM_SETCOLUMNWIDTH, col, MAKELPARAM(w0, 0));
+			WidgetTableSetColumnWidth(item, col, w0);
 		}
 	}
 }
@@ -7262,16 +6728,16 @@ void FWindowIcon()
 			{
 			case WINITEM_WINDOW:
 			case WINITEM_WINDOWRO:
-				::SendMessage(item->Wnd, WM_SETICON, ICON_BIG, (LPARAM)icon.HIcon());
-				::SendMessage(item->Wnd, WM_SETICON, ICON_SMALL, (LPARAM)icon.HIcon());
+				WidgetSetIcon(item, icon.HIcon());
+				WidgetSetIcon(item, icon.HIcon());
 				break;
 
 			case WINITEM_BUTTONICON:
-				::SendMessage(item->Wnd, BM_SETIMAGE, IMAGE_ICON, (LPARAM)icon.HIcon());
+				WidgetSetIcon(item, icon.HIcon());
 				break;
 
 			case WINITEM_WINICON:
-				::SendMessage(item->Wnd, STM_SETIMAGE, IMAGE_ICON, (LPARAM)icon.HIcon());
+				WidgetSetIcon(item, icon.HIcon());
 				break;
 			}
 		}
@@ -7299,8 +6765,7 @@ void FWindowPic()
 			switch (item->Typ)
 			{
 			case WINITEM_WINPIC:
-				::InvalidateRect(item->Wnd, NULL, FALSE);
-				::UpdateWindow(item->Wnd);
+				WidgetInvalidate(item);
 				break;
 			}
 		}
@@ -7405,11 +6870,11 @@ void FMouseCursor()
 	{
 		if (FullScreen && (reg->Cursor == EmptyIconData.Cursor))
 		{
-			::SetCursor(CurArrow2);
+			PlatSetCursor(NULL);
 		}
 		else
 		{
-			::SetCursor(reg->Cursor);
+			PlatSetCursor(reg->Cursor);
 		}
 	}
 
@@ -7458,12 +6923,12 @@ BOOL OnSetCursor(int x, int y)
 			{
 				if (FullScreen)
 				{
-					::SetCursor(CurArrow2);
+					PlatSetCursor(NULL);
 					return TRUE;
 				}
 				return FALSE;
 			}
-			::SetCursor(reg->Cursor);
+			PlatSetCursor(reg->Cursor);
 			return TRUE;
 		}
 		reg--;
@@ -7472,7 +6937,7 @@ BOOL OnSetCursor(int x, int y)
 // jinak implicitnÌ kurzor
 	if (FullScreen)
 	{
-		::SetCursor(CurArrow2);
+		PlatSetCursor(NULL);
 		return TRUE;
 	}
 	return FALSE;
@@ -7489,33 +6954,21 @@ BOOL OnSetCursor(int x, int y)
 
 void SetMouseXY()
 {
-	POINT pt;
+	int x, y;
 
-// v˝poËet sou¯adnic v oknÏ
 	if ((DialogMode && !DialogGraph) || (DialogParent != 0))
 	{
-		pt.x = Round(MouseX*ICONWIDTH);
-		pt.y = Win[DialogParent].ClientHeight - 1 - Round(MouseY*ICONHEIGHT);
+		x = Round(MouseX*ICONWIDTH);
+		y = Win[DialogParent].ClientHeight - 1 - Round(MouseY*ICONHEIGHT);
 	}
 	else
 	{
-		pt.x = Round(MouseX*ICONWIDTH*Meritko) + DispLeft;
-		pt.y = DispHeight - 1 + DispTop - Round(MouseY*ICONHEIGHT*Meritko);
+		x = Round(MouseX*ICONWIDTH*Meritko) + DispLeft;
+		y = DispHeight - 1 + DispTop - Round(MouseY*ICONHEIGHT*Meritko);
 	}
 
-// p¯epoËet lok·lnÌch sou¯adnic kurzoru na sou¯adnice obrazovky
-	::ClientToScreen(Win[DialogParent].Wnd, &pt);
+	PlatSetMousePos(x, y);
 
-// zachov·nÌ posunu myöi od poslednÌho naËÌt·nÌ sou¯adnic
-	POINT newpt;
-	::GetCursorPos(&newpt);
-	pt.x += (newpt.x - MouseScreen.x);
-	pt.y += (newpt.y - MouseScreen.y);
-
-// nastavenÌ novÈ pozice kurzoru myöi
-	::SetCursorPos(pt.x, pt.y);
-
-// naËtenÌ nov˝ch sou¯adnic kurzoru myöi
 	MouseValid = false;
 	GetAktMousePos();
 }
@@ -7680,99 +7133,31 @@ void FSetGameDataB()
 // nastavenÌ vysÌlacÌ IP adresy UDP
 
 void FSetUDPSendIP()
-{
-	CString text;
-	FText(text);
-	text.TrimLeft();
-	text.TrimRight();
-
-	if (WSAInitialize2())
-	{
-		UDPSendAddr.sin_addr.s_addr = pWSAInetAddr(text);
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ vysÌlacÌho portu UDP
 
 void FSetUDPSendPort()
-{
-	int n = FIntR();
-	if (n < 0)
-	{
-		CloseUDP();
-	}
-	else
-	{
-		if (n > 0xffff) n = 0xffff;
-		n = ((n & 0xff) << 8) | (n >> 8);
-		UDPSendAddr.sin_port = (WORD)n;
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ velikosti p¯ijÌmacÌho bufferu UDP (0=zav¯enÌ UDP)
 
 void FSetUDPRecSize()
-{
-	int n = FIntR();
-	if (n < 0) n = 0;
-	if (n > 16384) n = 16384;
-	UDPRecBufSize = n;
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ p¯ijÌmacÌ IP adresy UDP
 
 void FSetUDPRecIP()
-{
-	// naËtenÌ IP adresy
-	CString text;
-	FText(text);
-	text.TrimLeft();
-	text.TrimRight();
-
-	if (WSAInitialize2())
-	{
-		DWORD adr = pWSAInetAddr(text);
-		if (adr != UDPRecAddr.sin_addr.s_addr)
-		{
-			UDPRecAddr.sin_addr.s_addr = adr;
-
-			if (UDPSocket != INVALID_SOCKET)
-			{
-				pWSABind(UDPSocket, (sockaddr*)&UDPRecAddr, sizeof(SOCKADDR_IN));
-			}
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ p¯ijÌmacÌho portu UDP
 
 void FSetUDPRecPort()
-{
-	// naËtenÌ ËÌsla portu
-	int n = FIntR();
-	if (n < 0)
-	{
-		CloseUDP();
-	}
-	else
-	{
-		if (n > 0xffff) n = 0xffff;
-		n = ((n & 0xff) << 8) | (n >> 8);
-		if (UDPRecAddr.sin_port != (WORD)n)
-		{
-			UDPRecAddr.sin_port = (WORD)n;
-
-			if (UDPSocket != INVALID_SOCKET)
-			{
-				pWSABind(UDPSocket, (sockaddr*)&UDPRecAddr, sizeof(SOCKADDR_IN));
-			}
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // odesl·nÌ bin·rnÌho paketu UDP
@@ -7920,28 +7305,7 @@ void FSetLanguage()
 			SetCaptionText(txt);
 		}
 
-#ifndef _MINI
 
-		if (DirectPlayGuidText.Orig() == orig)
-		{
-			DirectPlayGuidText = txt;
-
-			int i;
-			for (i = 4; i < 4+6; i++)
-			{
-				((char*)&DirectPlayGuidData)[i] = 0;
-			}
-
-			int n = 4;
-			for (i = 0; i < DirectPlayGuidText.Length(); i++)
-			{
-				((char*)&DirectPlayGuidData)[n] = (char)(((char*)&DirectPlayGuidData)[n] + DirectPlayGuidText[i]);
-				n++;
-				if (n == 4+6) n = 4;
-			}
-		}
-
-#endif // _MINI
 
 		if (AktStatusText.Orig() == orig)
 		{
@@ -7955,34 +7319,30 @@ void FSetLanguage()
 
 void FSetAlias()
 {
-// text k nastavenÌ
 	CString txt;
 	FText(txt);
 	txt.TrimLeft();
 	txt.TrimRight();
 
-// test, zda je soubor zadan˝
 	if (FileWrite.IsEmpty())
 	{
 		FileError = true;
 		return;
 	}
 
-// p¯Ìprava aliases
 	InitAlias(FileWrite);
 	InitAliasGroup(Jazyk);
 
-// z·pis aliases
 	int res;
-
 	if (txt.IsEmpty())
 	{
-		res = ::WritePrivateProfileString(AliasGroup, AliasKey, NULL, AliasName);
+		res = PlatIniSet(AliasName, AliasGroup, AliasKey, NULL);
 	}
 	else
 	{
-		res = ::WritePrivateProfileString(AliasGroup, AliasKey, txt, AliasName);
+		res = PlatIniSet(AliasName, AliasGroup, AliasKey, txt);
 	}
+
 	if (!res) FileError = true;
 }
 
@@ -8000,125 +7360,37 @@ void FSetAlias()
 // nastavenÌ aktivnÌho portu
 
 void FSetComID()
-{
-	int id = FIntR();
-	if (((DWORD)id < (DWORD)COMSMAX) && (Coms[id].File != INVALID_HANDLE_VALUE))
-	{
-		ComAkt = id;
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // uzav¯enÌ portu
 
 void FComClose()
-{
-	int id = FIntR();
-	if ((DWORD)id < (DWORD)COMSMAX)
-	{
-		ComClose(id);
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ p¯enosovÈ rychlosti portu
 
 void FSetComBaud()
-{
-	DWORD rate = FIntR();
-
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-
-		if (rate != dcb->BaudRate)
-		{
-			dcb->BaudRate = rate;
-			SetComDCB();
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ stopbit˘
 
 void FSetComStop()
-{
-	bool stop = FBool();
-
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-
-		BYTE newstop = ONESTOPBIT;
-
-		if (stop)
-		{
-			newstop = TWOSTOPBITS;
-			if (dcb->ByteSize <= 5)
-			{
-				newstop = ONE5STOPBITS;
-			}
-		}
-
-		if (newstop != dcb->StopBits)
-		{
-			dcb->StopBits = newstop;
-			SetComDCB();
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ poËtu bit˘
 
 void FSetComBits()
-{
-	int bits0 = FIntR();
-	if (bits0 > 8) bits0 = 8;
-	if (bits0 < 5) bits0 = 5;
-
-	BYTE bits = (BYTE)bits0;
-
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-
-		if (bits != dcb->ByteSize)
-		{
-			dcb->ByteSize = bits;
-
-			SetComDCB();
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ parity
 
 void FSetComParit()
-{
-	BYTE parit = (BYTE)FIntR();
-	if (parit > 4) parit = 0;
-
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-
-		bool par0 = (parit != 0);
-		if ((parit != dcb->Parity) || (par0 != (bool)dcb->fParity))
-		{
-			dcb->Parity = parit;
-			dcb->fParity = par0;
-
-			SetComDCB();
-		}
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // vysl·nÌ znaku
@@ -8146,37 +7418,13 @@ void FSetComNum()
 // povolenÌ vysÌl·nÌ, poûadavek k protÏjöku o vysÌl·nÌ dat (sign·l RTS)
 
 void FSetComSend()
-{
-	bool ok = FBool();
-
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-		dcb->fRtsControl = ok ? RTS_CONTROL_ENABLE : RTS_CONTROL_DISABLE;
-		::EscapeCommFunction(file, ok ? SETRTS : CLRRTS);
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // povolenÌ p¯Ìjmu, potvrzenÌ platnosti dat vysÌlan˝ch k protÏjöku (sign·l DTR)
 
 void FSetComReceive()
-{
-	bool ok = FBool();
-
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		DCB* dcb = &item->Dcb;
-		dcb->fDtrControl = ok ? DTR_CONTROL_ENABLE : DTR_CONTROL_DISABLE;
-		::EscapeCommFunction(file, ok ? SETDTR : CLRDTR);
-	}
-}
+{ }
 
 #endif // _MINI
 // --------------------- konec vypnutÌ pro MINI verzi -------------------
@@ -8195,162 +7443,37 @@ void FSetComReceive()
 // nastavenÌ aktivnÌho mixeru
 
 void FSetMixDevice()
-{
-// p¯Ìprava textu	
-	CString txt;
-	FText(txt);
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-
-// vyhled·nÌ jmÈna mixeru
-	for (int i = MixDevN-1; i > 0; i--)
-	{
-		if (MixDev[i].Name == txt) break;
-	}
-
-// inicializace mixeru
-	MixDevSet(i);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ cÌlovÈho sign·lu
 
 void FSetMixLineDst()
-{
-// p¯Ìprava textu	
-	CString txt;
-	FText(txt);
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-
-// vyhled·nÌ jmÈna sign·lu (pro neplatnÈ jmÈno bude i=-1)
-	int i;
-	for (i = MixDest-1; i >= 0; i--)
-	{
-		if (MixLine[i].Name == txt) break;
-	}
-
-// nastavenÌ cÌlovÈho sign·lu (-1=û·dn˝)
-	MixDstSet(i);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ zdrojovÈho sign·lu
 
 void FSetMixLineSrc()
-{
-// p¯Ìprava textu	
-	CString txt;
-	FText(txt);
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-	if ((DWORD)MixLineDA >= (DWORD)MixDest) MixDstSet(0); // nastaven neplatn˝ cÌlov˝ sign·l
-	if (MixLineDA < 0) return;
-
-// vyhled·nÌ jmÈna sign·lu (-1=jen cÌlov˝)
-	int i = MixLine[MixLineDA].SourceI;
-	int n = i + MixLine[MixLineDA].Sources;
-	int src = -1;
-
-	if (txt.IsNotEmpty())
-	{
-		for (; i < n; i++)
-		{
-			if (MixLine[i].Name == txt)
-			{
-				src = MixLine[i].Source;
-				break;
-			}
-		}
-	}
-
-// nastavenÌ cÌlovÈho sign·lu
-	MixSrcSet(src);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ typu sign·lu
 
 void FSetLineType()
-{
-// poûadovanÈ ËÌslo typu sign·lu
-	DWORD type = FIntRN();
-
-// inicializace mixeru
-	if (!MixDevInit() || (MixLineN == 0)) return;
-
-// vyhled·nÌ poûadovanÈho typu sign·lu
-	MIXLINE* item = MixLine;
-
-	for (int i = MixLineN; i > 0; i--)
-	{
-		if (item->Type == type)
-		{
-			int src = item->Source;
-			MixDstSet(item->Dest);
-			MixSrcSet(src);
-			return;
-		}
-		item++;
-	}
-
-// zad·n neplatn˝ sign·l
-	MixDstSet(-1);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ ovl·dacÌho prvku
 
 void FSetMixControl()
-{
-// p¯Ìprava textu	
-	CString txt;
-	FText(txt);
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-	if ((DWORD)MixLineDA >= (DWORD)MixDest) MixDstSet(0); // nastaven neplatn˝ cÌlov˝ sign·l
-
-// vyhled·nÌ jmÈna prvku (pro nenalezen˝ z˘stane i = -1)
-	int i = MixCtrlN - 1;
-	for (; i >= 0; i--)
-	{
-		if (MixCtrl[i].Name == txt) break;
-	}
-
-// nastavenÌ ovl·dacÌho prvku (-1=nenalezen)
-	MixCtrlSet(i);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ typu ovl·dacÌho prvku
 
 void FSetCtrlType()
-{
-// poûadovanÈ ËÌslo typu ovl·dacÌho prvku
-	DWORD type = FIntRN();
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-	if ((DWORD)MixLineDA >= (DWORD)MixDest) MixDstSet(0); // nastaven neplatn˝ cÌlov˝ sign·l
-
-// vyhled·nÌ typu prvku
-	int ctrl = -1;
-	for (int i = 0; i < MixCtrlN; i++)
-	{
-		if (MixCtrl[i].Type == type)
-		{
-			ctrl = i;
-			break;
-		}
-	}
-
-// nastavenÌ prvku
-	MixCtrlSet(ctrl);
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // nastavenÌ hodnoty ovl·dacÌho prvku
@@ -8368,31 +7491,13 @@ void FSetCtrlVal()
 // nastavenÌ kan·lu ovl·dacÌho prvku
 
 void FSetMixChannel()
-{
-	MixChannel = FIntR();
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // v˝bÏr hodnoty ovl·dacÌho prvku
 
 void FSetMixCtrlList()
-{
-// p¯Ìprava textu	
-	CString txt;
-	FText(txt);
-
-// inicializace mixeru
-	if (!MixDevInit()) return;
-	if (MixValN < 2) return;
-
-// vyhled·nÌ jmÈna hodnoty prvku (pro nenalezen˝ z˘stane i = -1)
-	int i;
-	for (i = MixValN - 1; i >= 0; i--)
-	{
-		if (MixVal[i] == txt) break;
-	}
-	MixValA = i;
-}
+{ }
 
 #endif // _MINI
 // --------------------- konec vypnutÌ pro MINI verzi -------------------
@@ -8403,15 +7508,15 @@ void FSetMixCtrlList()
 void FSetDialogGraph()
 {
 	bool log = FBool();
+
 	if (log != DialogGraph)
 	{
 		DialogGraph = log;
-
 		OnSize(&Win[0]);
 
 		if (MainFrameVisible)
 		{
-			::InvalidateRect(NULL, NULL, TRUE);
+			PlatPresent();
 		}
 	}
 }
@@ -11279,6 +10384,7 @@ void FSetD3DMorphModel()
 				MemCopy(item->MorphNorm[i], item2->Normal, v2 * sizeof(D3DVECTOR));
 			}
 
+			int j;
 			for (j = 0; j < MAX_STAGES; j++)
 			{
 				int m = i*MAX_STAGES + j;
@@ -11505,8 +10611,8 @@ void FSetActive()
 
 	if (act != AppActive)
 	{
-		if (act && AppMinim) ::ShowWindow(MainFrame, SW_RESTORE);
-		::SetForegroundWindow(act ? MainFrame : PrevWindow);
+		if (act && AppMinim) PlatShowWindow(PLAT_WIN_RESTORE);
+		PlatSetForeground(act);
 		AppActive = act;
 	}
 }
@@ -11532,16 +10638,7 @@ void FPicPrint2()
 // uvolnÏnÌ DLL knihovny
 
 void FDLLFree()
-{
-// naËtenÌ handle knihovny
-	int n = FIntR();
-
-// uvolnÏnÌ knihovny
-	if (n != 0)
-	{
-		::FreeLibrary((HMODULE)n);
-	}
-}
+{ }
 
 /////////////////////////////////////////////////////////////////////////////
 // provedenÌ DLL funkce
@@ -11834,7 +10931,7 @@ void _fastcall SetIniValue(LPCTSTR text)
 	if (INIKey.IsNotEmpty()) key = INIKey;
 
 // nastavenÌ poloûky
-	::WritePrivateProfileString(INISection, key, text, INIFile);
+	PlatIniSet(INIFile, INISection, key, text);
 }
 
 
@@ -11900,25 +10997,7 @@ void FSetRegValue()
 
 void FSetRegDel()
 {
-// otev¯enÌ klÌËe
-	HKEY hkey;
-
-	if (::RegOpenKeyEx(
-		(HKEY) (REGKey | 0x80000000),
-		REGSubkey,
-		0,
-		KEY_ALL_ACCESS,
-		&hkey) == ERROR_SUCCESS)
-	{
-
-// zruöenÌ registru
-		::RegDeleteValue(
-			hkey,
-			REGValue);
-
-// uzav¯enÌ klÌËe
-		::RegCloseKey(hkey);
-	}
+	PlatRegDel(REGKey | 0x80000000, REGSubkey, REGValue);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -11930,34 +11009,7 @@ void FSetRegString()
 	CString text;
 	FText(text);
 
-// otev¯enÌ klÌËe
-	HKEY hkey;
-	DWORD pos;
-
-	if (::RegCreateKeyEx(
-		(HKEY) (REGKey | 0x80000000),
-		REGSubkey,
-		0,
-		NULL,
-		REG_OPTION_NON_VOLATILE,
-		KEY_ALL_ACCESS,
-		NULL,
-		&hkey,
-		&pos) == ERROR_SUCCESS)
-	{
-
-// nastavenÌ hodnoty registru
-		::RegSetValueEx(
-			hkey,
-			REGValue,
-			0,
-			REG_SZ,
-			(const BYTE*)(LPCTSTR)text,
-			(text.Length()+1) * sizeof(TCHAR));
-
-// uzav¯enÌ klÌËe
-		::RegCloseKey(hkey);
-	}
+	PlatRegSet(REGKey | 0x80000000, REGSubkey, REGValue, REG_SZ, (LPCTSTR)text, text.Length() + 1);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -11967,34 +11019,7 @@ void FSetRegNum()
 {
 	int cislo = FIntR();
 
-// otev¯enÌ klÌËe
-	HKEY hkey;
-	DWORD pos;
-
-	if (::RegCreateKeyEx(
-		(HKEY) (REGKey | 0x80000000),
-		REGSubkey,
-		0,
-		NULL,
-		REG_OPTION_NON_VOLATILE,
-		KEY_ALL_ACCESS,
-		NULL,
-		&hkey,
-		&pos) == ERROR_SUCCESS)
-	{
-
-// nastavenÌ hodnoty registru
-		::RegSetValueEx(
-			hkey,
-			REGValue,
-			0,
-			REG_DWORD,
-			(const BYTE*)&cislo,
-			4);
-
-// uzav¯enÌ klÌËe
-		::RegCloseKey(hkey);
-	}
+	PlatRegSet(REGKey | 0x80000000, REGSubkey, REGValue, REG_DWORD, &cislo, 4);
 }
 
 #endif // _MINI

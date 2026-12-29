@@ -112,6 +112,33 @@ BOOL PlatFileSetTime(const char* name, const FILETIME* time)
 	return utimes(Resolve(name, false).c_str(), tv) == 0;
 }
 
+BOOL PlatFileSetTimes(const char* name, const FILETIME* create, const FILETIME* access, const FILETIME* write)
+{
+	std::string path = Resolve(name, false);
+	struct stat st;
+	if (stat(path.c_str(), &st) != 0) return FALSE;
+	if ((access == NULL) && (write == NULL)) return TRUE;
+
+	struct timeval tv[2];
+	tv[0].tv_sec = st.st_atime; tv[0].tv_usec = 0;
+	tv[1].tv_sec = st.st_mtime; tv[1].tv_usec = 0;
+	for (int i = 0; i < 2; i++)
+	{
+		const FILETIME* ft = (i == 0) ? access : write;
+		if (ft == NULL) continue;
+		QWORD v = ((QWORD)ft->dwHighDateTime << 32) | ft->dwLowDateTime;
+		tv[i].tv_sec = (time_t)(v / 10000000ULL) - (time_t)11644473600ULL;
+	}
+	return utimes(path.c_str(), tv) == 0;
+}
+
+BOOL PlatFileSetSize(void* file, int size)
+{
+	FILE* f = (FILE*)file;
+	if (fflush(f) != 0) return FALSE;
+	return ftruncate(fileno(f), size) == 0;
+}
+
 DWORD PlatTicks()
 {
 	struct timespec ts;
