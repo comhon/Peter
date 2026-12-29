@@ -3789,7 +3789,7 @@ double FGetLanguage() { return LangID; }
 // otev¯enÌ portu
 
 double FComOpen()
-{ return 0; }
+{ CString t; FText(t); return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // aktivnÌ port
@@ -7262,20 +7262,20 @@ double FPreciseTimer()
 // naËtenÌ DLL knihovny
 
 double FDLLLoad()
-{ return 0; }
+{ CString t; FText(t); return 0; }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // importov·nÌ DLL funkce
 
 double FDLLImport()
-{ return 0; }
+{ FIntR(); CString t; FText(t); FIntR(); FBool(); return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // provedenÌ DLL funkce
 
 double FDLLExecNum()
-{ return 0; }
+{ FIntR(); return 0; }
 
 /////////////////////////////////////////////////////////////////////////////
 // vytvo¯enÌ bloku pamÏti
@@ -7286,9 +7286,7 @@ double FMemoryNew()
 	int size = FIntR();
 
 // vytvo¯enÌ pamÏùovÈho bloku
-	void* blok = MemGet(size);
-
-	return (double)(int)blok;
+	return (double)(int)VMemNew(size);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -7297,15 +7295,13 @@ double FMemoryNew()
 double FMemoryResize()
 {
 // naËtenÌ starÈ adresy bloku
-	void* blok = (void*)FIntR();
+	DWORD blok = (DWORD)FIntR();
 
 // naËtenÌ poûadovanÈ velikosti bloku
 	int size = FIntR();
 
 // zmÏna velikosti bloku
-	blok = MemSize(blok, size);
-
-	return (double)(int)blok;
+	return (double)(int)VMemResize(blok, size);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -7313,7 +7309,7 @@ double FMemoryResize()
 
 double FGetMemoryRead()
 {
-	return (double)(int)DLLMemoryRead;
+	return (double)(int)VMemAddr(DLLMemoryRead);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -7321,7 +7317,7 @@ double FGetMemoryRead()
 
 double FGetMemoryWrite()
 {
-	return (double)(int)DLLMemoryWrite;
+	return (double)(int)VMemAddr(DLLMemoryWrite);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -7506,12 +7502,29 @@ double FMemory3D()
 {
 // naËtenÌ parametr˘
 	int vN = FIntR();						// poËet vrchol˘
-	D3DVECTOR* vert = (D3DVECTOR*)FIntR();	// buffer vrchol˘
-	D3DVECTOR* norm = (D3DVECTOR*)FIntR();	// buffer norm·l
-	float* text = (float*)FIntR();			// buffer textur
-	D3DCOLORVALUE* col = (D3DCOLORVALUE*)FIntR(); // buffer barev
+	DWORD vertA = (DWORD)FIntR();			// buffer vrchol˘
+	DWORD normA = (DWORD)FIntR();			// buffer norm·l
+	DWORD textA = (DWORD)FIntR();			// buffer textur
+	DWORD colA = (DWORD)FIntR();			// buffer barev
 	int fN = FIntR();						// poËet ploöek
-	int* face = (int*)FIntR();				// buffer ploöek
+	DWORD faceA = (DWORD)FIntR();			// buffer ploöek
+
+// the buffers must lie in the memory blocks of the program
+	if ((vN <= 0) || (fN <= 0) ||
+		!VMemRange(vertA, (size_t)vN * sizeof(D3DVECTOR)) ||
+		(normA && !VMemRange(normA, (size_t)vN * sizeof(D3DVECTOR))) ||
+		(textA && !VMemRange(textA, (size_t)vN * 2 * sizeof(float))) ||
+		(colA && !VMemRange(colA, (size_t)vN * sizeof(D3DCOLORVALUE))) ||
+		!VMemRange(faceA, (size_t)fN * 3 * sizeof(int)))
+	{
+		return -1;
+	}
+
+	D3DVECTOR* vert = (D3DVECTOR*)VMemPtr(vertA);
+	D3DVECTOR* norm = normA ? (D3DVECTOR*)VMemPtr(normA) : NULL;
+	float* text = textA ? (float*)VMemPtr(textA) : NULL;
+	D3DCOLORVALUE* col = colA ? (D3DCOLORVALUE*)VMemPtr(colA) : NULL;
+	int* face = (int*)VMemPtr(faceA);
 
 // omezenÌ index˘ ploöek
 	for (int i = fN*3 - 1; i >= 0; i--)

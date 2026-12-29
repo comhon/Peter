@@ -193,7 +193,15 @@ void PlatShowWindow(int state)
 }
 BOOL PlatWindowMaximized() { return Maximized; }
 void PlatClientSize(int* width, int* height) { *width = WinW; *height = WinH; }
-void PlatSetClientSize(int width, int height) { Resize(width, height); }
+void PlatSetClientSize(int width, int height)
+{
+	// a window never gets bigger than the screen (a program with a huge map asks for a huge window)
+	if (width > 1920) width = 1920;
+	if (height > 1040) height = 1040;
+	if (width < 1) width = 1;
+	if (height < 1) height = 1;
+	Resize(width, height);
+}
 void PlatWindowRect(int* left, int* top, int* width, int* height) { *left = 0; *top = 0; *width = WinW; *height = WinH; }
 BOOL PlatSetFullScreen(BOOL full, int* width, int* height)
 {
@@ -332,6 +340,8 @@ int PlatPump(BOOL wait)
 	}
 	else if (TimerMs > 0)
 	{
+		// a program that only polls (wait 0 in a loop) must see the time passing: 1 ms per call of the virtual clock
+		if (PlatClockIsVirtual()) PlatClockAdvanceTo(PlatClockNs() + 1000000LL);
 		PlatTickPending();
 	}
 

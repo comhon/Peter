@@ -54,6 +54,14 @@ template <class T> inline T& GrowAt(T*& base, int index) { return base[index]; }
 
 
 /////////////////////////////////////////////////////////////////////////////
+// the memory blocks of the programs (virtual 32 bit addresses, VMem.cpp)
+DWORD VMemNew(int size);
+void VMemFree(DWORD addr);
+DWORD VMemResize(DWORD addr, int size);
+void* VMemPtr(DWORD addr);							// pointer for an address (an invalid one gives a harmless buffer)
+bool VMemRange(DWORD addr, size_t bytes);			// the bytes lie in a block
+DWORD VMemAddr(const void* ptr);					// the address of a pointer given by VMemPtr (0 = none)
+
 // vícetoková inkrementace èísla LONG INT
 
 inline void LongIncrement(LONG* num)

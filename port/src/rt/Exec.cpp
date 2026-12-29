@@ -3930,6 +3930,10 @@ void Exec()
 // požadavek k pøekreslení okna
 	AktAllIcon();				// aktualizovat všechny ikony
 
+// the memory pointers of the programs start in the harmless buffer
+	DLLMemoryRead = VMemPtr(0);
+	DLLMemoryWrite = VMemPtr(0);
+
 // inicializace èasovaèe
 	PlatSetTimer(TimerConst);
 
