@@ -35,7 +35,8 @@ void _fastcall CompAddItemNum(BYTE data)
 	*(BYTE*)&tmp = data;
 
 // vytvoření položky a nastavení dat
-	ProgBuf[CompAddItem(FNumConst)].Double = tmp;
+	int index = CompAddItem(FNumConst);
+	ProgBuf[index].Double = tmp;
 }
 
 

@@ -253,7 +253,7 @@ int _fastcall CBufInt::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = data;
+			GrowAt(m_Data, NewItem()) = data;
 		}
 	}
 	else
@@ -262,7 +262,7 @@ int _fastcall CBufInt::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = 0;
+			GrowAt(m_Data, NewItem()) = 0;
 		}
 	}
 	return result;
@@ -477,7 +477,7 @@ int _fastcall CBufBool::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = data;
+			GrowAt(m_Data, NewItem()) = data;
 		}
 	}
 	else
@@ -486,7 +486,7 @@ int _fastcall CBufBool::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = false;
+			GrowAt(m_Data, NewItem()) = false;
 		}
 	}
 	return result;

@@ -219,7 +219,7 @@ int _fastcall CBufReal::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = data;
+			GrowAt(m_Data, NewItem()) = data;
 		}
 	}
 	else
@@ -228,7 +228,7 @@ int _fastcall CBufReal::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()]= 0;
+			GrowAt(m_Data, NewItem())= 0;
 		}
 	}
 	return result;

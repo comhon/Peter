@@ -215,7 +215,7 @@ int _fastcall CBufList::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = *data;
+			GrowAt(m_Data, NewItem()) = *data;
 		}
 	}
 	else
@@ -224,7 +224,7 @@ int _fastcall CBufList::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()] = EmptyListData;
+			GrowAt(m_Data, NewItem()) = EmptyListData;
 		}
 	}
 	return result;

@@ -820,7 +820,6 @@ int PlatMessageBox(const char* text, const char* title, int flags)
 
 void PlatExit(int code)
 {
-	fflush(stdout);
-	fflush(stderr);
-	exit(code);
+	fflush(NULL);
+	_exit(code);				// the global objects of the runtime are not destroyed: the program has released what it uses
 }

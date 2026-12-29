@@ -3094,7 +3094,7 @@ int _fastcall CBufPic::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()].Init(data);
+			GrowAt(m_Data, NewItem()).Init(data);
 		}
 	}
 	else
@@ -3103,7 +3103,7 @@ int _fastcall CBufPic::Dup(const int index, int num)
 
 		for (num--; num > 0; num--)
 		{
-			m_Data[NewItem()].Init();
+			GrowAt(m_Data, NewItem()).Init();
 		}
 	}
 	return result;
