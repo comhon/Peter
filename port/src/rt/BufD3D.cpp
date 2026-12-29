@@ -205,6 +205,7 @@ void D3DT_Del(int index)
 
 void D3DT_Reset()
 {
+	int i;	// (the loop variables of the original leaked out of the for statement)
 	for (int i = 0; i < MAX_STAGES; i++)
 	{
 		pD3TextureOff(i);
@@ -1117,6 +1118,7 @@ void AktScaleB(D3DFITEM* item)
 
 void D3DF_AktSector(int index)
 {
+	int j;	// (the loop variables of the original leaked out of the for statement)
 // adresa položky
 	if (D3DF_IsValid(index))
 	{
@@ -2009,6 +2011,7 @@ void D3DF_Modi(int index)
 
 int D3DF_Copy1(int index)
 {
+	int j;	// (the loop variables of the original leaked out of the for statement)
 // pro neplatnou položku se vytvoří pouze skupina
 	if (index <= 1) return D3DF_New();
 
@@ -2263,6 +2266,7 @@ void D3DF_MorphReset(D3DFITEM* item)
 
 void _fastcall D3DF_Del(const int index)
 {
+	int j;	// (the loop variables of the original leaked out of the for statement)
 	if (D3DF_IsValid(index))					// je index platný?
 	{
 
@@ -4211,6 +4215,7 @@ void D3DF_Render1(D3DFITEM* item)
 
 void D3DF_Render()
 {
+	int i;	// (the loop variables of the original leaked out of the for statement)
 // aktualizace posledních změn (pojistka aby se dodatečně nezměnila adresa bufferu)
 	D3DF_AktMatrix();
 

@@ -1,6 +1,4 @@
 
-#define WIN32_LEAN_AND_MEAN
-#define INITGUID
 #include "Main.h"
 
 //////////////////////////////////////////////////////////////////////////////
@@ -26,7 +24,7 @@ int		JazykDefImp = 0;				// implicitní importovaný jazyk
 int		Jazyk = JAZYKENG;				// aktuální jazyk
 DWORD	LangID = 0x09;					// aktuální identifikátor jazyku
 DWORD	CharSet = DEFAULT_CHARSET;		// aktuální znaková sada fontů
-DWORD	CodePage = CP_ACP;				// aktuální kódová stránka
+DWORD	CodePage = 0;				// aktuální kódová stránka
 char	Carka = '.';					// oddělovač desetinné čárky při zobrazení čísel
 
 int		JazykUkaz0 = 0;					// ukazatel indexu načítaného textu
@@ -169,27 +167,10 @@ JAZYKINFO JazykInfo[JAZYKNUM] =
 LPCTSTR ProductKey0 = _T("Software\\Gemtree Software\\Peter");
 
 //////////////////////////////////////////////////////////////////////////////
-// inicializační segmenty CRT (konstruktory a destruktory)
-
-typedef void (__cdecl *_PVFV)(void);		// ukazatel na funkci void fnc(void)
-typedef void (*PFV)(void);					// funkce void fnc(void)
-
-#pragma data_seg(".CRT$XCA")
-_PVFV	__xc_a[] = { NULL };				// konstruktory C++
-#pragma data_seg(".CRT$XCZ")
-_PVFV	__xc_z[] = { NULL };
-
-#pragma data_seg()							// resetování na běžnou datovou sekci
-
-#pragma comment(linker, "/MERGE:.CRT=.data")	// připojení CRT sekcí do datové sekce
-
-//////////////////////////////////////////////////////////////////////////////
 // globální proměnné
 
 CString		CommandLine;				// příkazový řádek
 int			VerzeOS;					// verze systému
-OSVERSIONINFO	OSVersionInfo;			// informace o systému
-HINSTANCE	hInstance = NULL;			// instance programu
 int			ScreenWidth;				// šířka klientské oblasti displeje (též v režimu DirectDraw)
 int			ScreenHeight;				// výška klientské oblasti displeje (též v režimu DirectDraw)
 int			ScreenWidth0;				// šířka videomódu displeje
@@ -197,14 +178,10 @@ int			ScreenHeight0;				// výška videomódu displeje
 int			ScreenBits;					// počet bitů na bod obrazovky
 int			TimerConst;					// konstanta pro časovač (pro 55 ms)
 
-HINSTANCE	KernLibrary = NULL;			// handle modulu KERNEL32.DLL
-
 DWORD		ReturnCode = EXITCODE_OK;	// návratový kód (pro operaci OK)
 
 BYTE*		StdPalImport;				// tabulka importu barev Windows na vlastní barvy
 BITMAPINFO* StdBitmapInfo;				// standardní záhlaví BMP
-HPALETTE	StdPalette = NULL;			// vlastní logické palety
-LOGPALETTE* pStdPalette = NULL;			// tabulka vlastních logický palet (potřebné též pro DirectDraw)
 
 //#ifndef _MINI
 //D3DRMPALETTEENTRY* pStdPalette2 = NULL;	// tabulka palet s alfa kanálem (pro Direct3D)
@@ -212,11 +189,7 @@ LOGPALETTE* pStdPalette = NULL;			// tabulka vlastních logický palet (potřebn
 
 BYTE*		KonvPal;					// konverzní tabulka palet pro import souborů
 
-PALETTEENTRY* SysPal = NULL;			// tabulka palet pro DirectDraw 256 barev
-
 DWORD*		StdPalExport;				// tabulka exportu vlastních barev na barvy Windows
-
-HWND		PrevWindow = NULL;			// předešlé aktivní okno
 
 bool		Dither = true;				// používat dithering
 
@@ -225,8 +198,6 @@ bool		Release = false;			// je distribuční verze
 BYTE*		Shadows;					// tabulka pro generování stínu
 
 CString		ExeFileName;				// jméno tohoto programu
-
-GETDISKFREESPACEEX	pGetDiskFreeSpaceEx = NULL;	// funkce GetDiskFreeSpaceEx (NULL=není)
 
 //////////////////////////////////////////////////////////////////////////////
 // prázdné objekty (např. pro návrat neplatné položky z funkce)
@@ -368,26 +339,8 @@ double* FactTab;									// tabulka faktoriálů
 //////////////////////////////////////////////////////////////////////////////
 // lokální proměnné
 
-#ifdef _MT
-static	CRITICAL_SECTION	ExitCriticalSection;	// kritická sekce pro konec programu
-#endif
 
 unsigned	RandomSeed;					// proměnná pro generátor náhody
-
-
-//////////////////////////////////////////////////////////////////////////////
-// inicializace úseku inicializačních/terminačních funkcí
-
-void InitTerm(_PVFV* beg, _PVFV* end)
-{
-	for (; beg < end; beg++)
-	{
-		if ((*beg != NULL) && (*beg != (PFV)-1))
-		{
-			(**beg)();
-		}
-	}
-}
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -456,17 +409,7 @@ void InitKeyb()
 
 void AktDispInfo0()
 {
-	ScreenWidth = ::GetSystemMetrics(SM_CXFULLSCREEN);
-	ScreenHeight = ::GetSystemMetrics(SM_CYFULLSCREEN);
-	ScreenWidth0 = ::GetSystemMetrics(SM_CXSCREEN);
-	ScreenHeight0 = ::GetSystemMetrics(SM_CYSCREEN);
-
-	HDC dc = ::GetDC(MainFrame);
-	if (dc)
-	{
-		ScreenBits = ::GetDeviceCaps(dc, BITSPIXEL);
-		::ReleaseDC(MainFrame, dc);
-	}
+	PlatScreenInfo(&ScreenWidth, &ScreenHeight, &ScreenWidth0, &ScreenHeight0, &ScreenBits);
 }
 
 void AktDispInfo()
@@ -477,18 +420,46 @@ void AktDispInfo()
 //////////////////////////////////////////////////////////////////////////////
 // hlavní start programu
 
-void WinMainCRTStartup()
-{
-// úschova verze systému
-	VerzeOS = (int)::GetVersion();
-	OSVersionInfo.dwOSVersionInfoSize = sizeof(OSVERSIONINFO);
-	::GetVersionEx(&OSVersionInfo);
+// the program (the .petprg section of a Peter exe, or the plain data of it) is kept open as long as the runtime runs
+static CFileMap PetFile;
 
-// handle instance programu
-	hInstance = ::GetModuleHandle(NULL);
+static bool PetOpenProgram(const char* name)
+{
+	if (!PetFile.Open(CString(name))) return false;
+
+	BYTE* adr = PetFile.Adr();
+	int size = PetFile.Size();
+
+// Windows program made by the editor: the data is in the section .petprg
+	if ((size > 64) && (adr[0] == 'M') && (adr[1] == 'Z'))
+	{
+		IMAGE_NT_HEADERS* hdr = PetFile.NTHeader();
+		if (hdr == NULL) return false;
+
+		IMAGE_SECTION_HEADER* sec = PetFile.NTSection(hdr, ".petprg");
+		if (sec == NULL) sec = PetFile.NTSection(hdr, ".rtexts");
+		if (sec == NULL) return false;
+
+		PetAdr = (PETHEAD*)(adr + sec->PointerToRawData);
+		PetSize = sec->SizeOfRawData;
+		return PetFile.IsValid(PetAdr, PetSize) != FALSE;
+	}
+
+// the data of the program alone (what the editor of the port saves)
+	PetAdr = (PETHEAD*)adr;
+	PetSize = size;
+	return true;
+}
+
+int PeterMain(const char* programFile, const char* commandLine)
+{
+	PlatSetProgram(programFile, commandLine);
+
+// verze systému (jako NT)
+	VerzeOS = 1;
 
 // detekce implicitní znakové sady
-	int acp = ::GetACP();
+	int acp = PlatCodePage();
 
 	switch (acp)
 	{
@@ -538,32 +509,17 @@ ACPSET:
 // zjištění aktuálního jazyku
 	{
 		DWORD num = 0;
-		HKEY hkey;
+		int type = 0;
+		int size = 4;
 
-		if (::RegOpenKeyEx(
-			HKEY_LOCAL_MACHINE,
-			ProductKey0,
-			0,
-			KEY_QUERY_VALUE,
-			&hkey) == ERROR_SUCCESS)
+		if (!PlatRegGet(0x80000002, ProductKey0, "Language", &type, &num, &size) || (type != REG_DWORD))
 		{
-			DWORD type = REG_DWORD;
-			DWORD bufsize = 4;
-
-			::RegQueryValueEx(
-				hkey,
-				_T("Language"),
-				0,
-				&type,
-				(BYTE*)&num,
-				&bufsize);
-
-			::RegCloseKey(hkey);
+			num = 0;
 		}
 
 		if (num == 0)
 		{
-			num = (::GetUserDefaultLangID() & 0xff);
+			num = (PlatLanguage() & 0xff);
 		}
 
 		for (int ll = 0; ll < JAZYKNUM; ll++)
@@ -578,37 +534,10 @@ ACPSET:
 		InitLang(JazykDef);
 	}
 
-// inicializace funkce GetDiskFreeSpaceEx pro OSR2
-	if (((OSVersionInfo.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS) &&
-		(LOWORD(OSVersionInfo.dwBuildNumber) > 1000)) ||
-		(OSVersionInfo.dwPlatformId == VER_PLATFORM_WIN32_NT))
-	{
-		KernLibrary = ::LoadLibrary(_T("KERNEL32.DLL"));
-
-		if (KernLibrary != NULL)
-		{
-#ifdef _UNICODE
-			pGetDiskFreeSpaceEx = (GETDISKFREESPACEEX)
-				::GetProcAddress(KernLibrary,	"GetDiskFreeSpaceExW");
-#else
-			pGetDiskFreeSpaceEx = (GETDISKFREESPACEEX)
-				::GetProcAddress(KernLibrary,	"GetDiskFreeSpaceExA");
-#endif
-		}
-	}
-
-// úschova předešlého aktivního okna
-	PrevWindow = ::GetForegroundWindow();
-
 // inicializace informací o displeji
 	AktDispInfo();
 	MainFrameX = ScreenWidth/2;
 	MainFrameY = ScreenHeight/2;
-
-// inicializace uzamykání ukončení programu
-#ifdef _MT
-	::InitializeCriticalSection(&ExitCriticalSection);
-#endif
 
 // inicializace správce paměti
 	if (!MemInit()) 
@@ -643,13 +572,8 @@ ACPSET:
 // inicializace obsluhy ploch
 	InitMap();
 
-// inicializace globálních objektů
-	InitTerm(__xc_a, __xc_z);
-
 // načtení jména tohoto programu
-	TCHAR buf[_MAX_PATH];
-	::GetModuleFileName(hInstance, buf, _MAX_PATH);
-	ExeFileName = buf;
+	ExeFileName = PlatProgramFile();
 
 // inicializace standardního záhlaví BMP
 	StdBitmapInfo = (BITMAPINFO*) MemGet(sizeof(BITMAPINFO) + sizeof(RGBQUAD)*255);
@@ -705,45 +629,14 @@ ACPSET:
 	StdPalImport = (BYTE*)MemGet(64 * 64 * 64);		// tabulka pro import palet
 
 // načtení tabulky importu palet
-	HRSRC hRes = ::FindResource(hInstance, MAKEINTRESOURCE(IDN_PALIMP), _T("LOADER"));
-	HGLOBAL hData = ::LoadResource(hInstance, hRes);
-	ASSERT((hRes != NULL) && (hData != NULL));
-	if ((hRes == NULL) || (hData == NULL)) Exit(EXITCODE_LOADRES);
-	DeKomp(StdPalImport, 64*64*64, (BYTE*)::LockResource(hData)+6, ::SizeofResource(hInstance, hRes)-6);
+	{
+		CResource res;
+		if (!res.Open(IDN_PALIMP, "LOADER")) Exit(EXITCODE_LOADRES);
+		DeKomp(StdPalImport, 64*64*64, res.Adr()+6, res.Size()-6);
+	}
 
 // vytvoření konverzní tabulky palet pro ímport souborů BMP
 	KonvPal = (BYTE*)MemGet(256);			// konverzní tabulka palet
-
-// vytvoření vlastních logických palet
-	pStdPalette = (LOGPALETTE*) MemGet(sizeof(PALETTEENTRY)*(256-1)+sizeof(LOGPALETTE));
-	MemFill(pStdPalette, sizeof(PALETTEENTRY)*(256-1)+sizeof(LOGPALETTE), 0);
-	pStdPalette->palVersion = 0x300;
-	pStdPalette->palNumEntries = StdColors;
-	PALETTEENTRY* pal = pStdPalette->palPalEntry;
-	rgb = StdBitmapInfo->bmiColors;
-	for (i = StdColors; i > 0; i--)
-	{
-		pal->peRed = rgb->rgbRed;
-		pal->peGreen = rgb->rgbGreen; 
-		pal->peBlue = rgb->rgbBlue;
-		pal->peFlags = 0;
-		pal++;
-		rgb++;
-	}
-	StdPalette = ::CreatePalette(pStdPalette);
-	ASSERT(StdPalette != NULL);
-
-// palety pro Direct3D s alfa kanálem
-#ifndef _MINI
-//	pStdPalette2 = (D3DRMPALETTEENTRY*) MemGet(sizeof(D3DRMPALETTEENTRY)*256);
-//	MemCopy(pStdPalette2, pStdPalette->palPalEntry, sizeof(D3DRMPALETTEENTRY)*256);
-//	for (i = 0; i < 256; i++)
-//	{
-//		pStdPalette2[i].flags = 0xff;
-//	}
-//	pStdPalette2[BackCol].flags = 0;
-//	pStdPalette2[ShadCol].flags = 0x7f;
-#endif // _MINI
 
 // vygenerování tabulky pro export vlastních barev do palet Windows BGR
 	StdPalExport = (DWORD*)MemGet(256*sizeof(DWORD));
@@ -799,27 +692,14 @@ ACPSET:
 	}
 
 // úschova příkazového řádku
-	CommandLine = ::GetCommandLine();
+	CommandLine = PlatCommandLine();
 
 // inicializace bufferu dat
-	PetAdr = (PETHEAD*)((DWORD)hInstance + *(DWORD*)DATAsize);
-	PetSize = *((LONG*)DATAsize + 1);
-
-#if defined(_DEBUG)
-//	&& !defined(_OPTIM)
-	CFileMap file;
-	VERIFY(file.Open(_T("C:\\VC\\Peter\\Program\\Peter.exe")) ||
-			file.Open(_T("D:\\VC\\Peter\\Program\\Peter.exe")) ||
-			file.Open(_T("E:\\VC\\Peter\\Program\\Peter.exe")));
-	IMAGE_NT_HEADERS* hdr = file.NTHeader();
-	ASSERT(hdr);
-	IMAGE_SECTION_HEADER* sec = file.NTSection(hdr, ".petprg");
-	if (sec == NULL) sec = file.NTSection(hdr, ".rtexts");
-	ASSERT(sec);
-	PetAdr = (PETHEAD*)(file.Adr() + sec->PointerToRawData);
-	PetSize = sec->SizeOfRawData;
-	ASSERT(file.IsValid(PetAdr, PetSize));
-#endif
+	if (!PetOpenProgram(programFile))
+	{
+		PlatMessage("Peter", "This is not a Peter program.");
+		Exit(EXITCODE_LOADRES);
+	}
 
 	PetBuf.Adr((BYTE*)PetAdr);
 	PetBuf.Size(PetSize);
@@ -840,11 +720,6 @@ ACPSET:
 			Exit(EXITCODE_LOADRES);
 		}
 	}
-
-// inicializace obsluhy UDP (inicializace bufferů)
-#ifndef _MINI
-	InitUDP();
-#endif // _MINI
 
 // načtení programu
 	Load();
@@ -867,12 +742,9 @@ ACPSET:
 // provádění programu
 	Exec();
 
-#if defined(_DEBUG) && !defined(_OPTIM)
-	file.Close();
-#endif
-
 // konec programu
 	Exit(ReturnCode);
+	return (int)ReturnCode;
 }
 
 
@@ -887,46 +759,11 @@ ACPSET:
 
 void Exit(DWORD code)
 {
-// uzamknutí ukončení programu
-#ifdef _MT
-	::EnterCriticalSection(&ExitCriticalSection);
-#endif
-
-// zrušení palet
-	::DeleteObject(StdPalette);
-
-// --------------------- vypnuto pro MINI verzi --------------------
-#ifndef _MINI
-	
-// uvolnění knihovny COM
-	COMUninit();
-
-// uvolnění knihovny WSA
-	WSADeinitialize();
-#endif // _MINI
-// --------------------- konec vypnutí pro MINI verzi -------------------
-
-	if (KernLibrary != NULL)
-	{
-		::FreeLibrary(KernLibrary);
-	}
-
 // ukončení správce paměti
 	MemTerm();
 
-// uvolnění uzamykání ukončení programu
-#ifdef _MT
-	::DeleteCriticalSection(&ExitCriticalSection);
-#endif
-
-// nastavení fokusu na předešlé okno
-	if (AppActive)
-	{
-		::SetForegroundWindow(PrevWindow);
-	}
-
-// ukončení programu
-	::ExitProcess(code);
+// konec programu (okno platformy se zavře se zrušením jejích dat)
+	PlatExit((int)code);
 }
 
 
@@ -957,29 +794,6 @@ void debugBreak(char* file, int line, char* date)
 }
 #endif
 
-
-//////////////////////////////////////////////////////////////////////////////
-// vystředění okna proti jinému oknu
-
-void CenterWindow(HWND child, HWND parent)
-{
-	RECT rc1, rc2;
-
-	if (parent == NULL)
-	{
-		::SystemParametersInfo(SPI_GETWORKAREA, NULL, &rc1, NULL);
-	}
-	else
-	{
-		::GetWindowRect(parent, &rc1);
-	}
-	::GetWindowRect(child, &rc2);
-
-	::SetWindowPos(child, NULL, 
-		(rc1.left + rc1.right)/2 - (rc2.right - rc2.left)/2,
-		(rc1.top + rc1.bottom)/2 - (rc2.bottom - rc2.top)/2, 0, 0,
-		SWP_NOOWNERZORDER | SWP_NOSIZE | SWP_NOZORDER);
-}
 
 //////////////////////////////////////////////////////////////////////////////
 // nastavení vyšší přesnosti procesoru
@@ -1040,122 +854,52 @@ void FPUFloat()
 
 DWORD Exec(CString command, BOOL wait)
 {
-	DWORD result = 0;
 	command.TrimLeft();
 	if (command.IsEmpty()) return 0;
 
-// inicializace startovací tabulky
-	STARTUPINFO si;
-	MemFill(&si, sizeof(si));
-	si.cb = sizeof(si);
-
-// inicializace tabulky procesu
-	PROCESS_INFORMATION pi;
-	MemFill(&pi, sizeof(pi));
-
-// spuštění programu
-	if (
-		::CreateProcess(
-		NULL,								// jméno programu
-		(LPTSTR)(LPCTSTR)command,			// příkazový řádek
-		NULL,								// ochranné atributy procesu
-		NULL,								// ochranné atributy vlákna
-		FALSE,								// dědičnost handlů
-#ifdef _UNICODE
-		CREATE_UNICODE_ENVIRONMENT			// parametry
-#else
-		0
-#endif
-		| (wait ? 0 : DETACHED_PROCESS)
-		| CREATE_DEFAULT_ERROR_MODE,
-		NULL,								// prostředí
-		NULL,								// výchozí adresář
-		&si,								// adresa STARTUPINFO
-		&pi) == 0)							// adresa PROCESS_INFORMATION
+// změna disku (v Unixu není)
+	if ((command.Length() == 2) && (command[1] == ':'))
 	{
-		if ((command.Length() == 2) && (command[1] == ':'))
+		if (PlatSetCurrentDir(command))
 		{
-			if (::SetCurrentDirectory(command))
-			{
-				return 0;
-			}
-			else
-			{
-				FileError = true;
-				return 1;
-			}
-		}
-
-		if ((command.Length() > 2) && ((command[0] == 'c') || (command[0] == 'C'))
-			&& ((command[1] == 'd') || (command[1] == 'D')) &&
-			((command[2] == ' ') || (command[2] == 9) || 
-			 (command[2] == '.') || (command[2] == '\\')))
-		{
-			command.Delete(0, 2);
-			command.TrimLeft();
-			command.TrimRight();
-			if (::SetCurrentDirectory(command))
-			{
-				return 0;
-			}
-			else
-			{
-				FileError = true;
-				return 1;
-			}
-		}
-
-		TCHAR* buf = (TCHAR*)MemGet(1024*sizeof(TCHAR));
-		int len = ::GetWindowsDirectory(buf, 1024);
-		CString windir(buf, len);
-
-		if (VerzeOS > 0)					// NT
-		{
-
-			command = windir + _T("\\system32\\cmd.exe /c") + command;
+			return 0;
 		}
 		else
-		{
-			command = windir + _T("\\command.com /c") + command;
-		}
-		MemFree(buf);
-		
-		if (
-			::CreateProcess(
-			NULL,								// jméno programu
-			(LPTSTR)(LPCTSTR)command,			// příkazový řádek
-			NULL,								// ochranné atributy procesu
-			NULL,								// ochranné atributy vlákna
-			FALSE,								// dědičnost handlů
-#ifdef _UNICODE
-			CREATE_UNICODE_ENVIRONMENT			// parametry
-#else
-			0
-#endif
-			| (wait ? 0 : DETACHED_PROCESS)
-			| CREATE_DEFAULT_ERROR_MODE,
-			NULL,								// prostředí
-			NULL,								// výchozí adresář
-			&si,								// adresa STARTUPINFO
-			&pi) == 0)							// adresa PROCESS_INFORMATION
 		{
 			FileError = true;
 			return 1;
 		}
 	}
 
-// čekání na ukončení programu
-	if (wait)
+// příkaz CD
+	if ((command.Length() > 2) && ((command[0] == 'c') || (command[0] == 'C'))
+		&& ((command[1] == 'd') || (command[1] == 'D')) &&
+		((command[2] == ' ') || (command[2] == 9) || 
+		 (command[2] == '.') || (command[2] == '\\')))
 	{
-		::WaitForSingleObject(pi.hProcess, INFINITE);	// čekání na ukončení procesu
-		::GetExitCodeProcess(pi.hProcess, &result);		// zjištění návratového kódu
+		command.Delete(0, 2);
+		command.TrimLeft();
+		command.TrimRight();
+		if (PlatSetCurrentDir(command))
+		{
+			return 0;
+		}
+		else
+		{
+			FileError = true;
+			return 1;
+		}
 	}
 
-// uzavření handle procesu
-	::CloseHandle(pi.hProcess);				// uzavření handle procesu
-	::CloseHandle(pi.hThread);				// uzavření handle toku
+// spuštění programu
+	int result = 0;
+	if (!PlatRunProgram(command, wait, &result))
+	{
+		FileError = true;
+		return 1;
+	}
 
-	return result;
+	return (DWORD)result;
 }
 
 /*
@@ -1891,25 +1635,6 @@ int abs(int num)
 #endif
 
 /////////////////////////////////////////////////////////////////////////////
-// poskytnutí aktivního okna, je-li typu Edit (NULL = není)
-
-HWND GetEditFocus()
-{
-	HWND wnd = ::GetFocus();
-	if (wnd != NULL)
-	{
-		TCHAR buf[21];
-		::GetClassName(wnd, buf, 20);
-		if (EditClassName != buf)
-		{
-			wnd = NULL;
-		}
-	}
-	return wnd;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
 // vytvoření adresáře (pokud existuje, je vše OK)
 
 BOOL CreateDir(CString txt)
@@ -1926,11 +1651,11 @@ BOOL CreateDir(CString txt)
 	}
 
 // vytvoření adresáře
-	BOOL res = ::CreateDirectory(txt, NULL);
+	BOOL res = PlatCreateDir(txt);
 	if (res) return TRUE;
 
 // při neúspěchu kontrola, zda adresář již existuje
-	int attrib = (int)::GetFileAttributes(txt);
+	int attrib = PlatFileAttr(txt);
 	return ((attrib != -1) && (attrib & FILE_ATTRIBUTE_DIRECTORY));
 }
 

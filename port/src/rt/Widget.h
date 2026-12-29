@@ -153,6 +153,24 @@ struct CHARRANGE
 	LONG cpMax;
 };
 
+void WidgetGetRect(WINITEM* item, int* left, int* top, int* width, int* height);	// the position and size of a window (in the client area of the main window)
+void WidgetGetClient(WINITEM* item, int* width, int* height);	// the size of the client area of a window or a control
+void WidgetPress(WINITEM* item);						// the user presses the button (as with the space key)
+
+// events the controls report to the runtime (MainFrm.cpp); a control updates item->Check and item->Check3 first
+void OnWidgetClick(int id);
+void OnWidgetChange(int id);
+void OnWidgetFocus(int id);
+void OnWidgetScroll(int id, int action, int pos);
+void OnWidgetTabChange(int id);
+#define WG_SCROLL_TOP		0
+#define WG_SCROLL_BOTTOM	1
+#define WG_SCROLL_LINEUP	2
+#define WG_SCROLL_LINEDOWN	3
+#define WG_SCROLL_PAGEUP	4
+#define WG_SCROLL_PAGEDOWN	5
+#define WG_SCROLL_THUMB		6
+
 void WidgetReadText(WINITEM* item);					// reads the current text of the control into item->Text (the text of an edit box, the selected line of a list ...)
 
 #endif
