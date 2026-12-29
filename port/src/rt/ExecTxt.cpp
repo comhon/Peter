@@ -354,7 +354,7 @@ void _fastcall FGetDiskLabel(CString& text)
 	buf[0] = 0;
 
 // naètení jména disku
-	::GetVolumeInformation(NULL, buf, 260, NULL, NULL, NULL, NULL, 0);
+	PlatVolumeLabel(buf, 260);
 
 // nastavení do promìnné
 	text = buf;
@@ -649,20 +649,20 @@ void FileList(CString& text)
 		{
 
 // zahájení vyhledávání souborù
-			WIN32_FIND_DATA wfd;			// struktura pro hledání souborù
-			HANDLE handle = ::FindFirstFile(maska0, &wfd);
+			PlatFindData wfd;				// struktura pro hledání souborù
+			void* handle = PlatFindFirst(maska0, &wfd);
 
 // vyhledání souborù
-			if (handle != INVALID_HANDLE_VALUE)
+			if (handle != NULL)
 			{
 				do
 				{
-					text += wfd.cFileName;
+					text += wfd.name;
 					text += 13;					// CR
 					text += 10;					// LF
 
-				} while (::FindNextFile(handle, &wfd));
-				::FindClose(handle);
+				} while (PlatFindNext(handle, &wfd));
+				PlatFindClose(handle);
 			}
 		}
 
@@ -696,7 +696,7 @@ bool _fastcall ReadAlias(CString& text, int lan)
 // naètení alias
 	TCHAR buf[1024];
 	buf[0] = 0;
-	int len = ::GetPrivateProfileString(AliasGroup, AliasKey, EmptyString, buf, 1023, AliasName);
+	int len = PlatIniGet(AliasName, AliasGroup, AliasKey, EmptyString, buf, 1023);
 
 // inicializace textu
 	if (len > 0)
@@ -732,7 +732,7 @@ void _fastcall FGetAlias(CString& text)
 	if (pos >= 0) text.Delete(pos);
 
 // test souboru ALIASES.INI
-	if ((int)::GetFileAttributes(AliasName) != -1)
+	if (PlatFileAttr(AliasName) != -1)
 	{
 		if (!ReadAlias(text, Jazyk) &&
 			!ReadAlias(text, JazykDef) &&
@@ -829,53 +829,6 @@ CString DialogText3;
 CString DialogTextPar;
 
 /////////////////////////////////////////////////////////////////////////////
-// obsluha dialogu zadání textu
-
-BOOL CALLBACK DialogTextProc(HWND hWnd, UINT nMsg, WPARAM wParam, LPARAM lParam)
-{
-	switch (nMsg)
-	{
-	case WM_INITDIALOG:
-		{
-			CenterWindow(hWnd, Win[DialogParent].Wnd);
-			DialogTextNadpis.SetWindowText(hWnd);
-			DialogText1.SetDialogText(hWnd, IDC_TEXT1);
-			DialogText2.SetDialogText(hWnd, IDC_TEXT2);
-			DialogText3.SetDialogText(hWnd, IDC_TEXT3);
-			DialogTextPar.SetDialogText(hWnd, IDC_EDIT);
-			CString txt;
-			txt = JazykInfo[Jazyk].CancelTxt;
-			txt.SetDialogText(hWnd, IDCANCEL);
-		}
-		return TRUE;
-
-	case WM_COMMAND:
-		switch (HIWORD(wParam))
-		{
-		case 0:
-		case 1:
-			switch (LOWORD(wParam))
-			{
-			case IDOK:
-				DialogTextPar.GetDialogText(hWnd, IDC_EDIT);
-				::EndDialog(hWnd, LOWORD(wParam));
-				return TRUE;
-
-			case IDCANCEL:
-				DialogTextPar.Empty();
-				::EndDialog(hWnd, LOWORD(wParam));
-				return TRUE;
-			}
-			break;
-		}
-		break;
-
-	}
-	return FALSE;
-}
-
-
-/////////////////////////////////////////////////////////////////////////////
 // dialog box s návratem textu
 
 void _fastcall FDialogText(CString& text)
@@ -900,12 +853,15 @@ void _fastcall FDialogText(CString& text)
 // vyvolání dialogu
 	IsOverlay = true;
 
-	::DialogBoxParam(
-			hInstance,
-			MAKEINTRESOURCE(IDD_TEXT_PARAM),
-			Win[DialogParent].Wnd,
-			(DLGPROC)DialogTextProc,
-			(LPARAM)0);
+	{
+		TCHAR resbuf[1024];
+		strncpy(resbuf, DialogTextPar, 1023);
+		resbuf[1023] = 0;
+		if (PlatTextDialog(DialogTextNadpis, DialogText1, DialogText2, DialogText3, JazykInfo[Jazyk].CancelTxt, resbuf, 1024))
+			DialogTextPar = resbuf;
+		else
+			DialogTextPar.Empty();
+	}
 
 	IsOverlay = false;
 	if (FullScreen) RePaint(&Win[0]);
@@ -944,11 +900,9 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 // pøekreslení displeje pøed vyvoláním dialogu
 	ReDisp();
 
-// pøíprava struktury k zadání jména souboru
-	OPENFILENAME ofn;
-	MemFill(&ofn, sizeof(ofn), 0);
-	ofn.lStructSize = sizeof(OPENFILENAME);
-	ofn.hwndOwner = Win[DialogParent].Wnd;
+// pøípona pøidávaná ke jménu a èíslo filtru
+	LPCTSTR defextptr = NULL;
+	int filterindex = 0;
 
 // výchozí adresáø
 	CString aktdir;
@@ -978,7 +932,6 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 		}
 	}
 
-	ofn.lpstrInitialDir = aktdir;							// výchozí adresáø
 
 // odstranìní cesty ze jména souboru
 	name.Delete(0, namepos + 1);
@@ -1000,7 +953,7 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 	CString defextup;
 	if (defext.IsNotEmpty())
 	{
-		ofn.lpstrDefExt = defext;
+		defextptr = defext;
 
 		defextup = _T('.') + defext + _T(';');
 		defextup.UpperCase();
@@ -1017,7 +970,8 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 	if (l <= 0) l = 1;
 
 // naètení seznamu masek
-	for (int n = 0; n < l;)
+	int n;
+	for (n = 0; n < l;)
 	{
 
 // název masky
@@ -1073,10 +1027,10 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 			{
 				filterindex2 = n;
 
-				if (ofn.lpstrDefExt == NULL)				// pøípona nebyla zadána
+				if (defextptr == NULL)				// pøípona nebyla zadána
 				{
 					defext = defext2;
-					ofn.lpstrDefExt = defext;
+					defextptr = defext;
 
 					defextup = _T('.') + defext + _T(';');
 					defextup.UpperCase();
@@ -1091,7 +1045,7 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 			maska2.UpperCase();
 			if (maska2.Find(defextup) >= 0)
 			{
-				ofn.nFilterIndex = n;
+				filterindex = n;
 			}
 		}
 
@@ -1113,20 +1067,18 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 // koncová nula oznaèující konec seznamu masek
 	maskbuf[masksize/sizeof(TCHAR)] = 0;
 
-// buffer seznamu masek
-	ofn.lpstrFilter = maskbuf;
 
 // není-li nalezena odpovídající maska, nebude ani implicitní pøípona
-	if (ofn.nFilterIndex == 0)
+	if (filterindex == 0)
 	{
 		if (defext2.IsNotEmpty())
 		{
-			ofn.lpstrDefExt = defext2;
-			ofn.nFilterIndex = filterindex2;
+			defextptr = defext2;
+			filterindex = filterindex2;
 		}
 		else
 		{
-			ofn.lpstrDefExt = NULL;
+			defextptr = NULL;
 		}
 	}
 
@@ -1136,33 +1088,17 @@ void _fastcall FDialogOpenSave(CString& text, bool save)
 	TCHAR* file = (TCHAR*)MemGet(n*sizeof(TCHAR));
 	MemFill(file, n*sizeof(TCHAR), 0);
 	name.Write(file);
-	ofn.lpstrFile = file;
-	ofn.nMaxFile = n;
-
-// titulek okna
-	if (title.IsEmpty())
-	{
-		ofn.lpstrTitle = NULL;
-	}
-	else
-	{
-		ofn.lpstrTitle = title;
-	}
-
-// pøíznaky
-	ofn.Flags = OFN_ENABLESIZING | OFN_EXPLORER | OFN_HIDEREADONLY | OFN_LONGNAMES |
-			OFN_NOCHANGEDIR | OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_SHAREAWARE;
 
 // zadání jména souboru
 	BOOL res;
 	IsOverlay = true;
-	if (save)
+	res = PlatFileDialog(save, title.IsEmpty() ? NULL : (LPCTSTR)title, maskbuf, aktdir, file, n);
+
+// implicitní pøípona
+	if (res && (defextptr != NULL) && (strchr(file, '.') == NULL) && ((int)strlen(file) + (int)strlen(defextptr) + 2 < n))
 	{
-		res = ::GetSaveFileName(&ofn);
-	}
-	else
-	{
-		res = ::GetOpenFileName(&ofn);
+		strcat(file, ".");
+		strcat(file, defextptr);
 	}
 	IsOverlay = false;
 	if (FullScreen) RePaint(&Win[0]);
@@ -1423,58 +1359,6 @@ void WindowTextValidate()
 		{
 			switch (item->Typ)
 			{
-			case WINITEM_LISTBOX:
-				{
-					item->Text.Empty();
-					int i = ::SendMessage(item->Wnd, LB_GETCURSEL, 0, 0);
-					if (i >= 0)
-					{
-						int len = ::SendMessage(item->Wnd, LB_GETTEXTLEN, i, 0);
-
-						if (len > 0)
-						{
-							TCHAR* buf = (TCHAR*)MemGet((len+1)*sizeof(TCHAR));
-							::SendMessage(item->Wnd, LB_GETTEXT, i, (LPARAM)buf);
-							item->Text.Term();
-							item->Text.Init(buf, len);
-							MemFree(buf);
-						}
-					}
-				}
-				break;
-
-			case WINITEM_COMBOBOX:
-				{
-					item->Text.Empty();
-					int i = ::SendMessage(item->Wnd, CB_GETCURSEL, 0, 0);
-					if (i >= 0)
-					{
-						int len = ::SendMessage(item->Wnd, CB_GETLBTEXTLEN, i, 0);
-
-						if (len > 0)
-						{
-							TCHAR* buf = (TCHAR*)MemGet((len+1)*sizeof(TCHAR));
-							::SendMessage(item->Wnd, CB_GETLBTEXT, i, (LPARAM)buf);
-							item->Text.Term();
-							item->Text.Init(buf, len);
-							MemFree(buf);
-						}
-					}
-				}
-				break;
-
-			case WINITEM_RICHEDIT:
-			case WINITEM_RICHMEMO:
-				{
-					InRichEditText.Empty();
-					EDITSTREAM stream;
-					stream.pfnCallback = InEditStreamCallback;
-					::SendMessage(item->Wnd, EM_STREAMOUT, (item->Typ == WINITEM_RICHEDIT) ? SF_RTF : SF_TEXT, (LPARAM)&stream);
-					item->Text = InRichEditText;
-
-				}
-				break;
-
 			case WINITEM_TABLE:
 				{
 					item->Text.Empty();
@@ -1495,7 +1379,7 @@ void WindowTextValidate()
 				break;
 
 			default:
-				item->Text.GetWindowText(item->Wnd);
+				WidgetReadText(item);
 			}
 
 			item->TextValid = true;
@@ -1565,90 +1449,26 @@ void _fastcall FGetGameAct(CString& text)
 // seznam hráèù
 
 void _fastcall FPlayerList(CString& text)
-{
-	DirectPlayEnumPlayers();
-	text = DirectPlayPlayers;
-}
+{ text.Empty(); }
 
 
 /////////////////////////////////////////////////////////////////////////////
 // aktivní hráè
 
 void _fastcall FGetPlayerAct(CString& text)
-{
-	text = DirectPlayPlayersAkt;
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // naètení textu z paketu
 
 void _fastcall FGetGameDataT(CString& text)
-{
-// není nic v bufferu
-	if (DirectPlayDataInO >= DirectPlayDataInN)
-	{
-		text.Empty();
-		return;
-	}
-
-// naètení textu z bufferu
-	text = (char*)(DirectPlayDataIn + DirectPlayDataInO);
-
-// posun ukazatelù
-	DirectPlayDataInO += text.Length() + 1;
-	if (DirectPlayDataInO > DirectPlayDataInN)
-	{
-		DirectPlayDataInO = DirectPlayDataInN;
-	}
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní IP adresy poèítaèe
 
 void _fastcall FGetGameIP(CString& text)
-{
-// test platnosti IP adresy
-	if (HostIPValid <= 0)
-	{
-		HostIPValid = 3*18;
-
-		// inicializace WSA knihovny
-		if (WSAInitialize1())
-		{
-
-// pøíprava bufferu k naètení lokálního jména
-			char* buf = (char*)MemGet(512);
-
-// naètení lokálního jména
-			if (pWSAGetHostName(buf, 511) == 0)
-			{
-				struct hostent* hst = pWSAGetHostByName(buf);
-				if (hst != NULL)
-				{
-
-// test, zda je platná IP adresa
-					char** list = hst->h_addr_list;
-					if ((list != NULL) && (*list != NULL))
-					{
-
-// dekódování IP adresy
-						char FAR* adr = pWSAInetNtoa(**(struct in_addr**)list);
-						if (adr != NULL)
-						{
-							HostIP = adr;
-						}
-					}	
-				}
-			}
-
-// uvolnìní bufferu lokálního jména
-			MemFree(buf);
-		}
-	}
-
-// IP adresa poèítaèe
-	text = HostIP;
-}
+{ text.Empty(); }
 
 /***************************************************************************\
 *																			*
@@ -1660,40 +1480,19 @@ void _fastcall FGetGameIP(CString& text)
 // zjištìní vysílací IP adresy UDP
 
 void _fastcall FGetUDPSendIP(CString& text)
-{
-	text = "127.0.0.1";
-
-	if (WSAInitialize1())
-	{
-		char FAR* adr = pWSAInetNtoa(UDPSendAddr.sin_addr);
-		if (adr != NULL) text = adr;
-	}
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní pøijaté IP adresy UDP
 
 void _fastcall FGetUDPRecIP(CString& text)
-{
-	text = "255.255.255.255";
-
-	if (WSAInitialize1())
-	{
-		char FAR* adr = pWSAInetNtoa(UDPRecRecAddr.sin_addr);
-		if (adr != NULL) text = adr;
-	}
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // pøíjem textu UDP
 
 void _fastcall FGetUDPText(CString& text)
-{
-	int n = RecUDP();
-	text.Term();
-	text.Init((LPCSTR)UDPRecBuf, n);
-	text.KorigNul();
-}
+{ text.Empty(); }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -1711,23 +1510,9 @@ void _fastcall FGetUserFont(CString& text)
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní seznamu fontù
 
-int CALLBACK EnumFontFamProc(const LOGFONT* lpelf, const TEXTMETRIC* lpntm, DWORD FontType, LPARAM lParam)
-{
-	CString txt = lpelf->lfFaceName;
-	txt += 13;
-	txt += 10;
-	FontList += txt;
-	return TRUE;
-}
-
 void _fastcall FEnumFonts(CString& text)
 {
-	if (FontList.IsEmpty())
-	{
-		HDC dc = ::GetDC(MainFrame);
-		::EnumFontFamilies(dc, NULL, EnumFontFamProc, 0);
-		::ReleaseDC(MainFrame, dc);
-	}
+	if (FontList.IsEmpty()) PlatEnumFonts(FontList);
 	text = FontList;
 }
 
@@ -1739,25 +1524,7 @@ void _fastcall FEnumFonts(CString& text)
 // naètení znaku z portu
 
 void _fastcall FGetComText(CString& text)
-{
-	BYTE n = ComReceive();
-
-//	if (n == 0)
-//	{
-//		text.Empty();
-//	}
-//	else
-//	{
-		switch (Coms[ComAkt].Dcb.ByteSize)
-		{
-		case 5:
-		case 6:
-			n |= 0x40;
-		}
-
-		text = (char)n;
-//	}
-}
+{ text.Empty(); }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -1777,46 +1544,31 @@ void _fastcall FGetComText(CString& text)
 // zjištìní mixážních zaøízení
 
 void _fastcall FGetMixDevice(CString& text)
-{
-	MixDevInit();
-	text = MixDevT;
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní seznamu cílových signálù
 
 void _fastcall FGetMixLineDst(CString& text)
-{
-	MixDevInit();
-	text = MixLineDT;
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní seznamu zdrojových signálù
 
 void _fastcall FGetMixLineSrc(CString& text)
-{
-	MixDevInit();
-	text = MixLineST;
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní seznamu ovládacích prvkù
 
 void _fastcall FGetMixControl(CString& text)
-{
-	MixDevInit();
-	text = MixCtrlT;
-}
+{ text.Empty(); }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištìní seznamu hodnot ovládacích prvkù
 
 void _fastcall FGetMixCtrlList(CString& text)
-{
-	MixDevInit();
-	text = MixValT;
-}
+{ text.Empty(); }
 
 /***************************************************************************\
 *																			*
@@ -2002,7 +1754,7 @@ void _fastcall GetIniProfileString(CString& text)
 	LPTSTR buf = (LPTSTR)MemGet((MAXPROFILELEN + 1) * sizeof(TCHAR));
 
 // naètení položky
-	int len = ::GetPrivateProfileString(section, key, vzor, buf, MAXPROFILELEN, INIFile);
+	int len = PlatIniGet(INIFile, section, key, vzor, buf, MAXPROFILELEN);
 
 // uložení seznamu
 	if ((section == NULL) || (key == NULL))
@@ -2091,28 +1843,15 @@ void _fastcall FGetRegValue(CString& text)
 void _fastcall GetRegString(CString& text)
 {
 // otevøení klíèe
-	HKEY hkey;
-
-	if (::RegOpenKeyEx(
-		(HKEY) (REGKey | 0x80000000),
-		REGSubkey,
-		0,
-		KEY_QUERY_VALUE,
-		&hkey) == ERROR_SUCCESS)
 	{
 
 // naètení hodnoty klíèe
 		int bufsize = (MAXPROFILELEN + 1) * sizeof(TCHAR);
 
 		LPTSTR buf = (LPTSTR)MemGet((MAXPROFILELEN + 1) * sizeof(TCHAR));
+		int type = 0;
 
-		if (::RegQueryValueEx(
-			hkey,
-			REGValue,
-			0,
-			NULL,
-			(BYTE*)buf,
-			(DWORD*)&bufsize) == ERROR_SUCCESS)
+		if (PlatRegGet(REGKey | 0x80000000, REGSubkey, REGValue, &type, buf, &bufsize) && (type == REG_SZ))
 		{
 			bufsize /= sizeof(TCHAR);
 
@@ -2125,9 +1864,6 @@ void _fastcall GetRegString(CString& text)
 		}
 
 		MemFree(buf);
-
-// uzavøení klíèe
-		::RegCloseKey(hkey);
 	}
 }
 

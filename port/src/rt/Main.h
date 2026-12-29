@@ -557,6 +557,7 @@ extern	EXECITEM*	ExecItem;		// ukazatel provádìného programu
 #include "ExecSpr.h"					// provádìní programu - sprajt
 #include "ExecTxt.h"					// provádìní programu - text
 #include "Exec.h"						// provádìní programu
+#include "Widget.h"					// ovládací prvky oken programu
 
 
 /////////////////////////////////////////////////////////////////////////////

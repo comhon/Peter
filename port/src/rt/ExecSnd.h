@@ -38,6 +38,7 @@ extern	char*		WaveData2;						// ukazatel dat pro nestandardní formát
 extern	int			WaveSize2;						// èítaè dat pro nestandardní formát
 extern	int			WaveLoop;						// èítaè opakování pro nestandardní formát
 extern	CSound		Sound2;							// pøehrávanı nestandardní zvuk, naposledy zadanı zvuk
+extern	bool		WaveOut;						// zvukové vıstupní zaøízení je otevøeno
 extern	bool		SoundPausing;					// pøíznak pauzy zvuku
 extern	WORD		SoundID;						// rozlišovací kód zvuku
 

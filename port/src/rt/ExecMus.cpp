@@ -10,8 +10,7 @@
 #pragma optimize("t", on)			// optimalizace na maximální rychlost
 
 // obsluha hudby
-CString	MusicName;				// jméno pøechodného souboru s hudbou
-UINT	MusicDevice = 0;		// ID zaøízení MCI pro pøehrávání hudby (0=není otevøeno)
+bool	MusicOpened = false;	// hudba je otevøena v platformní vrstvì
 int		MusicDelka = MUSICMAXDELKA;	// délka hudby v ms
 bool	MusicPlaing = false;	// pøíznak pøehrávání hudby (mùže být v pauze]
 bool	MusicPausing = false;	// pøíznak pauzy hudby
@@ -23,99 +22,43 @@ int		MusicStopPos = MUSICSTOPWAIT;	// èítaè pro zastavení hudby
 
 int		MusicError = -1;		// povolení opakovaného otevøení hudby (pøi < 0)
 
-/***************************************************************************\
-*																			*
-*								obsluha hudby								*
-*																			*
-\***************************************************************************/
-
-/////////////////////////////////////////////////////////////////////////////
 // zahájení pøehrávání hudby
-
 void MusicPlay(CMusic mus, bool loop)
 {
-// povolení otevøení hudbz
+// povolení otevøení hudby
 	if (MusicError >= 0) return;
 
 // zastavení pøehrávané hudby
 	MusicStop();
 
-// pøíprava jména pøechodného souboru
-	MusicName.TempName();
-
-// vytvoøení pøechodného souboru
-	HANDLE file = ::CreateFile(MusicName, GENERIC_WRITE,
-		0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, NULL);
-
-	if (file != INVALID_HANDLE_VALUE)
+// otevøení hudby v platformní vrstvì
+	int length = 0;
+	if (PlatMusicOpen(mus.DataData(), mus.Size(), &length))
 	{
-
-// zápis dat do pøechodného souboru
-		DWORD writen;
-		BOOL result = ::WriteFile(file, mus.DataData(), mus.Size(), &writen, NULL);
-
-// uzavøení souboru
-		::CloseHandle(file);
-
-// kontrola operace zápisu
-		if (result && ((int)writen == mus.Size()))
-		{
-
-// otevøení výstupního zaøízení
-			MCI_OPEN_PARMS mcio;
-			mcio.lpstrDeviceType = _T("sequencer");
-			mcio.lpstrElementName = MusicName;
-			result = ::mciSendCommand(NULL, MCI_OPEN, MCI_OPEN_TYPE |
-				MCI_OPEN_ELEMENT, (DWORD)&mcio);
-
-// ID zaøízení
-			if (result == 0)
-			{
-				MusicDevice = mcio.wDeviceID;
-
-// nastavení èasového formátu na milisekundy
-				MCI_SET_PARMS mcis;
-				mcis.dwTimeFormat = MCI_FORMAT_MILLISECONDS;
-				::mciSendCommand(MusicDevice, MCI_SET, MCI_SET_TIME_FORMAT, (DWORD)&mcis);
-
-// naètení délky skladby
-				MCI_STATUS_PARMS mcit;
-				mcit.dwItem = MCI_STATUS_LENGTH;
-				mcit.dwReturn = 0;
-				::mciSendCommand(MusicDevice, MCI_STATUS, MCI_STATUS_ITEM, (DWORD)&mcit);
-				MusicDelka = mcit.dwReturn;
-				if (MusicDelka < 1) MusicDelka = 1;
-				if (MusicDelka > MUSICMAXDELKA) MusicDelka = MUSICMAXDELKA;
+		MusicOpened = true;
+		MusicDelka = length;
+		if (MusicDelka < 1) MusicDelka = 1;
+		if (MusicDelka > MUSICMAXDELKA) MusicDelka = MUSICMAXDELKA;
 
 // pøehrátí souboru
-				MusicLoop = loop;
-				MusicPlaing = true;
-				MusicStopPos = MUSICSTOPWAIT;
+		MusicLoop = loop;
+		MusicPlaing = true;
+		MusicStopPos = MUSICSTOPWAIT;
 
-				bool oldpause = MusicPausing;
+		bool oldpause = MusicPausing;
 
-				MusicPausing = true;
-				if (MusicAktPos > 0) SetMusicPos(MusicAktPos);
-				if (!oldpause) MusicPause();
-				return;
-			}
-		}
-
-// pøi chybì zrušení pøechodného souboru
-		::DeleteFile(MusicName);
+		MusicPausing = true;
+		if (MusicAktPos > 0) SetMusicPos(MusicAktPos);
+		if (!oldpause) MusicPause();
+		return;
 	}
-	
-// pøi chybì zrušení jména pøechodného souboru
-	MusicName.Empty();
 
 // nastavení èítaèe pro další pokus o otevøení
 	MusicError = MUSICERRORWAIT;
 }
 
 
-/////////////////////////////////////////////////////////////////////////////
 // ukonèení pøehrávání (obsluha hlášení)
-
 void OnMusicEnd()
 {
 	MusicStopPos = MUSICSTOPWAIT;
@@ -137,9 +80,7 @@ void OnMusicEnd()
 }
 
 
-/////////////////////////////////////////////////////////////////////////////
 // nastavení pozice hudby v ms
-
 void SetMusicPos(int pos)
 {
 	if (pos < 0) pos = 0;
@@ -147,28 +88,11 @@ void SetMusicPos(int pos)
 	MusicAktPos = pos;
 	MusicStopPos = MUSICSTOPWAIT;
 
-	if (MusicPlaing)
-	{
-		MCI_SEEK_PARMS mcis;
-		mcis.dwTo = pos;
-
-		if (MusicPausing)
-		{
-			::mciSendCommand(MusicDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcis);
-		}
-		else
-		{
-			MusicPause();
-			::mciSendCommand(MusicDevice, MCI_SEEK, MCI_TO | MCI_WAIT, (DWORD)&mcis);
-			MusicPause();
-		}
-	}
+	if (MusicPlaing) PlatMusicSeek(pos);
 }
  
 
-/////////////////////////////////////////////////////////////////////////////
 // pauza pøehrávání
-
 void MusicPause()
 {
 	MusicPausing = !MusicPausing;
@@ -180,13 +104,11 @@ void MusicPause()
 
 		if (MusicPausing)
 		{
-			::mciSendCommand(MusicDevice, MCI_PAUSE, MCI_WAIT, NULL);
+			PlatMusicPause();
 		}
 		else
 		{
-			MCI_PLAY_PARMS mcip;
-			mcip.dwCallback = (DWORD)MainFrame;
-			if (::mciSendCommand(MusicDevice, MCI_PLAY, MCI_NOTIFY, (DWORD)&mcip))
+			if (!PlatMusicPlay())
 			{
 				MusicPausing = true;
 				MusicError = MUSICERRORWAIT;
@@ -196,43 +118,33 @@ void MusicPause()
 }
 
 
-/////////////////////////////////////////////////////////////////////////////
 // ukonèení pøehrávání hudby (pøi volání z programu je vypnut ještì pøíznak pauzy)
-
 void MusicStop()
 {
 // vypnutí pøíznaku pøehrávání
 	MusicPlaing = false;
 	MusicError = -1;
 
-// uzavøení pøehrávacího zaøízení
-	if (MusicDevice)
+// uzavøení hudby
+	if (MusicOpened)
 	{
-		::mciSendCommand(MusicDevice, MCI_STOP, MCI_WAIT, NULL);
-		::mciSendCommand(MusicDevice, MCI_CLOSE, MCI_WAIT, NULL);
-		MusicDevice = 0;
+		PlatMusicClose();
+		MusicOpened = false;
 		MusicDelka = MUSICMAXDELKA;
 		MusicAktPos = 0;
-	}
-
-// zrušení pøechodného souboru
-	if (MusicName.IsNotEmpty())
-	{
-		::DeleteFile(MusicName);
-		MusicName.Empty();
 	}
 }
 
 
-/////////////////////////////////////////////////////////////////////////////
 // obsluha hudby na pozadí
-
 void PlayMusicBack()
 {
 // èítaè povolení otevøení hudby
 	MusicError--;
 
-// ukonèení pøehrávání hudby
+// ukonèení pøehrávání hudby (hlášení z platformní vrstvy)
+	if (MusicPlaing && PlatMusicEnded()) MusicEnd = true;
+
 	if (MusicEnd)
 	{
 		MusicEnd = false;
@@ -242,25 +154,19 @@ void PlayMusicBack()
 // naètení aktuální pozice hudby
 	if (MusicPlaing)
 	{
-		MCI_STATUS_PARMS mcit;
-		mcit.dwReturn = MusicAktPos;
+		int pos = PlatMusicPos();
 
-		mcit.dwItem = MCI_STATUS_POSITION;
-		::mciSendCommand(MusicDevice, MCI_STATUS, MCI_STATUS_ITEM, (DWORD)&mcit);
+		if (pos < 0) pos = 0;
+		if (pos > MusicDelka) pos = MusicDelka;
 
-		if ((int)mcit.dwReturn < 0) mcit.dwReturn = 0;
-		if ((int)mcit.dwReturn > MusicDelka) mcit.dwReturn = MusicDelka;
-
-		if (!MusicPausing && 
-			((int)mcit.dwReturn > MusicDelka - 20) && 
-			((int)mcit.dwReturn == MusicAktPos))
+		if (!MusicPausing && (pos > MusicDelka - 20) && (pos == MusicAktPos))
 		{
 			MusicStopPos--;
 			if (MusicStopPos < 0) OnMusicEnd();
 		}
 		else
 		{
-			MusicAktPos = mcit.dwReturn;
+			MusicAktPos = pos;
 			MusicStopPos = MUSICSTOPWAIT;
 		}
 
