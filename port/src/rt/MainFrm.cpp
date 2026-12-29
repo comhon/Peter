@@ -2498,8 +2498,8 @@ void OnPlatMouse(int x, int y, int buttons, int what)
 	{
 		MouseScreen.x = x;
 		MouseScreen.y = y;
-		MouseMain.x = x - Win[DialogParent].Left;
-		MouseMain.y = y - Win[DialogParent].Top;
+		MouseMain.x = x - ((DialogParent != 0) ? Win[DialogParent].Left : 0);		// (the position of the main window on the display is not an offset)
+		MouseMain.y = y - ((DialogParent != 0) ? Win[DialogParent].Top : 0);
 		MouseValid = true;
 		return;
 	}
@@ -2524,8 +2524,8 @@ void OnPlatMouse(int x, int y, int buttons, int what)
 
 	MouseScreen.x = x;
 	MouseScreen.y = y;
-	MouseMain.x = x - Win[DialogParent].Left;
-	MouseMain.y = y - Win[DialogParent].Top;
+	MouseMain.x = x - ((DialogParent != 0) ? Win[DialogParent].Left : 0);
+	MouseMain.y = y - ((DialogParent != 0) ? Win[DialogParent].Top : 0);
 	MouseValid = true;
 }
 
