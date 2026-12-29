@@ -1228,7 +1228,7 @@ bool FMouseItem()
 
 bool FSoundTest()
 {
-	return ((WaveOut != NULL) || (SoundKanalu > 0));
+	return (WaveOut || (SoundKanalu > 0));
 }
 
 
@@ -1244,7 +1244,7 @@ bool FSoundTest1()
 // nestandardní formát
 	if (!WaveFormatPCM)
 	{
-		return ((WaveOut != NULL) && (sound == Sound2));
+		return (WaveOut && (sound == Sound2));
 	}
 
 // nalezení zvuku v bufferu
@@ -1374,18 +1374,16 @@ bool FBoolFileNew()
 	{
 
 // první pokus o vytvoření souboru
-		HANDLE file = ::CreateFile(jmeno, GENERIC_READ | GENERIC_WRITE,
-			FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-			FILE_ATTRIBUTE_NORMAL, NULL);
+		FILE* file = (FILE*)PlatFOpen(jmeno, "wb");
 
-		if (file != INVALID_HANDLE_VALUE)
+		if (file != NULL)
 		{
-			::CloseHandle(file);
+			fclose(file);
 			return true;
 		}
 
 // kontrola, zda soubor již existuje
-		DWORD atr = ::GetFileAttributes(jmeno);
+		DWORD atr = PlatFileAttr(jmeno);
 		if ((int)atr != -1)
 		{
 			if ((atr & FILE_ATTRIBUTE_DIRECTORY) == 0) return true;
@@ -1401,13 +1399,11 @@ bool FBoolFileNew()
 				{
 
 // druhý pokus o vytvoření souboru
-					file = ::CreateFile(jmeno, GENERIC_READ | GENERIC_WRITE,
-						FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, CREATE_ALWAYS,
-						FILE_ATTRIBUTE_NORMAL, NULL);
+					file = (FILE*)PlatFOpen(jmeno, "wb");
 
-					if (file != INVALID_HANDLE_VALUE)
+					if (file != NULL)
 					{
-						::CloseHandle(file);
+						fclose(file);
 						return true;
 					}
 				}
@@ -1457,8 +1453,8 @@ bool FBoolFileDelete()
 
 // zrušení souboru nebo adresáře
 	if (jmeno.IsEmpty() ||
-		(!::DeleteFile(jmeno) &&
-		!::RemoveDirectory(jmeno)))
+		(!PlatFileDelete(jmeno) &&
+		!PlatRemoveDir(jmeno)))
 	{
 		
 		FileError = true;
@@ -1490,23 +1486,18 @@ bool FFileTest()
 		if ((disk < 'A') || (disk >= 'A'+32)) return false;
 
 		disk -= 'A';
-		if ((::GetLogicalDrives() & (1 << disk)) == 0) return false;
+		if ((PlatLogicalDrives() & (1 << disk)) == 0) return false;
 
 		if (delka < 3) return true;
 
-		DWORD comp;
-		DWORD syst;
-		TCHAR name[20];
-
-		return (::GetVolumeInformation(jmeno, NULL, 0, NULL,
-			&comp, &syst, name, 20) != FALSE);
+		return true;
 	}
 
 // kontroluje se adresář/soubor
-	WIN32_FIND_DATA wfd;
-	HANDLE find = ::FindFirstFile(jmeno, &wfd);
-	if (find == INVALID_HANDLE_VALUE) return false;
-	::FindClose(find);
+	PlatFindData wfd;
+	void* find = PlatFindFirst(jmeno, &wfd);
+	if (find == NULL) return false;
+	PlatFindClose(find);
 	return true;
 }
 
@@ -1528,7 +1519,7 @@ bool FBoolFileCopy()
 		FileWriteOff = 0;
 
 // provedení kopie souborů
-		if (::CopyFile(FileRead, FileWrite, TRUE)) return true;
+		if (PlatCopyFile(FileRead, FileWrite, TRUE)) return true;
 	}
 
 // chyba operace
@@ -1554,7 +1545,7 @@ bool FBoolFileMove()
 		FileWriteOff = 0;
 
 // provedení přesunu souborů
-		if (::MoveFile(FileRead, FileWrite)) return true;
+		if (PlatMoveFile(FileRead, FileWrite)) return true;
 	}
 
 // chyba operace
@@ -1576,7 +1567,7 @@ bool _fastcall FGetFileAttrib(DWORD attrib)
 	{
 
 // načtení atributů souboru
-		DWORD atr = ::GetFileAttributes(FileRead);
+		DWORD atr = PlatFileAttr(FileRead);
 		if ((int)atr != -1) return ((atr & attrib) != 0);
 	}
 
@@ -1962,17 +1953,13 @@ bool FGetWindowMayClose()
 // zjištění maximalizace okna
 
 bool FGetWindowMaxim()
-{
-	return (::IsZoomed(Win[DialogParent].Wnd) != 0);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění minimalizace okna
 
 bool FGetWindowMinim()
-{
-	return (::IsIconic(Win[DialogParent].Wnd) != 0);
-}
+{ return false; }
 
 /***************************************************************************\
 *																			*
@@ -1987,73 +1974,55 @@ bool FGetWindowMinim()
 // zjištění přepínače hry 1
 
 bool FGetGameL1()
-{
-	return (((WORD*)DirectPlayGamesParam)[0] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 2
 
 bool FGetGameL2()
-{
-	return (((WORD*)DirectPlayGamesParam)[1] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 3
 
 bool FGetGameL3()
-{
-	return (((WORD*)DirectPlayGamesParam)[2] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 4
 
 bool FGetGameL4()
-{
-	return (((WORD*)DirectPlayGamesParam)[3] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 5
 
 bool FGetGameL5()
-{
-	return (((WORD*)DirectPlayGamesParam)[4] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 6
 
 bool FGetGameL6()
-{
-	return (((WORD*)DirectPlayGamesParam)[5] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 7
 
 bool FGetGameL7()
-{
-	return (((WORD*)DirectPlayGamesParam)[6] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění přepínače hry 8
 
 bool FGetGameL8()
-{
-	return (((WORD*)DirectPlayGamesParam)[7] >= 0x8000);
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // zjištění příznaku hostitele
 
 bool FGameHost()
-{
-	return DirectPlayGamesHost;
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // načtení přepínače z paketu
@@ -2075,72 +2044,25 @@ bool FGetGameDataL()
 // zjištění stopbitů
 
 bool FGetComStop()
-{
-	COMITEM* item = Coms + ComAkt;
-	if (item->File != INVALID_HANDLE_VALUE)
-	{
-		return (item->Dcb.StopBits != ONESTOPBIT);
-	}
-	return false;
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // test přijatého znaku
 
 bool FComIn()
-{
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		COMSTAT cs;
-		DWORD flags;
-		if (::ClearCommError(file, &flags, &cs))
-		{
-			if (cs.cbInQue > 0) return true;
-		}
-	}
-	return false;
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // test povolení vysílání, protějšek je připraven přijímat data (signál CTS)
 
 bool FGetComSend()
-{
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		DWORD flags;
-		if (::GetCommModemStatus(file, &flags))
-		{
-			if (flags & MS_CTS_ON) return true;
-		}
-	}
-	return false;
-}
+{ return false; }
 
 /////////////////////////////////////////////////////////////////////////////
 // test povolení příjmu, data vysílaná od protějšku jsou platná (signál DSR)
 
 bool FGetComReceive()
-{
-	COMITEM* item = Coms + ComAkt;
-	HANDLE file = item->File;
-
-	if (file != INVALID_HANDLE_VALUE)
-	{
-		DWORD flags;
-		if (::GetCommModemStatus(file, &flags))
-		{
-			if (flags & MS_DSR_ON) return true;
-		}
-	}
-	return false;
-}
+{ return false; }
 
 #endif // _MINI
 // --------------------- konec vypnutí pro MINI verzi -------------------
@@ -2350,77 +2272,7 @@ bool FGetActive()
 // tisk obrázku
 
 bool FPicPrint() 
-{ 
-// načtení obrázku k tisku
-	CPicture pic;
-	FPicture(pic);
-	if ((pic.Width() == 0) || (pic.Height() == 0)) return false;
-
-// nastavení tiskárny
-	PRINTDLG pd;
-	MemFill(&pd, sizeof(PRINTDLG), 0);
-	pd.lStructSize = sizeof(PRINTDLG);
-	pd.Flags = PD_RETURNDC | PD_PRINTSETUP;
-	pd.hwndOwner = Win[DialogParent].Wnd;
-
-	BOOL res = ::PrintDlg(&pd);
-	if (pd.hDevMode) ::GlobalFree (pd.hDevMode);
-	if (pd.hDevNames) :: GlobalFree (pd.hDevNames);
-	if (!res || (pd.hDC == NULL)) return false;
-
-// zahájení tisku
-	DOCINFO di;
-	MemFill(&di, sizeof(DOCINFO), 0);
-	di.cbSize = sizeof(DOCINFO);
-	di.lpszDocName = Win[DialogParent].Text;
-	::StartDoc(pd.hDC, &di);
-	::StartPage(pd.hDC);
-
-// tisk obrázku
-	pic.DeComp();
-
-	StdBitmapInfo->bmiHeader.biWidth = pic.Width();
-	StdBitmapInfo->bmiHeader.biHeight = pic.Height();
-
-	int horzres = ::GetDeviceCaps(pd.hDC, HORZRES);	// šířka papíru v tiskových bodech
-	int horzres0 = Round(horzres * 0.95);			// užitečná šířka papíru v bodech
-	int vertres = ::GetDeviceCaps(pd.hDC, VERTRES); // výška papíru v tiskových bodech
-	int vertres0 = Round(vertres * 0.95);			// užitečná výška papíru v bodech
-
-	int scale = 1;									// měřítko * 4
-
-	while ((((pic.Width() * (scale+1) + 2)/4) <= horzres0) &&
-		(((pic.Height() * (scale+1) + 2)/4) <= vertres0))
-	{
-		scale++;
-	}
-
-	int width2 = (pic.Width() * scale + 2) / 4;
-	int height2 = (pic.Height() * scale + 2) / 4;
-
-	int left = (horzres - width2)/2;
-	if (left < 0) left = 0;
-
-	int top = 0;
-	if (vertres < horzres)
-	{
-		top = (vertres - height2)/2;
-		if (top < 0) top = 0;
-	}
-
-	::StretchDIBits(pd.hDC,
-		left, top, width2, height2,					// cílové parametry
-		0, 0, pic.Width(), pic.Height(),			// zdrojové parametry
-		pic.DataData(),								// data obrázku
-		StdBitmapInfo, DIB_RGB_COLORS, SRCCOPY);
-
-// ukončení tisku
-	::EndPage(pd.hDC);
-	::EndDoc(pd.hDC);
-	::DeleteDC(pd.hDC);
-
-	return true;
-}
+{ return false; }
 
 
 /***************************************************************************\

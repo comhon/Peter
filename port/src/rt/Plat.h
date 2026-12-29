@@ -46,4 +46,92 @@ int PlatGetCwd(char* buf, int size);					// the current directory, length
 BOOL PlatAudioDecode(int format, const BYTE* data, int size, int sizeHead, BYTE** out, int* outSize, int* rate, int* channels, int* bits);
 int PlatFileSize(void* file);							// the size of an open file (FILE*), -1 = error
 
+
+// --- music (MIDI): the original played it through the Windows sequencer; times are in milliseconds ---
+BOOL PlatMusicOpen(const void* data, int size, int* length);	// opens the music, stopped at the start
+void PlatMusicClose();
+BOOL PlatMusicPlay();									// plays (continues) from the current position, FALSE = error
+void PlatMusicPause();
+void PlatMusicSeek(int pos);
+int PlatMusicPos();
+BOOL PlatMusicEnded();									// TRUE once after the music has played to its end
+
+
+// --- directories and file operations (names as in the files section above) ---
+BOOL PlatCreateDir(const char* name);
+BOOL PlatRemoveDir(const char* name);
+BOOL PlatMoveFile(const char* from, const char* to);
+BOOL PlatCopyFile(const char* from, const char* to, BOOL failIfExists);
+BOOL PlatSetCurrentDir(const char* name);
+int PlatFullPath(const char* name, char* buf, int size);	// complete name of a file, 0 = error
+int PlatSystemDir(char* buf, int size);					// the "Windows" folder of programs: the data folder of the runtime
+int PlatDataDir(char* buf, int size);					// folder for the data of the runtime (INI files, registry)
+BOOL PlatDiskFree(DWORD* sectorsPerCluster, DWORD* bytesPerSector, DWORD* freeClusters, DWORD* totalClusters);
+int PlatDriveType(const char* root);					// DRIVE_* (the whole file system is one drive)
+int PlatLogicalDrives();								// bit mask of drives (bit 2 = C: is the file system)
+int PlatVolumeLabel(char* buf, int size);
+
+// find files by a mask with wildcards * and ? (also in the folders of the mask)
+struct PlatFindData
+{
+	char	name[260];
+	int		attr;
+	DWORD	sizeHigh;
+	DWORD	sizeLow;
+	FILETIME creation;
+	FILETIME access;
+	FILETIME write;
+};
+void* PlatFindFirst(const char* mask, PlatFindData* data);	// NULL = nothing found
+BOOL PlatFindNext(void* find, PlatFindData* data);
+void PlatFindClose(void* find);
+
+// --- INI files (GetPrivateProfileString and WritePrivateProfileString) and the registry (emulated in a file of the data folder) ---
+int PlatIniGet(const char* file, const char* section, const char* key, const char* def, char* buf, int size);
+BOOL PlatIniSet(const char* file, const char* section, const char* key, const char* value);	// key NULL = delete the section, value NULL = delete the key
+BOOL PlatRegGet(DWORD root, const char* subkey, const char* name, int* type, void* buf, int* size);	// type REG_SZ / REG_DWORD
+BOOL PlatRegSet(DWORD root, const char* subkey, const char* name, int type, const void* data, int size);
+BOOL PlatRegDel(DWORD root, const char* subkey, const char* name);
+
+// --- time ---
+void PlatLocalTime(SYSTEMTIME* time);
+BOOL PlatSetLocalTime(const SYSTEMTIME* time);			// FALSE = not allowed
+BOOL PlatSystemTimeToFileTime(const SYSTEMTIME* st, FILETIME* ft);
+BOOL PlatFileTimeToSystemTime(const FILETIME* ft, SYSTEMTIME* st);
+BOOL PlatFileTimeToLocal(const FILETIME* in, FILETIME* out);
+BOOL PlatLocalFileTimeToFile(const FILETIME* in, FILETIME* out);
+__int64 PlatCounter();									// high resolution counter
+__int64 PlatCounterFreq();
+
+// --- the dialog to select a file (on screen); FALSE = cancelled or not available ---
+BOOL PlatFileDialog(BOOL save, const char* title, const char* filter, const char* initialDir, char* name, int size);
+
+// the dialog to enter a text (a program asks for it): the result is in 'result', FALSE = cancelled
+BOOL PlatTextDialog(const char* title, const char* text1, const char* text2, const char* text3, const char* cancel, char* result, int size);
+
+// list of the fonts the platform offers, one name per line (CR LF)
+class CString;
+void PlatEnumFonts(CString& list);
+
+// --- other programs: not supported on all systems ---
+BOOL PlatRunProgram(const char* commandLine, BOOL wait, int* exitCode);
+
+// --- system information ---
+int PlatLanguage();										// primary Windows language ID (9 = English, 5 = Czech ...)
+const char* PlatCommandLine();
+const char* PlatProgramFile();							// complete name of the program file
+void PlatSetProgram(const char* exe, const char* commandLine);
+void PlatSetDataDir(const char* dir);
+
+
+// --- PCM sound output: the runtime mixes the sound itself and gives the platform the finished buffers (copied), which play
+// in the order they came; the device plays silence when the queue is empty ---
+BOOL PlatAudioOpen(int rate, int channels, int bits);
+void PlatAudioClose();
+void PlatAudioReset();									// drops the queued data, the position goes to 0
+BOOL PlatAudioWrite(const void* data, int size);		// queues a buffer; FALSE = error
+int PlatAudioPending();									// number of the queued buffers not yet played
+void PlatAudioPause(BOOL pause);
+DWORD PlatAudioPosition();								// samples played since the open or the reset
+
 #endif

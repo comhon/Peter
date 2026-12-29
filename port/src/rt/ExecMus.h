@@ -10,7 +10,7 @@
 #define MUSICMAXDELKA	(24*60*60*1000) // max. délka hudby
 
 // obsluha hudby
-extern	UINT	MusicDevice;		// ID zařízení MCI pro přehrávání hudby (0=není otevřeno)
+extern	bool	MusicOpened;		// hudba je otevřena v platformní vrstvě
 extern	int		MusicDelka;			// délka hudby v ms
 extern	bool	MusicPlaing;		// příznak přehrávání hudby
 extern	bool	MusicPausing;		// příznak pauzy hudby

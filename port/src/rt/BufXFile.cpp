@@ -518,17 +518,17 @@ DWORD MeshReadDWord()
 }
 
 // načtení čísla SDWORD
-LONG int MeshReadSDWord()
+LONG MeshReadSDWord()
 {
 	if (MeshTextFormat)
 	{
 		MeshReadNum(false);
-		return (LONG int)Int(MeshText);
+		return (LONG)Int(MeshText);
 	}
 	else
 	{
-		LONG int data;
-		MeshReadData(&data, sizeof(LONG int));
+		LONG data;
+		MeshReadData(&data, sizeof(LONG));
 		return data;
 	}
 }
@@ -920,7 +920,7 @@ float MeshReadReal()
 
 		if (token == TOKEN_SDWORD)
 		{
-			LONG int num = MeshReadSDWord();
+			LONG num = MeshReadSDWord();
 			MeshReadCommaSemicolon();
 			MeshNumIsValid = true;
 			return (float)num;
@@ -1239,7 +1239,8 @@ int ReadTemplateName()
 	if (MeshText.IsEmpty()) return -1;
 
 // vyhledání jména šablony
-	for (int i = 0; i < TEMPNAME_NUM; i++)
+	int i;
+	for (i = 0; i < TEMPNAME_NUM; i++)
 	{
 		if (MeshText == TempNames[i])
 		{
@@ -1645,7 +1646,8 @@ void ReadMeshLevel()
 					int vertices = MeshReadInt64();
 					item->MeshVerticesNum = vertices;
 					MemBuf(item->MeshVertices, vertices);
-					for (int j = 0; j < vertices; j++)
+					int j;
+					for (j = 0; j < vertices; j++)
 					{
 						MeshReadVector(item->MeshVertices + j);
 					}
