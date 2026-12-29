@@ -451,6 +451,27 @@ static bool PetOpenProgram(const char* name)
 	return true;
 }
 
+/////////////////////////////////////////////////////////////////////////////
+// Preparation of the buffers that the static objects use.  The original program ran the constructors of its global objects
+// itself, after this preparation; with the usual start of a C++ program they run before main(), so this runs earlier
+// (priority 101 comes before all the objects without a priority).
+
+static void __attribute__((constructor(101))) PreInit()
+{
+	MemInit();
+
+// the data of the empty icon and picture
+	EmptyIconData.Data = (BYTE*)MemGet(ICONSIZE);
+	MemFill(EmptyIconData.Data, ICONSIZE, BackCol);
+	EmptyPictureData.Data = (BYTE*)MemGet(ICONSIZE);
+	MemFill(EmptyPictureData.Data, ICONSIZE, BackCol);
+
+// the sprites and the maps
+	InitSprite();
+	InitMap();
+}
+
+
 int PeterMain(const char* programFile, const char* commandLine)
 {
 	PlatSetProgram(programFile, commandLine);
@@ -539,12 +560,6 @@ ACPSET:
 	MainFrameX = ScreenWidth/2;
 	MainFrameY = ScreenHeight/2;
 
-// inicializace správce pamìti
-	if (!MemInit()) 
-	{
-		Exit(EXITCODE_MEMERR);
-	}
-
 // pøíprava èasovaèe
 	if (VerzeOS > 0) 
 		TimerConst = 60;			// èasovaè pro NT
@@ -559,18 +574,6 @@ ACPSET:
 
 // inicializace koprocesoru
 	FPUDouble();
-
-// inicializace dat prázdné ikony
-	EmptyIconData.Data = (BYTE*)MemGet(ICONSIZE);
-	MemFill(EmptyIconData.Data, ICONSIZE, BackCol);
-	EmptyPictureData.Data = (BYTE*)MemGet(ICONSIZE);
-	MemFill(EmptyPictureData.Data, ICONSIZE, BackCol);
-
-// inicializace obsluhy sprajtù
-	InitSprite();
-
-// inicializace obsluhy ploch
-	InitMap();
 
 // naètení jména tohoto programu
 	ExeFileName = PlatProgramFile();

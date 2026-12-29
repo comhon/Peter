@@ -19,7 +19,7 @@ typedef struct MAPITEM_
 									//		bit 27 až bit 31 ...... (5 bitù) pøíznaky 1 až 5
 } MAPITEM;
 
-#define SIZEOFMAPITEM	(sizeof(LONG) + sizeof(CIcon))	// velikost jednoho prvku plochy
+#define SIZEOFMAPITEM	sizeof(MAPITEM)			// velikost jednoho prvku plochy (the port has a 64 bit pointer in it)
 
 /////////////////////////////////////////////////////////////////////////////
 // struktura položky dat plochy - 12 bajtù + data
@@ -50,7 +50,7 @@ typedef struct MAPDATA_
 #define MAP_FLAG4			0x40000000		// pøíznak 4
 #define MAP_FLAG5			0x80000000		// pøíznak 5
 
-#define SIZEOFMAPDATA	(3*sizeof(LONG))	// velikost položky dat plochy (bez dat)
+#define SIZEOFMAPDATA	offsetof(MAPDATA, Data)	// velikost položky dat plochy (bez dat)
 
 //#define MAPMAXWIDTH 0x1000					// maximální šíøka plochy
 //#define MAPMAXHEIGHT 0x1000					// maximální výška plochy
