@@ -85,7 +85,7 @@ CString::CString(LPCWSTR text, const int length)
 		}
 	}
 	NewBuffer(len);
-	::WideCharToMultiByte(CodePage, 0, text, len, pData->Data, len+1, NULL, NULL);
+	PlatWideToMulti(CodePage, text, len, pData->Data, len+1);
 }
 
 #endif //_UNICODE
@@ -160,7 +160,7 @@ void CString::Init(LPCWSTR text, const int length)
 		}
 	}
 	NewBuffer(len);
-	::WideCharToMultiByte(CodePage, 0, text, len, pData->Data, len+1, NULL, NULL);
+	PlatWideToMulti(CodePage, text, len, pData->Data, len+1);
 }
 
 #endif //_UNICODE
@@ -190,7 +190,7 @@ void CString::Write(LPSTR buf) const
 
 void CString::Write(LPWSTR buf) const
 {
-	::MultiByteToWideChar(CodePage, 0, pData->Data, pData->Length, buf, pData->Length+1);
+	PlatMultiToWide(CodePage, pData->Data, pData->Length + 1, buf, pData->Length + 1);
 }
 
 #endif // _UNICODE
@@ -522,7 +522,7 @@ void CString::Empty()
 void CString::UpperCase()
 {
 	CopyWrite();
-	::CharUpper(pData->Data);
+	PlatUpper(CodePage, pData->Data);
 }
 
 
@@ -532,7 +532,7 @@ void CString::UpperCase()
 void CString::LowerCase()
 {
 	CopyWrite();
-	::CharLower(pData->Data);
+	PlatLower(CodePage, pData->Data);
 }
 
 
@@ -764,7 +764,7 @@ void CString::Load(const int nID)
 {
 	TCHAR buf[0x201];
 	buf[0] = 0;
-	int len = ::LoadString(hInstance, nID, buf, 0x200);
+	int len = PlatString(nID, buf, 0x200);
 	Detach();
 	NewBuffer(len);	
 	MemCopy(pData->Data, buf, len*sizeof(TCHAR));
@@ -905,8 +905,7 @@ void CString::TempName()
 	TCHAR* fil = (TCHAR*)MemGet(512);
 	pth[0] = 0;
 	fil[0] = 0;
-	::GetTempPath(255, pth);
-	::GetTempFileName(pth, _T("PET"), 0, fil);
+	PlatTempName(fil, 500);
 	*this = fil;
 	MemFree(pth);
 	MemFree(fil);
@@ -966,67 +965,15 @@ void _fastcall CString::Set(const int index, const TCHAR chr)
 
 
 //////////////////////////////////////////////////////////////////////////////
-// načtení textu okna
-
-void CString::GetWindowText(const HWND wnd)
-{
-	Detach();
-	NewBuffer(::GetWindowTextLength(wnd));
-	::GetWindowText(wnd, pData->Data, pData->Length+1);
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// nastavení textu okna
-
-void _fastcall CString::SetWindowText(const HWND wnd) const
-{
-	::SetWindowText(wnd, pData->Data);
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// načtení textu dialogového prvku
-
-void CString::GetDialogText(const HWND wnd, int id)
-{
-	HWND item = ::GetDlgItem(wnd, id);
-	if (item)
-	{
-		Detach();
-		NewBuffer(::GetWindowTextLength(item));
-		::GetWindowText(item, pData->Data, pData->Length+1);
-	}
-	else
-	{
-		Empty();
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
-// nastavení textu dialogového prvku
-
-void _fastcall CString::SetDialogText(const HWND wnd, int id) const
-{
-	HWND item = ::GetDlgItem(wnd, id);
-	if (item)
-	{
-		::SetWindowText(item, pData->Data);
-	}
-}
-
-
-//////////////////////////////////////////////////////////////////////////////
 // načtení aktivního adresáře
 
 void CString::GetAktDir()
 {
-	TCHAR buf[_MAX_PATH];
+	TCHAR buf[1024];
 	buf[0] = 0;
-	int len = (int)::GetCurrentDirectory(_MAX_PATH, buf);
+	int len = PlatGetCwd(buf, 1024);
 	if (len < 0) len = 0;
-	if (len > _MAX_PATH) len = _MAX_PATH;
+	if (len > 1023) len = 1023;
 	
 	Detach();
 	NewBuffer(len);
@@ -1822,7 +1769,7 @@ const CString& _fastcall CString::operator= (LPCWSTR txt)
 	if (txt) len = lstrlenW(txt);
 	Detach();
 	NewBuffer(len);
-	::WideCharToMultiByte(CodePage, 0, txt, len, pData->Data, len+1, NULL, NULL);
+	PlatWideToMulti(CodePage, txt, len, pData->Data, len+1);
 	return *this;
 }
 
@@ -1978,52 +1925,28 @@ bool _fastcall operator!=(const TCHAR chr, const CString& str)
 
 bool _fastcall operator< (const CString& str1, const CString& str2)
 {
-	return (::CompareString(
-				LOCALE_USER_DEFAULT, 
-				0, 
-				str1.DataData(),
-				str1.Length(),
-				str2.DataData(),
-				str2.Length()) < 2);
+	return (PlatCompare(CodePage, str1.DataData(), str1.Length(), str2.DataData(), str2.Length()) < 2);
 
 //	return (::lstrcmpi(str1.DataData(), str2.DataData()) < 0);
 }
 
 bool _fastcall operator<=(const CString& str1, const CString& str2)
 {
-	return (::CompareString(
-				LOCALE_USER_DEFAULT, 
-				0, 
-				str1.DataData(),
-				str1.Length(),
-				str2.DataData(),
-				str2.Length()) <= 2);
+	return (PlatCompare(CodePage, str1.DataData(), str1.Length(), str2.DataData(), str2.Length()) <= 2);
 
 //	return (::lstrcmpi(str1.DataData(), str2.DataData()) <= 0);
 }
 
 bool _fastcall operator> (const CString& str1, const CString& str2)
 {
-	return (::CompareString(
-				LOCALE_USER_DEFAULT, 
-				0, 
-				str1.DataData(),
-				str1.Length(),
-				str2.DataData(),
-				str2.Length()) > 2);
+	return (PlatCompare(CodePage, str1.DataData(), str1.Length(), str2.DataData(), str2.Length()) > 2);
 
 //	return (::lstrcmpi(str1.DataData(), str2.DataData()) > 0);
 }
 
 bool _fastcall operator>=(const CString& str1, const CString& str2)
 {
-	return (::CompareString(
-				LOCALE_USER_DEFAULT, 
-				0, 
-				str1.DataData(),
-				str1.Length(),
-				str2.DataData(),
-				str2.Length()) >= 2);
+	return (PlatCompare(CodePage, str1.DataData(), str1.Length(), str2.DataData(), str2.Length()) >= 2);
 
 //	return (::lstrcmpi(str1.DataData(), str2.DataData()) >= 0);
 }

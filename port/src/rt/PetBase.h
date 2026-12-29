@@ -129,9 +129,10 @@ struct D3DCOLORVALUE { float r, g, b, a; };
 #define MAKEFOURCC(c0, c1, c2, c3) \
 	((DWORD)(BYTE)(c0) | ((DWORD)(BYTE)(c1) << 8) | ((DWORD)(BYTE)(c2) << 16) | ((DWORD)(BYTE)(c3) << 24))
 
-typedef wchar_t			WCHAR;
-typedef const wchar_t*	LPCWSTR;
-typedef wchar_t*		LPWSTR;
+typedef char16_t		WCHAR;
+typedef const char16_t*	LPCWSTR;
+typedef char16_t*		LPWSTR;
+int lstrlenW(const WCHAR* s);
 inline int lstrlen(const char* s) { return (int)strlen(s); }
 
 // --- placeholders of the DirectDraw/Direct3D structures that only describe pixel formats and devices of the original;
@@ -145,5 +146,47 @@ enum D3DLIGHTTYPE { D3DLIGHT_POINT = 1, D3DLIGHT_SPOT = 2, D3DLIGHT_DIRECTIONAL 
 
 typedef long long		hyper;
 typedef int				D3DRENDERSTATETYPE;
+
+#define BI_RLE4			2
+
+// the main header of an AVI file (the RIFF "avih" chunk, with its fourcc and size)
+struct AVIMAINHEADER
+{
+	DWORD fcc, cb, dwMicroSecPerFrame, dwMaxBytesPerSec, dwPaddingGranularity, dwFlags, dwTotalFrames, dwInitialFrames,
+		dwStreams, dwSuggestedBufferSize, dwWidth, dwHeight, dwReserved[4];
+};
+
+// --- the formats of the compressed sounds a program may keep (as the WAV / MP3 files had them) ---
+#define WAVE_FORMAT_ADPCM		2
+#define WAVE_FORMAT_IMA_ADPCM	0x11
+#define WAVE_FORMAT_MPEG		0x50
+#define WAVE_FORMAT_MPEGLAYER3	0x55
+#define ACM_MPEG_LAYER1			1
+#define ACM_MPEG_LAYER2			2
+#define ACM_MPEG_LAYER3			4
+#define ACM_MPEG_STEREO			1
+#define ACM_MPEG_JOINTSTEREO	2
+#define ACM_MPEG_DUALCHANNEL	4
+#define ACM_MPEG_SINGLECHANNEL	8
+#define ACM_MPEG_PRIVATEBIT		1
+#define ACM_MPEG_COPYRIGHT		2
+#define ACM_MPEG_ORIGINALHOME	4
+#define ACM_MPEG_PROTECTIONBIT	8
+#define ACM_MPEG_ID_MPEG1		0x10
+#define MPEGLAYER3_WFX_EXTRA_BYTES	12
+#define MPEGLAYER3_ID_MPEG			1
+#define MPEGLAYER3_FLAG_PADDING_OFF	2
+
+#pragma pack(push, 1)
+struct MPEGLAYER3WAVEFORMAT
+{
+	WAVEFORMATEX wfx; WORD wID; DWORD fdwFlags; WORD nBlockSize, nFramesPerBlock, nCodecDelay;
+};
+struct MPEG1WAVEFORMAT
+{
+	WAVEFORMATEX wfx; WORD fwHeadLayer; DWORD dwHeadBitrate; WORD fwHeadMode, fwHeadModeExt, wHeadEmphasis, fwHeadFlags;
+	DWORD dwPTSLow, dwPTSHigh;
+};
+#pragma pack(pop)
 
 #endif

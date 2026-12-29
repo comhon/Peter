@@ -56,6 +56,7 @@ void debugBreak(char* file, int line, char* date);
 // structures (BMP, WAV) of the original, and Plat.h is the interface to the window, input, sound, time and files.
 #include "PetBase.h"
 #include "Plat.h"
+#include "Resource.h"
 
 //////////////////////////////////////////////////////////////////////////////
 // předdefinice tříd

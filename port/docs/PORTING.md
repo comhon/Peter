@@ -55,8 +55,14 @@
 5. 3D driver.
 6. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor.
 
-## State of the sources (port/tools/survey.sh counts compiler errors per file, 0 = compiles)
+## State of the sources (tools/survey.sh counts compiler errors per file; 0 = compiles with g++ -m64)
 
-Compiles: `Memory`, `File`, `BufInt`, `BufReal`, `BufList`, `BufMap`, `BufMus`, `BufSprt`.
-Almost: `Bitmap`, `Compress`, `Bufwin` (1 error each), `BufPic` (6), `BufIcon` (9).
-Next: `BufText` (code page conversion, `PlatText`), `BufSnd`, `Load`, then `Comp*`, `Exec*`.
+Compile (and are in CMakeLists.txt): `Memory`, `File`, `PlatFile`, `PlatText`, `Bitmap`, `Compress`, `JPEG` (stb_image instead of
+the IJG library), `Load`, all `Buf*` except `BufD3D`/`BufXFile`, all `Comp*` except `CompNum`, `ExecIco`, `ExecMap`,
+`ExecPic`, `ExecSpr`.
+
+Errors left: `CompNum` 56, `BufXFile` 7, `BufD3D` 79, `ExecMus` 54, `ExecTxt` 98, `ExecLog` 99, `ExecSnd` 142, `Main` 145,
+`MainFrm` 287, `ExecNum` 369, `ExecCom` 601, `Exec` 834.  These are the files with the windows, files, time, sound and
+3D calls; they are what the next rounds are about.
+
+Not ported (the originals stay in `Peter250src/Loader`): DirectX drivers `D3DX4..8`, `D3GL0/1`, `TRIANGLE`, `Stubs.c`, `Trans.c`.
