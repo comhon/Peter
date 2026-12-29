@@ -92,7 +92,7 @@
 #define WS_EX_TOPMOST		WG_EX_TOPMOST
 
 // --- the controls ---
-void* WidgetCreate(WINITEM* item, bool window);		// creates the control (state) of the item, gives its handle (never NULL)
+void* WidgetCreate(WINITEM* item, bool window, int style = 0, int exstyle = 0);	// creates the control (state) of the item, gives its handle (never NULL)
 void WidgetInit(WINITEM* item);						// the starting state of the control (range of a trackbar ...)
 void WidgetDestroy(WINITEM* item);
 void WidgetFocus(WINITEM* item);					// the control gets the keyboard focus
@@ -170,6 +170,12 @@ void OnWidgetTabChange(int id);
 #define WG_SCROLL_PAGEUP	4
 #define WG_SCROLL_PAGEDOWN	5
 #define WG_SCROLL_THUMB		6
+
+// the controls drawn over the graphics of the program (the platform calls it when it shows the display) and the input
+void WidgetCompose(DWORD* screen, int width, int height);		// screen = 0x00RRGGBB with the graphics of the program
+bool WidgetMouse(int x, int y, int buttons, int what);			// true = a control used the event (what = PLAT_MOUSE_*)
+bool WidgetKey(int vk, bool down);								// true = the focused control used the key
+bool WidgetChar(int ch);										// true = the focused control used the character
 
 void WidgetReadText(WINITEM* item);					// reads the current text of the control into item->Text (the text of an edit box, the selected line of a list ...)
 

@@ -112,6 +112,8 @@ namespace
 
 	void DumpFile(const std::string& name)
 	{
+		std::vector<DWORD> shown(Screen);
+		WidgetCompose(shown.data(), WinW, WinH);
 		FILE* f = fopen(name.c_str(), "wb");
 		if (!f) return;
 		fprintf(f, "P6\n%d %d\n255\n", WinW, WinH);
@@ -120,7 +122,7 @@ namespace
 		{
 			for (int x = 0; x < WinW; x++)
 			{
-				DWORD c = Screen[(size_t)y * WinW + x];
+				DWORD c = shown[(size_t)y * WinW + x];
 				row[x*3+0] = (unsigned char)(c >> 16);
 				row[x*3+1] = (unsigned char)(c >> 8);
 				row[x*3+2] = (unsigned char)c;
@@ -192,7 +194,7 @@ void PlatShowWindow(int state)
 BOOL PlatWindowMaximized() { return Maximized; }
 void PlatClientSize(int* width, int* height) { *width = WinW; *height = WinH; }
 void PlatSetClientSize(int width, int height) { Resize(width, height); }
-void PlatWindowRect(int* left, int* top, int* width, int* height) { *left = 100; *top = 100; *width = WinW + 8; *height = WinH + 27; }
+void PlatWindowRect(int* left, int* top, int* width, int* height) { *left = 0; *top = 0; *width = WinW; *height = WinH; }
 BOOL PlatSetFullScreen(BOOL full, int* width, int* height)
 {
 	Full = (full != FALSE);
@@ -280,15 +282,6 @@ const DWORD* PlatScreen(int* width, int* height)
 {
 	*width = WinW; *height = WinH;
 	return Screen.empty() ? NULL : &Screen[0];
-}
-
-// --- text: a font is not built in yet ---
-
-void PlatTextMask(const char* text, int x, int y, int height, double width, double angle, int flags, BYTE* mask, int maskWidth, int maskHeight) { }
-int PlatTextWidth(const char* text, int height, double width, int flags)
-{
-	if (height <= 0) height = 16;
-	return (int)(strlen(text) * height * 0.5 * width);
 }
 
 // --- the timer and the events ---

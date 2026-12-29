@@ -2413,7 +2413,11 @@ BOOL OnPlatKey(int vk, BOOL down, BOOL ext)
 	if (down)
 	{
 		res = KeyGrafDown(vk, ext);
-		if (DialogMode || (DialogParent != 0)) res = KeyDialogDown(vk);
+		if (DialogMode || (DialogParent != 0))
+		{
+			if (WidgetKey(vk, true)) return TRUE;
+			res = KeyDialogDown(vk);
+		}
 	}
 	else
 	{
@@ -2428,6 +2432,8 @@ BOOL OnPlatKey(int vk, BOOL down, BOOL ext)
 
 void OnPlatChar(int znak)
 {
+	if ((DialogMode || (DialogParent != 0)) && WidgetChar(znak)) return;
+
 	CharBuf[CharBufWrite] = (TCHAR)znak;
 	CharBufWrite++;
 	if (CharBufWrite >= KEYBUFSIZE) CharBufWrite = 0;
@@ -2443,6 +2449,16 @@ void OnPlatChar(int znak)
 
 void OnPlatMouse(int x, int y, int buttons, int what)
 {
+	if ((DialogMode || (DialogParent != 0)) && WidgetMouse(x, y, buttons, what))
+	{
+		MouseScreen.x = x;
+		MouseScreen.y = y;
+		MouseMain.x = x - Win[DialogParent].Left;
+		MouseMain.y = y - Win[DialogParent].Top;
+		MouseValid = true;
+		return;
+	}
+
 	switch (what)
 	{
 	case PLAT_MOUSE_LDBL:
