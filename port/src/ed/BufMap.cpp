@@ -595,7 +595,12 @@ bool CMap::LoadFile(CText jmeno)
 	CIcon icon;						// ikona, rozmìry ICONSIZE
 
 // cyklus pøes všechny ikony
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < refs; i++)
+#else
+	int i;
+	for (i = 0; i < refs; i++)
+#endif
 	{
 		txt.Empty();
 
@@ -874,7 +879,12 @@ bool CMap::SaveFile(CText jmeno) const
 	CText txt0;
 
 // cyklus pøes všechny ikony plochy
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < icons; i++)
+#else
+	int i;
+	for (i = 0; i < icons; i++)
+#endif
 	{
 
 // ikona plochy

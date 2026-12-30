@@ -619,7 +619,12 @@ DRUHYPOKUS:
 // naètení aliases jména adresáøe
 					BOOL nameok = FALSE;
 
+#ifdef PET_WIN32_ORIGINAL
 					for (int lang = 0; lang < JAZYKNUM; lang++)
+#else
+					int lang;
+					for (lang = 0; lang < JAZYKNUM; lang++)
+#endif
 					{
 						if (lang != JAZYK000)
 						{
@@ -734,7 +739,12 @@ DRUHYPOKUS:
 
 									BOOL nameok = FALSE;
 // naètení aliases
+#ifdef PET_WIN32_ORIGINAL
 									for (int lang = 0; lang < JAZYKNUM; lang++)
+#else
+									int lang;
+									for (lang = 0; lang < JAZYKNUM; lang++)
+#endif
 									{
 										if (lang != JAZYK000)
 										{
@@ -854,7 +864,12 @@ DRUHYPOKUS:
 	::SendMessage(SelectView, LVM_SORTITEMS, 0, (LPARAM)(PFNLVCOMPARE)CompareFunc);
 
 // zjištìní nových indexù položek
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < SelectItemNum; i++)
+#else
+	int i;
+	for (i = 0; i < SelectItemNum; i++)
+#endif
 	{
 		SelectItem[i].Index = -1;
 	}

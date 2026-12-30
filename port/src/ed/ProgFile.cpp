@@ -1369,7 +1369,12 @@ void Save(BOOL mini, CText name, BOOL rel)
 	SaveReal.DelAll();
 
 	if (!SaveRemapText.NumClear(Text.Max())) SaveOK = FALSE;
+#ifdef PET_WIN32_ORIGINAL
 	for (int jaz = 0; jaz < JAZYKNUM; jaz++)
+#else
+	int jaz;
+	for (jaz = 0; jaz < JAZYKNUM; jaz++)
+#endif
 	{
 		SaveText[jaz].DelAll();
 	}
@@ -2243,7 +2248,12 @@ BOOL FileLoadHead()
 	}
 
 // nalezení sekce Petøíka
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < sekce; i++)
+#else
+	int i;
+	for (i = 0; i < sekce; i++)
+#endif
 	{
 		if (MemCompare(sec[i].Name, PetProgHeader.Name, 8)) break;
 	}
@@ -3186,7 +3196,12 @@ void FileLoadImport()
 	char* data = (char*)DatBuf;			// ukazatel dat k naètení
 
 // vynulování bufferu pøemapování indexù
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < num; i++)
+#else
+	int i;
+	for (i = 0; i < num; i++)
+#endif
 	{
 		index[i] = IDF_COMMENT - IDF;
 	}

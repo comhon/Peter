@@ -19,6 +19,7 @@
 typedef void (__cdecl *_PVFV)(void);		// ukazatel na funkci void fnc(void)
 typedef void (*PFV)(void);					// funkce void fnc(void)
 
+#ifdef PET_WIN32_ORIGINAL
 #pragma data_seg(".CRT$XCA")
 _PVFV	__xc_a[] = { NULL };				// konstruktory C++
 #pragma data_seg(".CRT$XCZ")
@@ -27,6 +28,7 @@ _PVFV	__xc_z[] = { NULL };
 #pragma data_seg()							// resetování na bìžnou datovou sekci
 
 #pragma comment(linker, "/MERGE:.CRT=.data")	// pøipojení CRT sekcí do datové sekce
+#endif
 
 
 //////////////////////////////////////////////////////////////////////////////
@@ -753,7 +755,12 @@ void ReadIni()
 	CText jazyk			= ReadIniTxt(tGlobGroup, tLanguage,		tLanguageAuto);
 	JazykUser = JAZYKAUT;
 	Jazyk = JazykDef;
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < JAZYKNUM; i++)
+#else
+	int i;
+	for (i = 0; i < JAZYKNUM; i++)
+#endif
 	{
 		CText txt(JazykInfo[i].Name);
 		if (jazyk == txt)
@@ -883,7 +890,12 @@ void WriteIni()
 void InitPaths()
 {
 // cesta k CD-ROM
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = _T('C'); i <= _T('Z'); i++)
+#else
+	int i;
+	for (i = _T('C'); i <= _T('Z'); i++)
+#endif
 	{
 		CDRom = (TCHAR)i;
 		CDRom += _T(":\\");
@@ -1794,6 +1806,11 @@ void InitTerm(_PVFV* beg, _PVFV* end)
 //////////////////////////////////////////////////////////////////////////////
 // hlavní start programu
 
+#ifndef PET_WIN32_ORIGINAL
+#define WinMainCRTStartup EditorMain
+void EditorMain();
+#endif
+
 void WinMainCRTStartup()
 {
 
@@ -1980,7 +1997,9 @@ MEMERROR:
 	if (!InitSprite()) goto MEMERROR;
 
 // inicializace globálních objektù
+#ifdef PET_WIN32_ORIGINAL
 	InitTerm(__xc_a, __xc_z);
+#endif
 
 // inicializace textù pro hlášení chyby pamìti
 	MemErrNadpis.Load(IDN_MEMERR_NADPIS);
@@ -2341,6 +2360,16 @@ RESERROR:
 // konec programu
 	Exit(EXITCODE_OK);
 };
+#ifndef PET_WIN32_ORIGINAL
+#undef WinMainCRTStartup
+
+// the normal startup of the C runtime of the compiler calls this
+int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
+{
+	EditorMain();
+	return 0;
+}
+#endif
 
 
 //CText regname(_T("Control Panel\\Desktop"));

@@ -2123,7 +2123,12 @@ HIMAGELIST CPicture::GenerDrag(const CText& text)
 // vytvoøení dat barevné bitmapy
 	BYTE* dst = data;
 	BYTE* src = pData->Data;
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = pData->Height; i > 0; i--)
+#else
+	int i;
+	for (i = pData->Height; i > 0; i--)
+#endif
 	{
 		MemCopy(dst, src, width);
 		dst += widthbyte;

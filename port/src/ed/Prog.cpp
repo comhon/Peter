@@ -6271,7 +6271,12 @@ BOOL PreviewPicCache()
 			CText		name[PreviewPicSize];			// jména obrázkù pro cachování (prázdný = není)
 			BOOL		load[PreviewPicSize];			// pøíznaky naèítání obrázkù (TRUE = byl naèítán)
 
+#ifdef PET_WIN32_ORIGINAL
 			for (int i = PreviewPicSize - 1; i >= 0; i--)
+#else
+			int i;
+			for (i = PreviewPicSize - 1; i >= 0; i--)
+#endif
 			{
 				pic[i] = PreviewPicPic[i];
 				name[i] = PreviewPicName[i];

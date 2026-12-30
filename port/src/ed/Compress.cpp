@@ -142,7 +142,12 @@ int Compress(BYTE* dst, BYTE* src, int size, int width)
 // opakování pøedešlého bajtu
 		BYTE d = SrcAdr[-1];
 
+#ifdef PET_WIN32_ORIGINAL
 		for (int j = 0; (j < SrcNum) && (d == SrcAdr[j]); j++) {};
+#else
+		int j;
+		for (j = 0; (j < SrcNum) && (d == SrcAdr[j]); j++) {};
+#endif
 		if (j > 0)
 		{
 			SrcAdr += j;

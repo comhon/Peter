@@ -467,6 +467,9 @@ public:
 
 // ètení zadané položky jazyku
 	inline const CText& _fastcall MultiText(int index) const { return m_Data[index]; }
+#ifndef PET_WIN32_ORIGINAL
+	inline const CText& MultiText(int index) { return m_Data[index]; }	// the old compiler took the const one for a non-const object
+#endif
 
 // nastavení zadané položky jazyku
 	inline void _fastcall MultiText(int index, const CText& txt) { m_Data[index] = txt; }

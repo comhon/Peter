@@ -297,7 +297,12 @@ bool CSprite::ReSize(int klid, int pohyb, int smer)
 		int oldoff = oldi*oldfaze;
 
 // pøenesení dat v klidu (cyklus po nových klidových pozicích)
+#ifdef PET_WIN32_ORIGINAL
 		for (int j = 0; j < klid; j++)
+#else
+		int j;
+		for (j = 0; j < klid; j++)
+#endif
 		{
 //			int oldj = (j*oldklid + (klid-1)/2) / klid;
 			int oldj = j - (j/oldklid)*oldklid;

@@ -1309,7 +1309,12 @@ bool CBufProg::InitTab(const INITTREE* tab, const int num)
 
 // pøíprava bufferu rodièù
 	int ParBuf[30];							// to snad bude vždy dostaèující
+#ifdef PET_WIN32_ORIGINAL
 	for (int i = 0; i < 30; i++) ParBuf[i] = -1; // rodiè je neplatný
+#else
+	int i;
+	for (i = 0; i < 30; i++) ParBuf[i] = -1; // rodiè je neplatný
+#endif
 
 // inicializace nemìnných parametrù položky
 	PROGITEM item;							// vytváøená nová položka
