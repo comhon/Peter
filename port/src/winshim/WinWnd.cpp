@@ -976,7 +976,17 @@ static void PaintNc(PetWnd* w)
 	bool active = (PetTop(w) == PetActive);
 	if (b > 0)
 	{
-		PetFill(dc, 0, 0, ww, hh, PetSysColor(15));
+		// only the frame, the caption and the menu: the client area belongs to the program (it may draw there itself)
+		{
+			int cl, ct, cw0, ch0;
+			PetClientOffset(w, &cl, &ct);
+			PetClientSize(w, &cw0, &ch0);
+			COLORREF face = PetSysColor(15);
+			PetFill(dc, 0, 0, ww, ct, face);
+			PetFill(dc, 0, ct + ch0, ww, hh - ct - ch0, face);
+			PetFill(dc, 0, ct, cl, ch0, face);
+			PetFill(dc, cl + cw0, ct, ww - cl - cw0, ch0, face);
+		}
 		if (b >= 3)
 		{
 			RECT r = { 0, 0, ww, hh };
