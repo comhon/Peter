@@ -100,7 +100,7 @@ struct IMAGE_OPTIONAL_HEADER32
 struct IMAGE_NT_HEADERS { DWORD Signature; IMAGE_FILE_HEADER FileHeader; IMAGE_OPTIONAL_HEADER32 OptionalHeader; };
 struct IMAGE_SECTION_HEADER
 {
-	BYTE Name[8]; DWORD VirtualSize, VirtualAddress, SizeOfRawData, PointerToRawData, PointerToRelocations, PointerToLinenumbers;
+	BYTE Name[8]; union { DWORD PhysicalAddress; DWORD VirtualSize; } Misc; DWORD VirtualAddress, SizeOfRawData, PointerToRawData, PointerToRelocations, PointerToLinenumbers;
 	WORD NumberOfRelocations, NumberOfLinenumbers; DWORD Characteristics;
 };
 #pragma pack(pop)

@@ -1,0 +1,3 @@
+# mechanical commits that blame should skip (git blame --ignore-revs-file .git-blame-ignore-revs, GitHub does it itself)
+# editor: long -> LONG
+d1b778a13f15bba72d48af086c55f933042e8a9b
