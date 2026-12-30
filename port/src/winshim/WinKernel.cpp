@@ -117,28 +117,117 @@ BOOL CloseHandle(HANDLE h)
 }
 
 // --- memory ---
+// The memory manager of the editor (Memory.cpp) keeps the addresses in 32 bits.  So everything that the editor gets from HeapAlloc, GlobalAlloc
+// and VirtualAlloc comes from the low part of the address space (below 4 GB): an arena for the blocks of the size classes, and separate low
+// mappings for the large blocks.  Where the low part is not available the ordinary malloc is used.
+namespace
+{
+const unsigned long long LowArenaBase = 0x80000000ull, LowArenaSize = 0x40000000ull;		// 2 GB .. 3 GB
+char* ArenaBase = NULL; size_t ArenaUsed = 0; bool ArenaTried = false;
+std::map<unsigned, std::vector<void*> > ClassFree;
+unsigned long long LowCursor = 0xC0000000ull;			// 3 GB .. 4 GB for the large blocks
+struct Hdr { size_t size; size_t cls; size_t pad[2]; };	// 32 bytes: the size of the block, the class (0 = mapped on its own)
+
+void* LowMmap(size_t size)
+{
+	size = (size + 4095) & ~(size_t)4095;
+	for (int tries = 0; tries < 40; tries++)
+	{
+		unsigned long long hint = LowCursor;
+		if (hint + size > 0xFFFF0000ull) { LowCursor = 0x10000000ull; continue; }
+		void* p = mmap((void*)(uintptr_t)hint, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+		if (p != MAP_FAILED)
+		{
+			if ((uintptr_t)p + size <= 0x100000000ull) { LowCursor = (uintptr_t)p + size; return p; }
+			munmap(p, size);
+		}
+		LowCursor += size < 0x1000000 ? 0x1000000 : size;
+	}
+	return NULL;
+}
+
+void* LowAlloc(size_t n, bool zero)
+{
+	if (!ArenaTried)
+	{
+		ArenaTried = true;
+		void* p = mmap((void*)(uintptr_t)LowArenaBase, LowArenaSize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+		if (p != MAP_FAILED && (uintptr_t)p + LowArenaSize <= 0x100000000ull) ArenaBase = (char*)p;
+		else if (p != MAP_FAILED) munmap(p, LowArenaSize);
+	}
+	size_t need = n + sizeof(Hdr);
+	if (!ArenaBase || need > (1u << 22))
+	{
+		// a large block (or no arena): its own mapping
+		void* m = LowMmap(need);
+		if (!m) { void* q = zero ? calloc(1, n ? n : 1) : malloc(n ? n : 1); return q; }
+		Hdr* h = (Hdr*)m;
+		h->size = n; h->cls = 0;
+		return h + 1;
+	}
+	size_t cls = 64;
+	while (cls < need) cls <<= 1;
+	std::vector<void*>& fl = ClassFree[(unsigned)cls];
+	Hdr* h;
+	if (!fl.empty()) { h = (Hdr*)fl.back(); fl.pop_back(); }
+	else
+	{
+		if (ArenaUsed + cls > LowArenaSize)
+		{
+			void* m = LowMmap(need);
+			if (!m) return NULL;
+			h = (Hdr*)m; h->size = n; h->cls = 0;
+			return h + 1;
+		}
+		h = (Hdr*)(ArenaBase + ArenaUsed);
+		ArenaUsed += cls;
+	}
+	h->size = n; h->cls = cls;
+	if (zero) memset(h + 1, 0, n);
+	return h + 1;
+}
+
+bool InLow(const void* p) { return (uintptr_t)p < 0x100000000ull && (uintptr_t)p >= 0x10000000ull; }
+
+void LowFree(void* p)
+{
+	if (!p) return;
+	if (!InLow(p)) { free(p); return; }
+	Hdr* h = (Hdr*)p - 1;
+	if (h->cls == 0) { munmap(h, (h->size + sizeof(Hdr) + 4095) & ~(size_t)4095); return; }
+	ClassFree[(unsigned)h->cls].push_back(h);
+}
+
+size_t LowSize(const void* p)
+{
+	if (!p) return (size_t)-1;
+	if (!InLow(p)) return malloc_usable_size((void*)p);
+	return ((const Hdr*)p - 1)->size;
+}
+}
+
 HANDLE HeapCreate(DWORD, SIZE_T, SIZE_T) { return (HANDLE)new PetHandle(); }
 BOOL HeapDestroy(HANDLE h) { delete (PetHandle*)h; return TRUE; }
-LPVOID HeapAlloc(HANDLE, DWORD flags, SIZE_T n)
-{
-	void* p = (flags & 8) ? calloc(1, n ? n : 1) : malloc(n ? n : 1);
-	return p;
-}
+LPVOID HeapAlloc(HANDLE, DWORD flags, SIZE_T n) { return LowAlloc(n, (flags & 8) != 0); }
 LPVOID HeapReAlloc(HANDLE, DWORD flags, LPVOID mem, SIZE_T n)
 {
-	size_t old = mem ? malloc_usable_size(mem) : 0;
-	void* p = realloc(mem, n ? n : 1);
-	if (p && (flags & 8) && n > old) memset((char*)p + old, 0, n - old);
+	if (!mem) return LowAlloc(n, (flags & 8) != 0);
+	size_t old = LowSize(mem);
+	void* p = LowAlloc(n, false);
+	if (!p) return NULL;
+	memcpy(p, mem, old < n ? old : n);
+	if ((flags & 8) && n > old) memset((char*)p + old, 0, n - old);
+	LowFree(mem);
 	return p;
 }
-BOOL HeapFree(HANDLE, DWORD, LPVOID mem) { free(mem); return TRUE; }
-SIZE_T HeapSize(HANDLE, DWORD, LPCVOID mem) { return mem ? malloc_usable_size((void*)mem) : (SIZE_T)-1; }
+BOOL HeapFree(HANDLE, DWORD, LPVOID mem) { LowFree(mem); return TRUE; }
+SIZE_T HeapSize(HANDLE, DWORD, LPCVOID mem) { return LowSize(mem); }
 
-HGLOBAL GlobalAlloc(UINT flags, SIZE_T n) { return (flags & 0x40) ? calloc(1, n ? n : 1) : malloc(n ? n : 1); }	// the handle is the address
+HGLOBAL GlobalAlloc(UINT flags, SIZE_T n) { return LowAlloc(n, (flags & 0x40) != 0); }	// the handle is the address
 LPVOID GlobalLock(HGLOBAL h) { return h; }
 BOOL GlobalUnlock(HGLOBAL) { return FALSE; }
-HGLOBAL GlobalFree(HGLOBAL h) { free(h); return NULL; }
-SIZE_T GlobalSize(HGLOBAL h) { return h ? malloc_usable_size(h) : 0; }
+HGLOBAL GlobalFree(HGLOBAL h) { LowFree(h); return NULL; }
+SIZE_T GlobalSize(HGLOBAL h) { return h ? LowSize(h) : 0; }
 
 // VirtualAlloc: the reserved area is mapped as it is, the commit changes nothing (the system gives the pages when they are touched)
 LPVOID VirtualAlloc(LPVOID addr, SIZE_T size, DWORD type, DWORD protect)
@@ -147,7 +236,13 @@ LPVOID VirtualAlloc(LPVOID addr, SIZE_T size, DWORD type, DWORD protect)
 	{
 		return addr;	// commit in an area that was reserved
 	}
+	if (!addr)
+	{
+		void* m = LowMmap(size);
+		if (m) return m;
+	}
 	void* p = mmap(addr, size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE, -1, 0);
+	if (p != MAP_FAILED && addr && p != addr) { munmap(p, size); return NULL; }		// the area was taken: the editor asks for the next one
 	return (p == MAP_FAILED) ? NULL : p;
 }
 BOOL VirtualFree(LPVOID addr, SIZE_T size, DWORD type)
