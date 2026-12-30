@@ -587,6 +587,34 @@ BOOL FindNextChangeNotification(HANDLE) { return FALSE; }
 BOOL FindCloseChangeNotification(HANDLE) { return TRUE; }
 
 // --- processes ---
+// is the file a Windows program (the start of the file is MZ)
+static bool PetIsWindowsProgram(const std::string& path)
+{
+	FILE* f = fopen(path.c_str(), "rb");
+	if (!f) return false;
+	unsigned char b[2] = { 0, 0 };
+	size_t n = fread(b, 1, 2, f);
+	fclose(f);
+	return n == 2 && b[0] == 'M' && b[1] == 'Z';
+}
+// the program that plays the programs of Peter: PETER_PLAYER, or "peter" next to the editor, or "peter" in the path
+static std::string PetPlayerPath()
+{
+	const char* e = getenv("PETER_PLAYER");
+	if (e && *e) return e;
+	char me[4096];
+	ssize_t n = readlink("/proc/self/exe", me, sizeof(me) - 1);
+	if (n > 0)
+	{
+		me[n] = 0;
+		std::string d = me;
+		d = d.substr(0, d.rfind('/') + 1);
+		static const char* names[] = { "peter", "petplay" };
+		for (int i = 0; i < 2; i++) { std::string c = d + names[i]; if (access(c.c_str(), X_OK) == 0) return c; }
+	}
+	return "peter";
+}
+
 BOOL CreateProcess(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTRIBUTES, BOOL, DWORD, LPVOID, LPCSTR dir, LPSTARTUPINFOA, LPPROCESS_INFORMATION pi)
 {
 	std::string line = cmd ? cmd : "";
@@ -603,6 +631,13 @@ BOOL CreateProcess(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTR
 	if (args.empty() && app) args.push_back(app);
 	if (args.empty()) { SetErr(2); return FALSE; }
 	args[0] = PetWinToPosixPath(args[0].c_str());
+	// a program of Peter (a Windows program with the data of the program) is not started as it is: the player of this system runs it
+	if (PetIsWindowsProgram(args[0]))
+	{
+		std::string player = PetPlayerPath();
+		if (player.empty()) { SetErr(2); return FALSE; }
+		args.insert(args.begin(), player);
+	}
 	std::vector<char*> av;
 	for (size_t i = 0; i < args.size(); i++) av.push_back((char*)args[i].c_str());
 	av.push_back(NULL);

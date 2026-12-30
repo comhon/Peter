@@ -21,7 +21,7 @@ def dirhdr(named, ids): return struct.pack('<IIHHHH', 0, 0, 0, 0, named, ids)
 root = dirhdr(0, 1) + struct.pack('<II', 3, 0x80000000 | 0x18)							# at 0x00 ; the name directory at 0x18
 names = dirhdr(0, 1) + struct.pack('<II', 1, 0x80000000 | 0x30)							# at 0x18 ; the language directory at 0x30
 langs = dirhdr(0, 1) + struct.pack('<II', 0x409, 0x48)									# at 0x30 ; the data entry at 0x48
-entry = struct.pack('<IIII', RVA + 0x58, len(icon), 0, 0)								# at 0x48
+entry = struct.pack("<IIII", RVA + 0x60, len(icon), 0, 0)								# at 0x48
 rsrc = root + names + langs + entry + b'\0' * 8 + icon
 assert len(root) == 0x18 and len(names) == 0x18 and len(langs) == 0x18 and len(entry) == 0x10
 rsrc_raw = (len(rsrc) + FA - 1) // FA * FA

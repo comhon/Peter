@@ -11,6 +11,7 @@
 //   shot FILE          the picture of the screen as FILE.ppm (PETER_ED_OUT is the directory)
 //   size W H           the size of the screen is changed
 //   quit
+#include <unistd.h>
 #include "WinCore.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,6 +39,8 @@ namespace
 	int						Settle = 0;
 	bool					ScriptLoaded = false;
 	bool					QuitSent = false;
+	unsigned				NextQuit = 3600000;
+	int						QuitTries = 0;
 	int						HlW = 1280, HlH = 800;
 	std::string				OutDir = ".";
 
@@ -157,7 +160,14 @@ namespace
 			if (!QuitSent && (timeout < 0 || Virtual > 600000)) { QuitSent = true; ev->type = PUE_QUIT; return true; }
 			if (timeout > 0) Virtual += timeout;
 			else Virtual += 1;
-			if (Virtual > 3600000) { ev->type = PUE_QUIT; return true; }
+			// still running long after the end of the script (a question waits for an answer): ask to end again, and give up after a few tries
+			if (Virtual > NextQuit)
+			{
+				NextQuit = Virtual + 60000;
+				if (++QuitTries > 5) { fprintf(stderr, "winshim: the program does not end after the script, stopped\n"); fflush(stderr); _exit(3); }
+				ev->type = PUE_QUIT;
+				return true;
+			}
 			ev->type = PUE_TIMEOUT;
 			return true;
 		}

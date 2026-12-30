@@ -387,6 +387,17 @@ LRESULT CALLBACK MsgBoxIcon(HWND h, UINT m, WPARAM wp, LPARAM lp)
 }
 }	// anonymous
 
+// the keys of the buttons (Y = Yes, N = No ...)
+static bool MsgBoxKey(PetWnd* d, const MSG* msg)
+{
+	if (msg->message != WM_KEYDOWN || PetKeyDown(VK_CONTROL) || PetKeyDown(VK_MENU)) return false;
+	int id = 0;
+	switch (msg->wParam) { case 'Y': id = IDYES; break; case 'N': id = IDNO; break; case 'O': id = IDOK; break; case 'C': id = IDCANCEL; break; case 'R': id = IDRETRY; break; case 'I': id = IDIGNORE; break; case 'A': id = IDABORT; break; }
+	if (!id || !GetDlgItem((HWND)d, id)) return false;
+	d->dlgResult = id; d->dlgEnded = true;
+	return true;
+}
+
 int MessageBox(HWND hOwner, LPCSTR text, LPCSTR caption, UINT type)
 {
 	static bool reg = false;
@@ -475,7 +486,7 @@ int MessageBox(HWND hOwner, LPCSTR text, LPCSTR caption, UINT type)
 	ShowWindow(h, SW_SHOW);
 	SetForegroundWindow(h);
 	if (first) SetFocus(first);
-	ModalLoop(d, NULL);
+	ModalLoop(d, MsgBoxKey);
 	int r = (int)d->dlgResult;
 	if (ownerTop && PetWndValid(ownerTop)) EnableWindow((HWND)ownerTop, was);
 	DestroyWindow(h);
