@@ -7,20 +7,19 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * The controls of a 3D game, like the ones of the games for phones: a stick on the left (the arrows, running when it is pushed
- * all the way), the rest of the screen looks around (the finger moves the pointer like a trackpad, nothing is clicked), and the buttons on
- * the right: Fire is the left button of the mouse, and a few keys.  The stick floats: it starts where the thumb touches the left part.
+ * The controls of a 3D game, like the ones of the games for phones: a stick on the left (the arrows), the rest of the screen looks around
+ * (the finger moves the pointer like a trackpad, nothing is clicked), and the buttons on the right: Fire is the left button of the mouse,
+ * Run is held like Shift (it works while the stick is pushed), and a few keys.  The stick floats: it starts where the thumb touches the left part.
  */
 final class Controls3D extends View
 {
   private static final int SHAPE_CIRCLE = 0, SHAPE_PILL = 1;
-  private static final int MOUSE_L = 1, MOUSE_R = 2, KEY = 3;
+  private static final int MOUSE_L = 1, MOUSE_R = 2, KEY = 3, RUN = 4;
 
   private static final class Btn
   {
@@ -42,8 +41,7 @@ final class Controls3D extends View
   private int stickPointer = -1;
   private boolean kUp, kDown, kLeft, kRight, kRun;
   private float stickNx, stickNy, stickLen;			// the position of the knob: -1 .. 1 of the radius
-  private boolean runLatched;
-  private long runSince;
+  private boolean runOn;						// the Run button is held
   private int phase;
   private final Handler handler = new Handler(Looper.getMainLooper());
   private boolean ticking;
@@ -78,12 +76,14 @@ final class Controls3D extends View
       btn("Fire", MOUSE_L, 0, SHAPE_CIRCLE, true, 100, 100, 46),
       btn("Ctrl", KEY, 0x11, SHAPE_CIRCLE, true, 214, 64, 30),
       btn("Space", KEY, 0x20, SHAPE_CIRCLE, true, 62, 214, 30),
-      btn("R", MOUSE_R, 0, SHAPE_CIRCLE, true, 196, 168, 26),
+      btn("Run", RUN, 0, SHAPE_CIRCLE, true, 200, 132, 34),
+      btn("R", MOUSE_R, 0, SHAPE_CIRCLE, true, 130, 236, 26),
       btn("Esc", KEY, 0x1b, SHAPE_PILL, false, 12, 14, 30),
       btn("Enter", KEY, 0x0d, SHAPE_PILL, false, 12 + 66, 14, 30),
       btn("Shift", KEY, 0x10, SHAPE_PILL, false, 12 + 132, 14, 30),
       btn("PgUp", KEY, 0x21, SHAPE_PILL, false, 12 + 198, 14, 30),
       btn("PgDn", KEY, 0x22, SHAPE_PILL, false, 12 + 264, 14, 30),
+      btn("H", KEY, 0x48, SHAPE_PILL, false, 12 + 330, 14, 30),
     };
   }
 
@@ -125,7 +125,7 @@ final class Controls3D extends View
     baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
     for (int i = 0; i < looking.length; i++) looking[i] = false;
     for (Btn b : btns) b.pointer = -1;
-    runLatched = false; stickNx = stickNy = stickLen = 0;
+    runOn = false; stickNx = stickNy = stickLen = 0;
     handler.removeCallbacks(tick); ticking = false;
     invalidate();
   }
@@ -140,6 +140,13 @@ final class Controls3D extends View
   {
     if (b.down == down) return;
     b.down = down;
+    if (b.kind == RUN)
+    {
+      // not a key of its own: Shift is held while the stick is pushed (a Shift alone would change the camera keys)
+      runOn = down;
+      if (stickPointer >= 0) applyStick(); else setKeys(false, false, false, false, false);
+      return;
+    }
     if (b.kind == KEY) Native.windowsKey(b.vk, down, b.vk >= 0x21 && b.vk <= 0x28);
     else Native.mouseButton(b.kind, down);
   }
@@ -180,17 +187,14 @@ final class Controls3D extends View
     knobX = baseX + dx; knobY = baseY + dy;
     stickNx = dx / stickR; stickNy = dy / stickR; stickLen = len / stickR;
 
-    // Running needs a deliberate push to the rim, mostly forward; it stays until the knob comes well back (no flicker at the rim).
-    boolean wantRun = runLatched ? (stickLen > 0.72f && stickNy < -0.3f) : (stickLen > 0.93f && stickNy < -0.55f);
-    if (wantRun != runLatched) { runLatched = wantRun; if (wantRun) runSince = SystemClock.uptimeMillis(); }
     applyStick();
     if (!ticking) { ticking = true; handler.postDelayed(tick, 20); }
   }
 
   /**
    * The keys that the stick gives now.  The game knows only the keys, so the turning is made analog by pressing the arrow a part of the
-   * time (4 steps of 20 ms): half way is half the speed.  While the ant runs the turning is slower still, and for a moment after the start
-   * of the run there is none, so that the ant does not swing from side to side when it starts to run.
+   * time (4 steps of 20 ms): half way is half the speed.  While the ant runs (the Run switch is on and the stick is pushed) the turning is
+   * slower still, so that it does not swing from side to side.
    */
   private void applyStick()
   {
@@ -201,14 +205,12 @@ final class Controls3D extends View
     float duty = (ax - 0.18f) / 0.72f;
     if (duty < 0) duty = 0;
     if (duty > 1) duty = 1;
-    if (runLatched)
-    {
-      if (SystemClock.uptimeMillis() - runSince < 350) duty = 0;
-      else if (duty > 0.5f) duty = 0.5f;
-    }
+    boolean moving = up || down || stickLen > 0.2f;
+    boolean run = runOn && moving;
+    if (run && duty > 0.5f) duty = 0.5f;
     int steps = (int)Math.ceil(duty * 4 - 0.001f);			// 0 .. 4
     boolean turn = phase < steps;
-    setKeys(up, down, turn && stickNx < 0, turn && stickNx > 0, runLatched);
+    setKeys(up, down, turn && stickNx < 0, turn && stickNx > 0, run);
   }
 
   @Override public boolean onTouchEvent(MotionEvent e)
@@ -272,7 +274,7 @@ final class Controls3D extends View
       if (id == stickPointer)
       {
         stickPointer = -1;
-        runLatched = false; stickNx = stickNy = stickLen = 0;
+        stickNx = stickNy = stickLen = 0;
         handler.removeCallbacks(tick); ticking = false;
         setKeys(false, false, false, false, false);
         baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;

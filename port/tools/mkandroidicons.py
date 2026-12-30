@@ -21,11 +21,11 @@ def scaled(px):
 os.makedirs(os.path.join(res, 'drawable-nodpi'), exist_ok=True)
 scaled(256).save(os.path.join(res, 'drawable-nodpi', 'rabbit.png'))
 
-# adaptive icon: 108 dp; the launcher shows only the middle circle of 66 dp (a circle, a squircle ...), so the square picture is 44 dp
-# (its corners are at 31 dp from the middle) and nothing of the rabbit is cut; at xxxhdpi 1 dp = 4 px
+# adaptive icon: 108 dp, of which the launcher shows the middle 72 dp through its mask (a circle, a squircle ...); the square picture is 50 dp,
+# so that even its corners are inside a circular mask (their distance from the middle is 35 dp, the radius of the mask 36 dp); at xxxhdpi 1 dp = 4 px
 fg = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
-small = scaled(256).resize((176, 176), Image.LANCZOS)
-fg.alpha_composite(small, (128, 128))
+small = scaled(256).resize((200, 200), Image.LANCZOS)
+fg.alpha_composite(small, (116, 116))
 fg.save(os.path.join(res, 'drawable-nodpi', 'ic_launcher_foreground.png'))
 
 # the old icons: a rounded square with the rabbit
@@ -33,7 +33,7 @@ for dens, size in (('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), (
     big = Image.new('RGBA', (size * 4, size * 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(big)
     d.rounded_rectangle((0, 0, size * 4 - 1, size * 4 - 1), radius=size, fill=BACK)
-    inner = int(size * 4 * 0.64)
+    inner = int(size * 4 * 0.70)
     inner -= inner % 64 or 0
     r = rabbit.resize((inner, inner), Image.NEAREST)
     big.alpha_composite(r, ((size * 4 - inner) // 2, (size * 4 - inner) // 2))
