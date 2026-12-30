@@ -1,6 +1,62 @@
 
 #include "Main.h"
 
+// The memory manager below is made for 32-bit programs (the addresses of the blocks are kept in 32 bits and the regions are reserved at fixed
+// addresses). In the portable version (the Linux and Android editor, 64-bit programs) the blocks are taken from the heap of the system layer,
+// which gives the addresses below 4 GB; the original is kept as it was, for the comparison with the sources of Peter.
+#ifndef PET_WIN32_ORIGINAL
+
+BOOL MemoryError = FALSE;
+BOOL MemoryOK = FALSE;
+static HANDLE hHeap = NULL;
+
+static void MemErr()
+{
+	if (MemoryError) return;
+	MemoryError = TRUE;
+	::MessageBox(MainFrame, MemErrTextP, MemErrNadpisP, MB_OK | MB_ICONSTOP);
+}
+
+BOOL MemInit()
+{
+	hHeap = ::HeapCreate(HEAP_NO_SERIALIZE, 0x1000, 0);
+	MemoryOK = (hHeap != NULL);
+	return MemoryOK;
+}
+
+void MemTerm()
+{
+	MemoryOK = FALSE;
+	if (hHeap != NULL) ::HeapDestroy(hHeap);
+	hHeap = NULL;
+}
+
+void* _fastcall MemGet(int size)
+{
+	if ((DWORD)size >= (DWORD)0x7ffffff0) { MemErr(); return NULL; }
+	if (size == 0) size = 1;
+	void* result = ::HeapAlloc(hHeap, HEAP_NO_SERIALIZE, size);
+	if (result == NULL) MemErr();
+	return result;
+}
+
+void _fastcall MemFree(void* adr)
+{
+	if (adr != NULL) ::HeapFree(hHeap, HEAP_NO_SERIALIZE, adr);
+}
+
+void* _fastcall MemSize(void* adr, int size)
+{
+	if (adr == NULL) return (size == 0) ? NULL : MemGet(size);
+	if (size == 0) { MemFree(adr); return NULL; }
+	if ((DWORD)size >= (DWORD)0x7ffffff0) { MemErr(); return NULL; }
+	void* result = ::HeapReAlloc(hHeap, HEAP_NO_SERIALIZE, adr, size);
+	if (result == NULL) MemErr();
+	return result;
+}
+
+#else	// PET_WIN32_ORIGINAL
+
 /***************************************************************************\
 *																			*
 *								Obsluha pamìti								*
@@ -807,3 +863,5 @@ BOOL _fastcall LongDecrement(LONG* num)
 
 #pragma warning ( default: 4035)
 #endif
+
+#endif	// PET_WIN32_ORIGINAL
