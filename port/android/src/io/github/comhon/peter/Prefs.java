@@ -32,6 +32,10 @@ final class Prefs
   static boolean auto3d(Context c, String program) { return p(c).getBoolean("auto3d:" + program, true); }
   static void setAuto3d(Context c, String program, boolean v) { p(c).edit().putBoolean("auto3d:" + program, v).apply(); }
 
+  /** A maximized window of a program: -1 = not chosen, 1 = the program keeps its size and the picture is fitted into the screen, 0 = it fills the screen. */
+  static int fit(Context c, String program) { return p(c).getInt("fit:" + program, -1); }
+  static void setFit(Context c, String program, int v) { p(c).edit().putInt("fit:" + program, v).apply(); }
+
   static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
   static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
 

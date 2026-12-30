@@ -74,4 +74,6 @@
     <string name="crash_share">Sdílet hlášení</string>
     <string name="crash_dismiss">Zavřít</string>
     <string name="hint_controls3d">3D ovládání: páčka chodí, tažení prstem se rozhlíží, Fire střílí. Změna ikonou ovladače v nabídce.</string>
+    <string name="screen_fit">Obraz zachová tvar programu</string>
+    <string name="screen_fill">Obraz vyplní celou obrazovku</string>
 </resources>

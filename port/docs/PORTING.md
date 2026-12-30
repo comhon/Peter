@@ -152,7 +152,7 @@ Choose the renderer when running tests:
   `ANativeWindow` (`tools/androidhost/harness.cpp`) so that the backend can be tested without a phone.  The headers of the NDK
   (`jni.h`, `android/*.h`) are not in the repository (`-DPET_ANDROID_HEADERS=<dir>` with `hostcompat.h` that fakes the rest).  A script
   plays the part of the Java side: `window w h`, `touch action x y button`, `key code down|up`, `vkey`, `text`, `pause`/`resume`, `close`,
-  `dump file.ppm`, `resize w h` (rotation), `aim dx dy`, `mbtn b down|up`, `expect finished|view|size|messages|keyboard|frames|3d`, `answer n`, `stat`.
+  `dump file.ppm`, `resize w h` (rotation), `fit on|off`, `aim dx dy`, `mbtn b down|up`, `expect finished|view|size|messages|keyboard|frames|3d`, `answer n`, `stat`.
 
 The Android application (`port/android/`, package `io.github.comhon.peter`, minSdk 21): no AndroidX and no downloads from Maven; the Material 3
 look (tonal colors, dynamic color on Android 12+, dialogs, bottom sheets, list items, buttons, search field) is made from the widgets of
@@ -166,14 +166,22 @@ A crash of the native code or of Java writes `crash.txt`, and the library offers
 (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner` of the build tools; the key is never in the repository, without one a test key is made.)
 Programs of the user are never part of the application.
 
-The size of the display: the activity tells the runtime two sizes, the *area* (the whole window; a program with a maximized or full-screen
-window gets it, its long side capped at 1600 pixels) and the *view* (the picture fitted into the area; the touches are scaled by it).
-`SurfaceHolder.surfaceChanged` reports the size of the buffer, which is the client area of the program, so it is never used as the size of the view.
+The display: the picture of the program is a `TextureView` (a SurfaceView is a layer of its own that the system places and scales, and on some
+phones it stayed in the old place after a rotation).  The runtime writes the client area of the program to the buffer (`ANativeWindow_lock`) and the
+view stretches it to its own size; `FitLayout` gives the view the shape of the client area.  The activity tells the runtime two sizes: the *area*
+(the whole window) and the *view* (the picture fitted into the area; the touches are scaled by it).  A window that the program maximizes (or
+puts to the full screen) is either *fitted* (the default: the client area keeps the size the program asked for, the picture is scaled to the
+screen) or *filled* (the client area is the size of the screen, its long side capped at 1600 pixels): the menu has a button for it and the choice
+is remembered for each program; a program that draws 3D graphics gets the fill by itself the first time.
+The sound: the mixer of the runtime (`SoundWriteBuf` in `ExecSnd.cpp`) interpolates the samples (the original takes the nearest one, which
+crackles when a sound is played at another rate than the mixer has; the original code is kept under `PET_WIN32_ORIGINAL`).
 The music (`PlatMusic*`) is the `MediaPlayer` of Android (MIDI, MP3, WAV, OGG, ...): the runtime writes the data into a file and `Music.java` plays it.
 Controls: the touch screen is the mouse (a tap clicks); the pad (arrows, Esc, Enter, Ctrl, Space); and `Controls3D.java`, the controls of a 3D game
 that start by themselves when a program draws 3D graphics for the first time (a floating stick = the arrows and, pushed all the way, Shift; a drag
 moves the pointer like a trackpad without a click, so the camera of a game that follows the mouse turns; Fire = the left button of the mouse;
-Ctrl, Space, R, Esc, Enter, Shift, PgUp, PgDn).  The gamepad icon of the menu cycles the three modes and remembers it for the program.
+Ctrl, Space, R, Esc, Enter, Shift, PgUp, PgDn).  The game knows only keys, so the turning is made analog by pressing the arrow a part of the time
+(a quarter, a half ...); running needs a deliberate push to the rim, it stays until the knob comes well back, and while it lasts the turning is
+slower (and there is none for the first moment).  The gamepad icon of the menu cycles the three modes and remembers it for the program.
 
 Pointer sizes: the runtime was written for 32 bits.  The places where a pointer was stored in a `DWORD` are cast through `size_t` (clang
 refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into

@@ -7,8 +7,8 @@ import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.SurfaceTexture;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,9 +20,8 @@ import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import android.view.PixelCopy;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
+import android.view.Surface;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -59,6 +58,8 @@ public class PlayerActivity extends Activity
   private LinearLayout padButtons;
   private Controls3D ctl;
   private ImageView padToggle;
+  private ImageView fitToggle;
+  private boolean fitOn = true;				// a maximized window keeps the shape of the program (fit) instead of filling the screen
   private int ctlMode = 0;					// 0 = only the touch screen, 1 = the pad with the arrows, 2 = the controls of a 3D game
   private ImageView rightButton;
   private boolean rightMode = false;
@@ -114,8 +115,14 @@ public class PlayerActivity extends Activity
 
   // ---- the surface: the touch screen and the soft keyboard ----
 
-  private class PeterSurface extends SurfaceView
+  /**
+   * The picture of the program.  A TextureView is a part of the layout of the window like any other view (a SurfaceView is a layer of its own
+   * that the system places and scales, and on some phones it stayed in the old place after a rotation): when the view changes its size, the
+   * picture follows it.  The runtime writes the client area of the program to its buffer, and the view stretches the buffer to its own size.
+   */
+  private class PeterSurface extends TextureView implements TextureView.SurfaceTextureListener
   {
+    private Surface surf;
     private int button = 0;
     private float downX, downY;
     private long downTime;
@@ -126,7 +133,27 @@ public class PlayerActivity extends Activity
       super(c);
       setFocusable(true);
       setFocusableInTouchMode(true);
+      setOpaque(true);
+      setSurfaceTextureListener(this);
     }
+
+    public void onSurfaceTextureAvailable(SurfaceTexture st, int w, int h)
+    {
+      surf = new Surface(st);
+      if (!started) startProgram(surf);
+      else Native.surface(surf);
+    }
+
+    public void onSurfaceTextureSizeChanged(SurfaceTexture st, int w, int h) { }
+
+    public boolean onSurfaceTextureDestroyed(SurfaceTexture st)
+    {
+      if (started) Native.surface(null);
+      if (surf != null) { surf.release(); surf = null; }
+      return true;
+    }
+
+    public void onSurfaceTextureUpdated(SurfaceTexture st) { }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh)
     {
@@ -255,17 +282,6 @@ public class PlayerActivity extends Activity
     content.setBackgroundColor(Color.BLACK);
     fit = new FitLayout(this);
     surface = new PeterSurface(this);
-    surface.getHolder().setFormat(PixelFormat.RGBA_8888);
-    surface.getHolder().addCallback(new SurfaceHolder.Callback()
-    {
-      public void surfaceCreated(SurfaceHolder h) { if (started) Native.surface(h.getSurface()); }
-      public void surfaceChanged(SurfaceHolder h, int format, int w, int hh)
-      {
-        // w and hh are the size of the buffer, which is the client area of the program, not the size of the view
-        if (!started) startProgram(h);
-      }
-      public void surfaceDestroyed(SurfaceHolder h) { if (started) Native.surface(null); }
-    });
     fit.addView(surface, new FrameLayout.LayoutParams(-1, -1));
     content.addView(fit, new FrameLayout.LayoutParams(-1, -1));
     buildOverlay();
@@ -295,7 +311,7 @@ public class PlayerActivity extends Activity
     });
   }
 
-  private void startProgram(SurfaceHolder h)
+  private void startProgram(Surface sf)
   {
     started = true;
     DisplayMetrics m = new DisplayMetrics();
@@ -309,7 +325,9 @@ public class PlayerActivity extends Activity
     if (surfaceW <= 0) { surfaceW = surface.getWidth(); surfaceH = surface.getHeight(); }
     if (areaW <= 0) { areaW = m.widthPixels; areaH = m.heightPixels; }
     if (surfaceW <= 0) { surfaceW = areaW; surfaceH = areaH; }
-    Native.surface(h.getSurface());
+    Native.surface(sf);
+    int fitPref = Prefs.fit(this, program);
+    setFit(fitPref != 0);
     Native.areaSize(areaW, areaH);
     Native.viewSize(surfaceW, surfaceH);
     File exe = new File(program);
@@ -491,6 +509,16 @@ public class PlayerActivity extends Activity
       }
     });
     menuBar.addView(padToggle);
+    fitToggle = menuItem(R.drawable.ic_fit, new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        setFit(!fitOn);
+        Prefs.setFit(PlayerActivity.this, program, fitOn ? 1 : 0);
+        android.widget.Toast.makeText(PlayerActivity.this, fitOn ? R.string.screen_fit : R.string.screen_fill, android.widget.Toast.LENGTH_SHORT).show();
+      }
+    });
+    menuBar.addView(fitToggle);
     menuBar.addView(menuItem(R.drawable.ic_close, new View.OnClickListener()
     {
       public void onClick(View v)
@@ -504,6 +532,14 @@ public class PlayerActivity extends Activity
     overlay.addView(menuBar, bp);
     updateRight();
     setControls(Prefs.pad(this) ? 1 : 0);
+  }
+
+  /** A window that a program has maximized: fitted into the screen in the shape of the program, or filling the whole screen. */
+  private void setFit(boolean on)
+  {
+    fitOn = on;
+    if (started) Native.fitMode(on);
+    if (fitToggle != null) fitToggle.setImageResource(on ? R.drawable.ic_fit : R.drawable.ic_fill);
   }
 
   /** 0 = the touch screen only, 1 = the pad, 2 = the controls of a 3D game. */
@@ -527,6 +563,8 @@ public class PlayerActivity extends Activity
     {
       public void run()
       {
+        // a 3D game uses the whole screen (unless the user has chosen otherwise)
+        if (Prefs.fit(PlayerActivity.this, program) < 0 && fitOn) setFit(false);
         if (ctlMode == 2 || !Prefs.auto3d(PlayerActivity.this, program)) return;
         setControls(2);
         android.widget.Toast.makeText(PlayerActivity.this, R.string.hint_controls3d, android.widget.Toast.LENGTH_LONG).show();
@@ -624,7 +662,7 @@ public class PlayerActivity extends Activity
 
   void clientSize(final int w, final int h, final boolean full)
   {
-    ui.post(new Runnable() { public void run() { fit.set(w, h, full); surface.getHolder().setFixedSize(w, h); } });
+    ui.post(new Runnable() { public void run() { fit.set(w, h, full); } });
   }
 
   void title(final String t)
@@ -780,28 +818,18 @@ public class PlayerActivity extends Activity
 
   private void saveThumb()
   {
-    if (thumbSaved || thumbPath == null || Build.VERSION.SDK_INT < 24 || !started || surfaceW < 16 || surfaceH < 16) return;
-    if (!surface.getHolder().getSurface().isValid()) return;
+    if (thumbSaved || thumbPath == null || !started || surfaceW < 16 || surfaceH < 16) return;
+    if (!surface.isAvailable()) return;
     thumbSaved = true;
-    int w = 480, h = Math.max(16, 480 * surfaceH / surfaceW);
-    final Bitmap bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
     try
     {
-      PixelCopy.request(surface, bmp, new PixelCopy.OnPixelCopyFinishedListener()
-      {
-        public void onPixelCopyFinished(int result)
-        {
-          if (result != PixelCopy.SUCCESS) return;
-          try
-          {
-            File f = new File(thumbPath);
-            f.getParentFile().mkdirs();
-            FileOutputStream out = new FileOutputStream(f);
-            try { bmp.compress(Bitmap.CompressFormat.JPEG, 82, out); } finally { out.close(); }
-          }
-          catch (Throwable t) { }
-        }
-      }, ui);
+      int w = 480, h = Math.max(16, 480 * surfaceH / surfaceW);
+      Bitmap bmp = surface.getBitmap(Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888));
+      if (bmp == null) { thumbSaved = false; return; }
+      File f = new File(thumbPath);
+      f.getParentFile().mkdirs();
+      FileOutputStream out = new FileOutputStream(f);
+      try { bmp.compress(Bitmap.CompressFormat.JPEG, 82, out); } finally { out.close(); }
     }
     catch (Throwable t) { thumbSaved = false; }
   }

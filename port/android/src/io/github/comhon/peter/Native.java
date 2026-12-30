@@ -16,6 +16,7 @@ final class Native
   /** The size of the view (the picture) in pixels: the touches are scaled by it. */
   static native void viewSize(int w, int h);
   /** The size of the place for the view in pixels (the whole window): a program with a maximized window fills it. */
+  static native void fitMode(boolean fit);
   static native void areaSize(int w, int h);
   /** kind 0 down, 1 move, 2 up; the position in the view; button 1 = left, 2 = right. */
   static native void touch(int kind, float x, float y, int button);

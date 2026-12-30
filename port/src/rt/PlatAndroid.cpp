@@ -61,7 +61,7 @@ namespace
 		int a, b, c, d;
 		std::string s;
 	};
-	enum { EV_VIEW = 1, EV_TOUCH, EV_AKEY, EV_VKEY, EV_TEXT, EV_CLOSE, EV_ACTIVE, EV_WAKE, EV_AREA, EV_AIM, EV_MBTN };
+	enum { EV_VIEW = 1, EV_TOUCH, EV_AKEY, EV_VKEY, EV_TEXT, EV_CLOSE, EV_ACTIVE, EV_WAKE, EV_AREA, EV_AIM, EV_MBTN, EV_FIT };
 	std::deque<Ev>			Events;
 	bool					Active = true;
 
@@ -69,6 +69,8 @@ namespace
 	bool					Created = false;
 	int						WinW = 640, WinH = 480;		// the client area
 	bool					Maximized = false;
+	bool					FitMode = true;			// a maximized window keeps the size of the program (the picture is fitted into the screen), not the size of the screen
+	int						NormW = 0, NormH = 0;	// the size of the client area that the program has asked for (when it is not maximized)
 	std::vector<DWORD>		Screen;				// 0x00RRGGBB, rows from the top
 	std::vector<DWORD>		Frame;				// what is shown: the screen with the 3D picture and the controls
 	std::vector<DWORD>		Overlay;			// the picture of the 3D renderer
@@ -201,7 +203,11 @@ namespace
 	void ClientTarget(int* w, int* h)
 	{
 		int aw = AreaW > 0 ? AreaW : ViewW, ah = AreaH > 0 ? AreaH : ViewH;
-		if (Maximized && aw > 0 && ah > 0)
+		if (Maximized && FitMode)
+		{
+			if (NormW > 0 && NormH > 0) { *w = NormW; *h = NormH; }
+		}
+		else if (Maximized && aw > 0 && ah > 0)
 		{
 			// the display of a phone has more pixels than a program needs: the long side is at most 1600 pixels
 			int vw = aw, vh = ah;
@@ -225,10 +231,11 @@ namespace
 	void TellSize()
 	{
 		if (!Created || !MClientSize) return;
-		if (SentW == WinW && SentH == WinH && SentFull == Maximized) return;
-		SentW = WinW; SentH = WinH; SentFull = Maximized;
+		bool full = Maximized && !FitMode;
+		if (SentW == WinW && SentH == WinH && SentFull == full) return;
+		SentW = WinW; SentH = WinH; SentFull = full;
 		JNIEnv* env = Env();
-		if (env) env->CallStaticVoidMethod(BridgeClass, MClientSize, WinW, WinH, (jboolean)Maximized);
+		if (env) env->CallStaticVoidMethod(BridgeClass, MClientSize, WinW, WinH, (jboolean)full);
 	}
 
 	void PresentNow()
@@ -451,9 +458,24 @@ namespace
 			ViewW = e.a; ViewH = e.b;
 			Dirty = true;
 			break;
+		case EV_FIT:
+			FitMode = e.a != 0;
+			if (Maximized)
+			{
+				int w = WinW, h = WinH;
+				ClientTarget(&w, &h);
+				if (w != WinW || h != WinH)
+				{
+					Resize(w, h);
+					OnWinSize(0, 2);
+				}
+			}
+			TellSize();
+			Dirty = true;
+			break;
 		case EV_AREA:
 			AreaW = e.a; AreaH = e.b;
-			if (Maximized)
+			if (Maximized && !FitMode)
 			{
 				int w = WinW, h = WinH;
 				ClientTarget(&w, &h);
@@ -691,6 +713,7 @@ void PlatShowWindow(int state)
 	{
 	case PLAT_WIN_MAXIMIZE:
 		{
+			if (!Maximized) { NormW = WinW; NormH = WinH; }
 			Maximized = true;
 			int w = WinW, h = WinH;
 			ClientTarget(&w, &h);
@@ -717,7 +740,8 @@ void PlatSetClientSize(int width, int height)
 	// a window never gets bigger than the display (a program with a huge map asks for a huge window)
 	if (width > 4096) width = 4096;
 	if (height > 4096) height = 4096;
-	if (Maximized)
+	NormW = width; NormH = height;
+	if (Maximized && !FitMode)
 	{
 		Resize(WinW, WinH);			// the window keeps its size
 		return;
@@ -733,6 +757,7 @@ void PlatWindowRect(int* left, int* top, int* width, int* height)
 
 BOOL PlatSetFullScreen(BOOL full, int* width, int* height)
 {
+	if (full && !Maximized) { NormW = WinW; NormH = WinH; }
 	Maximized = (full != FALSE);
 	if (Maximized)
 	{
@@ -1220,6 +1245,13 @@ extern "C"
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_mouseButton(JNIEnv*, jclass, jint button, jboolean down)
 	{
 		Post(EV_MBTN, button, down ? 1 : 0);
+	}
+
+	// a maximized window: 1 = the program keeps its size and the picture is fitted into the screen, 0 = the window fills the screen
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_fitMode(JNIEnv*, jclass, jboolean fit)
+	{
+		FitMode = fit != JNI_FALSE;
+		Post(EV_FIT, fit ? 1 : 0);
 	}
 
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_areaSize(JNIEnv*, jclass, jint w, jint h)

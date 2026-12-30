@@ -5,6 +5,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
@@ -38,6 +41,23 @@ final class Controls3D extends View
   private float baseX, baseY, knobX, knobY, homeX, homeY;
   private int stickPointer = -1;
   private boolean kUp, kDown, kLeft, kRight, kRun;
+  private float stickNx, stickNy, stickLen;			// the position of the knob: -1 .. 1 of the radius
+  private boolean runLatched;
+  private long runSince;
+  private int phase;
+  private final Handler handler = new Handler(Looper.getMainLooper());
+  private boolean ticking;
+  private final Runnable tick = new Runnable()
+  {
+    public void run()
+    {
+      ticking = false;
+      if (stickPointer < 0) return;
+      applyStick();
+      ticking = true;
+      handler.postDelayed(this, 20);
+    }
+  };
 
   // the look
   private final float[] lastX = new float[16], lastY = new float[16];
@@ -105,6 +125,8 @@ final class Controls3D extends View
     baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
     for (int i = 0; i < looking.length; i++) looking[i] = false;
     for (Btn b : btns) b.pointer = -1;
+    runLatched = false; stickNx = stickNy = stickLen = 0;
+    handler.removeCallbacks(tick); ticking = false;
     invalidate();
   }
 
@@ -156,9 +178,37 @@ final class Controls3D extends View
     float len = (float)Math.sqrt(dx * dx + dy * dy);
     if (len > stickR) { dx = dx * stickR / len; dy = dy * stickR / len; len = stickR; }
     knobX = baseX + dx; knobY = baseY + dy;
-    float nx = dx / stickR, ny = dy / stickR;
-    boolean left = nx < -0.33f, right = nx > 0.33f, up = ny < -0.33f, down = ny > 0.33f;
-    setKeys(up, down, left, right, len > stickR * 0.93f);
+    stickNx = dx / stickR; stickNy = dy / stickR; stickLen = len / stickR;
+
+    // Running needs a deliberate push to the rim, mostly forward; it stays until the knob comes well back (no flicker at the rim).
+    boolean wantRun = runLatched ? (stickLen > 0.72f && stickNy < -0.3f) : (stickLen > 0.93f && stickNy < -0.55f);
+    if (wantRun != runLatched) { runLatched = wantRun; if (wantRun) runSince = SystemClock.uptimeMillis(); }
+    applyStick();
+    if (!ticking) { ticking = true; handler.postDelayed(tick, 20); }
+  }
+
+  /**
+   * The keys that the stick gives now.  The game knows only the keys, so the turning is made analog by pressing the arrow a part of the
+   * time (4 steps of 20 ms): half way is half the speed.  While the ant runs the turning is slower still, and for a moment after the start
+   * of the run there is none, so that the ant does not swing from side to side when it starts to run.
+   */
+  private void applyStick()
+  {
+    phase = (phase + 1) & 3;
+    boolean up = stickNy < (kUp ? -0.15f : -0.25f);
+    boolean down = stickNy > (kDown ? 0.15f : 0.25f);
+    float ax = Math.abs(stickNx);
+    float duty = (ax - 0.18f) / 0.72f;
+    if (duty < 0) duty = 0;
+    if (duty > 1) duty = 1;
+    if (runLatched)
+    {
+      if (SystemClock.uptimeMillis() - runSince < 350) duty = 0;
+      else if (duty > 0.5f) duty = 0.5f;
+    }
+    int steps = (int)Math.ceil(duty * 4 - 0.001f);			// 0 .. 4
+    boolean turn = phase < steps;
+    setKeys(up, down, turn && stickNx < 0, turn && stickNx > 0, runLatched);
   }
 
   @Override public boolean onTouchEvent(MotionEvent e)
@@ -222,6 +272,8 @@ final class Controls3D extends View
       if (id == stickPointer)
       {
         stickPointer = -1;
+        runLatched = false; stickNx = stickNy = stickLen = 0;
+        handler.removeCallbacks(tick); ticking = false;
         setKeys(false, false, false, false, false);
         baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
       }

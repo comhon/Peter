@@ -70,4 +70,6 @@
     <string name="crash_share">Share report</string>
     <string name="crash_dismiss">Dismiss</string>
     <string name="hint_controls3d">3D controls: the stick walks, dragging looks around, Fire shoots. The gamepad icon in the menu changes them.</string>
+    <string name="screen_fit">The picture keeps the shape of the program</string>
+    <string name="screen_fill">The picture fills the screen</string>
 </resources>

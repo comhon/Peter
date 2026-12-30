@@ -458,6 +458,7 @@ int _fastcall SoundWriteBuf(SOUNDCHAN* snd, short* dst, int num)
 	if (snd->Sound.Stereo()) typ |= SOUNDSTEREO;
 
 // rozlišení typu zvuku
+#ifdef PET_WIN32_ORIGINAL
 	switch (typ)
 	{
 	case SOUND8BIT | SOUNDMONO:
@@ -594,6 +595,60 @@ int _fastcall SoundWriteBuf(SOUNDCHAN* snd, short* dst, int num)
 	default:
 		ASSERTERROR;
 	}
+#else
+	// The original takes the nearest sample (Round(offset)).  A sound that is played at another rate than the mixer has (a 11 kHz sound in the
+	// 22 kHz mixer, a slowed sound ...) then sounds harsh, like crackling: every sample is repeated a few times.  Here the sample is
+	// interpolated between its two neighbours.
+	{
+		int bps = (typ & SOUND16BIT) ? 2 : 1;			// bytes of a sample
+		int chn = (typ & SOUNDSTEREO) ? 2 : 1;			// channels
+		int frame = bps * chn;							// bytes of a sample of all channels
+
+		for (; num > 0 && offset >= 0; num--)
+		{
+			int fi = (int)(offset / frame);
+			int o0 = fi * frame;
+			if (o0 + frame > n) break;
+
+			int f = (int)((offset - o0) * 256 / frame);
+			int o1 = o0 + frame;
+			if (o1 + frame > n) o1 = o0;
+
+			int l0, l1, r0, r1;
+			if (bps == 1)
+			{
+				l0 = ((int)src[o0] - 128) * 256;
+				l1 = ((int)src[o1] - 128) * 256;
+				if (chn == 2) { r0 = ((int)src[o0 + 1] - 128) * 256; r1 = ((int)src[o1 + 1] - 128) * 256; }
+				else { r0 = l0; r1 = l1; }
+			}
+			else
+			{
+				l0 = *(short*)(src + o0);
+				l1 = *(short*)(src + o1);
+				if (chn == 2) { r0 = *(short*)(src + o0 + 2); r1 = *(short*)(src + o1 + 2); }
+				else { r0 = l0; r1 = l1; }
+			}
+
+			int lv = l0 + (((l1 - l0) * f) >> 8);
+			int rv = r0 + (((r1 - r0) * f) >> 8);
+
+			int data = Round(lv * left) + dst[0];
+			if (data > MAXDATA) data = MAXDATA;
+			if (data < -MAXDATA) data = -MAXDATA;
+			dst[0] = (short)data;
+
+			data = Round(rv * right) + dst[1];
+			if (data > MAXDATA) data = MAXDATA;
+			if (data < -MAXDATA) data = -MAXDATA;
+			dst[1] = (short)data;
+
+			dst += 2;
+			result++;
+			offset += speedB;
+		}
+	}
+#endif
 
 	snd->Offset = offset;
 	return result;
