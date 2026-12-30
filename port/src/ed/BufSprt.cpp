@@ -171,7 +171,7 @@ bool CSprite::CopyWrite()
 {
 // úschova ukazatelù
 	SPRITEDATA* olddata = pData;		// adresa starých dat
-	long* refer = &(olddata->Refer);	// poèet referencí
+	LONG* refer = &(olddata->Refer);	// poèet referencí
 
 // test, zda je nutné pøivlastnìní
 	if (*refer > 1)					// je nìjaký jiný majitel?

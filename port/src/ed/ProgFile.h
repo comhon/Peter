@@ -9,20 +9,20 @@
 // index datového bloku (32 B)
 
 typedef struct PETINDEX_ {
-	long				Delka;		// (4) délka datového bloku (bajtù)
-	long				Pocet;		// (4) poèet položek v datovém bloku
+	LONG				Delka;		// (4) délka datového bloku (bajtù)
+	LONG				Pocet;		// (4) poèet položek v datovém bloku
 	char				Jmeno[8];	// (8) jméno datového bloku (8 znakù)
-	long				Verze;		// (4) doplòující informace 1 (= 0) (verze)
+	LONG				Verze;		// (4) doplòující informace 1 (= 0) (verze)
 									//		obrázky:	1=je komprimace
 									//		ikony	:	1=je komprimace
 									//		sprajty:	1=je komprimace
 									//		texty:		1=je vícejazyèná verze
 									//					0=je jeden jazyk UNICODE
-	long				Extra2;		// (4) doplòující informace 2 (= 0)
+	LONG				Extra2;		// (4) doplòující informace 2 (= 0)
 									//		texty:		poèet jazykù
 									//		import:		licenèní èíslo uživatele
-	long				Extra3;		// (4) doplòující informace 3 (= 0)
-	long				Extra4;		// (4) doplòující informace 4 (= 0)
+	LONG				Extra3;		// (4) doplòující informace 3 (= 0)
+	LONG				Extra4;		// (4) doplòující informace 4 (= 0)
 } PETINDEX;
 
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -30,7 +30,7 @@ typedef struct PETINDEX_ {
 // jako 1. text ukládán fiktivní jazyk s prázdnými texty a LangID = 0
 // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
-#define	SIZEOFPETINDEX	(6*sizeof(long) + 8*sizeof(char))	// velikost indexu
+#define	SIZEOFPETINDEX	(6*sizeof(LONG) + 8*sizeof(char))	// velikost indexu
 
 
 /////////////////////////////////////////////////////////////////////////////
@@ -43,8 +43,8 @@ typedef struct PETHEAD_ {
 	BYTE				Verze;			// (1) verze souboru = 1
 	WORD				Editor;			// (2) verze editoru v tisícinách
 	WORD				Param;			// (2) parametry = 0
-	long				Data;			// (4) offset zaèátku dat od zaèátku záhlaví (= délka záhlaví)
-	long				Pocet;			// (4) poèet datových blokù
+	LONG				Data;			// (4) offset zaèátku dat od zaèátku záhlaví (= délka záhlaví)
+	LONG				Pocet;			// (4) poèet datových blokù
 	PETINDEX			pi[NUMOFINDEX];	// tabulka indexù
 #define	piImport		pi[BufIntID]	// 0: (32) blok "IMPORT  " - import interních prvkù (seznam ASCIIZ jmen)
 #define	piClass			pi[BufClsID]	// 1: (32) blok "CLASS   " - tøídy
@@ -64,28 +64,28 @@ typedef struct PETHEAD_ {
 #define	piPalette		pi[BufPalID]	// 15: (32) blok "PALETTE " - palety ve formátu BMP
 } PETHEAD;
 
-#define SIZEOFPETHEAD (3*sizeof(char) + sizeof(BYTE) + 2*sizeof(WORD) + 2*sizeof(long))	// základní velikost záhlaví (bez indexù)
+#define SIZEOFPETHEAD (3*sizeof(char) + sizeof(BYTE) + 2*sizeof(WORD) + 2*sizeof(LONG))	// základní velikost záhlaví (bez indexù)
 
 /////////////////////////////////////////////////////////////////////////////
 // položka programu v souboru (32 B) - používá se i pro clipboard
  
 typedef struct PETPROG_ {
-	long			Param;			// (4) parametry
+	LONG			Param;			// (4) parametry
 
-	long			RefBlok;		// (4) blok s deklarací (-1 = není)
-	long			RefIndex;		// (4) index s deklarací (-1 = není)
+	LONG			RefBlok;		// (4) blok s deklarací (-1 = není)
+	LONG			RefIndex;		// (4) index s deklarací (-1 = není)
 									//		pro clipboard délka jména v bajtech
-	long			DatBlok;		// (4) blok s daty (-1 = není)
-	long			DatIndex;		// (4) index s daty (-1 = není)
+	LONG			DatBlok;		// (4) blok s daty (-1 = není)
+	LONG			DatIndex;		// (4) index s daty (-1 = není)
 									//		pro clipboard délka dat v bajtech
-	long			Icon;			// (4) ikona (-1 = implicitní)
+	LONG			Icon;			// (4) ikona (-1 = implicitní)
 									//		pro clipboard délka dat ikony v bajtech
-	long			Name;			// (4) text jména (-1 = implicitní)
+	LONG			Name;			// (4) text jména (-1 = implicitní)
 									//		pro clipboard délka jména v bajtech
-	long			Func;			// (4) èíslo funkce pro loader a clipboard (èíslováno od 0)
+	LONG			Func;			// (4) èíslo funkce pro loader a clipboard (èíslováno od 0)
 } PETPROG;
 
-#define SIZEOFPETPROG (8*sizeof(long))	// velikost položky programu
+#define SIZEOFPETPROG (8*sizeof(LONG))	// velikost položky programu
 
 // parametry:
 #define PETPROG_CHILDS	0x0001		// pøíznak, že jsou potomci
@@ -102,12 +102,12 @@ typedef struct PETPROG_ {
 // položka plochy v souboru (prvek plochy je stejný jako pro CMap)
 
 typedef struct MAPPROG_ {
-	long			Width;			// (4) šíøka plochy (ikon)
-	long			Height;			// (4) výška plochy (ikon)
+	LONG			Width;			// (4) šíøka plochy (ikon)
+	LONG			Height;			// (4) výška plochy (ikon)
 	MAPITEM			Data[1];		// položky plochy
 } MAPPROG;
 
-#define SIZEOFMAPPROG (2*sizeof(long))
+#define SIZEOFMAPPROG (2*sizeof(LONG))
 
 extern	IMAGE_SECTION_HEADER	PetProgHeader;
 
@@ -115,51 +115,51 @@ extern	IMAGE_SECTION_HEADER	PetProgHeader;
 // popisovaè jazyku textu - jen pro vícejazyènou verzi
 
 typedef struct TEXTPROG_ {
-	long			LangID;			// (4) identifikátor jazyku (0=fiktivní jazyk pro starší verze)
-	long			CodePage;		// (4) kódová stránka jazyku (0=UNICODE)
+	LONG			LangID;			// (4) identifikátor jazyku (0=fiktivní jazyk pro starší verze)
+	LONG			CodePage;		// (4) kódová stránka jazyku (0=UNICODE)
 } TEXTPROG;
 
-#define SIZEOFTEXTPROG (2*sizeof(long))
+#define SIZEOFTEXTPROG (2*sizeof(LONG))
 
 /////////////////////////////////////////////////////////////////////////////
 // položka obrázku v souboru
 
 typedef struct PICPROG_ {
-	long			Width;		// šíøka obrázku v bodech
-	long			Height;		// výška obrázku v bodech
+	LONG			Width;		// šíøka obrázku v bodech
+	LONG			Height;		// výška obrázku v bodech
 	BYTE			Data[1];	// data 
 								//		mód komprimace:		(4) délka komprimovaných dat
 								//							(x) zkomprimovaná data
 } PICPROG;							
 
-#define SIZEOFPICPROG (2*sizeof(long))
+#define SIZEOFPICPROG (2*sizeof(LONG))
 
 
 /////////////////////////////////////////////////////////////////////////////
 // položka sprajtu v souboru 
 
 typedef struct SPRITEPROG_ {
-	long			Faze;			// (4) poèet fází celkem
-	long			Smer;			// (4) poèet smìrù
-	long			Klid;			// (4) z toho poèet klidových fází
+	LONG			Faze;			// (4) poèet fází celkem
+	LONG			Smer;			// (4) poèet smìrù
+	LONG			Klid;			// (4) z toho poèet klidových fází
 	WORD			Width;			// (2) šíøka obrázku
 	WORD			Height;			// (2) výška obrázku
-	long			Delay;			// (4) prodleva mezi dvìma fázemi (milisekund)
-	long			Level;			// (4) hladina k pøekreslování
+	LONG			Delay;			// (4) prodleva mezi dvìma fázemi (milisekund)
+	LONG			Level;			// (4) hladina k pøekreslování
 	double			Kroku;			// (8) poèet fází na jednotkovou vzdálenost (0 = ihned)
 	BYTE			Data[1];		// data - obrázky sprajtu (poøadí: fáze, smìr)
 									//		každý obrázek v módu komprimace:	(4) délka komprimovaných dat
 									//											(x) zkomprimovaná data
 } SPRITEPROG;
 
-#define SIZEOFSPRITEPROG (5*sizeof(long) + 2*sizeof(WORD) + sizeof(double))
+#define SIZEOFSPRITEPROG (5*sizeof(LONG) + 2*sizeof(WORD) + sizeof(double))
 
 
 /////////////////////////////////////////////////////////////////////////////
 // položka zvuku v souboru
 
 typedef struct SOUNDPROG_ {
-	long	Size;				// (4) velikost dat (bajtù) - vèetnì pøípadného záhlaví WAVEFORMATEX
+	LONG	Size;				// (4) velikost dat (bajtù) - vèetnì pøípadného záhlaví WAVEFORMATEX
 	DWORD	Samples;			// (4) vzorkovací kmitoèet
 	WORD	Format;				// (2) formát dat (1 = PCM)
 								//		pro jiný formát než PCM je na zaèátku dat popisovaè
@@ -172,7 +172,7 @@ typedef struct SOUNDPROG_ {
 
 #define SIZEOFWAVEFORMATEX 18	// velikost záhlaví WAVEFORMATEX
 
-#define SIZEOFSOUNDPROG (sizeof(long) + sizeof(DWORD) + sizeof(WORD) + 2*sizeof(BYTE))
+#define SIZEOFSOUNDPROG (sizeof(LONG) + sizeof(DWORD) + sizeof(WORD) + 2*sizeof(BYTE))
 
 /////////////////////////////////////////////////////////////////////////////
 // buffer programu

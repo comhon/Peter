@@ -145,7 +145,7 @@ bool CSound::CopyWrite()
 {
 // úschova ukazatelù
 	SOUNDDATA* olddata = pData;			// adresa starých dat
-	long* refer = &(olddata->Refer);	// poèet referencí
+	LONG* refer = &(olddata->Refer);	// poèet referencí
 
 // test, zda je nutné pøivlastnìní
 	if (*refer > 1)						// je nìjaký jiný majitel?
@@ -362,7 +362,7 @@ bool CSound::LoadFile(CText jmeno)
 	}
 
 // pøíprava velikosti dat
-	if (size > (long)dat->nDataSize) size = dat->nDataSize;
+	if (size > (LONG)dat->nDataSize) size = dat->nDataSize;
 	if (size < 0) size = 0;
 
 // parametry formátu dat souboru

@@ -128,7 +128,7 @@ struct PAGE_
 	PAGE*		NextPage;				// adresa další stránky (NULL=konec)
 	PAGE*		PrevPage;				// adresa pøedešlé stránky (NULL=zaèátek)
 	MODUL*		Modul;					// adresa popisovaèe modulu
-	long		Used;					// èítaè použitých položek
+	LONG		Used;					// èítaè použitých položek
 };
 
 // struktura popisovaèe modulu
@@ -136,14 +136,14 @@ struct MODUL_
 {
 	ITEM*		FreeItem;				// adresa volného prvku (NULL=není)
 	PAGE*		ResPage;				// rezervní stránka (NULL=není)
-	long		Size;					// velikost datové položky
+	LONG		Size;					// velikost datové položky
 };
 
 // struktura regionu - velikost REGSIZE
 struct REGION_
 {
-	long		Used;					// èítaè použitých stránek
-	long		res[3];					// rezerva pro zarovnání na velikost popisovaèe stránky
+	LONG		Used;					// èítaè použitých stránek
+	LONG		res[3];					// rezerva pro zarovnání na velikost popisovaèe stránky
 	PAGE		Pages[DATAPAGES];		// popisovaèe stránek
 	DATA		Data[DATAPAGES];		// data (datové stránky)
 };
@@ -778,7 +778,7 @@ void MemTerm()
 
 #if defined(_MT) && defined(_M_IX86)
 
-void _fastcall LongIncrement(long* num)
+void _fastcall LongIncrement(LONG* num)
 {
 	_asm 
 	{
@@ -795,7 +795,7 @@ void _fastcall LongIncrement(long* num)
 #if defined(_MT) && defined(_M_IX86)
 #pragma warning ( disable: 4035)
 
-BOOL _fastcall LongDecrement(long* num)
+BOOL _fastcall LongDecrement(LONG* num)
 {
 	_asm 
 	{

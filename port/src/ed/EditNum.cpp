@@ -196,7 +196,7 @@ void SelectAll()
 void Delete()
 {
 // zjištìní oznaèeného úseku textu
-	long int start, end;
+	LONG start, end;
 	::SendMessage(EditNumWnd, EM_GETSEL, (WPARAM)&start, (WPARAM)&end);
 
 // není-li nic oznaèeno, ruší se znak za kurzorem (podhození klávesy DELETE)
@@ -262,7 +262,7 @@ void UpdateClipboard()
 
 	if ((FocusBuf == BufEdiID) && (EditMode == BufNumID))
 	{
-		long int start, end;
+		LONG start, end;
 		::SendMessage(EditNumWnd, EM_GETSEL, (WPARAM)&start, (WPARAM)&end);
 		BOOL enable = (end != start);
 		int len = ::GetWindowTextLength(EditNumWnd);

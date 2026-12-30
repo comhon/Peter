@@ -12,20 +12,20 @@
 
 typedef struct SOUNDDATA_
 {
-	long	Refer;					// (4) èítaè referencí
-	long	Size;					// (4) velikost dat (bajtù)	- vèetnì pøípadného popisovaèe WAVEFORMATEX
-	long	Samples;				// (4) vzorkovací kmitoèet - vzorkù za sekundu
+	LONG	Refer;					// (4) èítaè referencí
+	LONG	Size;					// (4) velikost dat (bajtù)	- vèetnì pøípadného popisovaèe WAVEFORMATEX
+	LONG	Samples;				// (4) vzorkovací kmitoèet - vzorkù za sekundu
 									//		(pro PCM jsou jen hodnoty 11025/22050/44100)
-	long	Format;					// (4) formát dat (1 = PCM, pro jiný formát je na zaèátku dat záhlaví WAVEFORMATEX)
-	long	Channels;				// (4) poèet kanálù (pro PCM jsou jen hodnoty 1 = mono, 2 = stereo)
-	long	Bits;					// (4) poèet bitù na vzorek kanálu (pro PCM jsou jen hodnoty 8 nebo 16)
-	long	SizeHead;				// (4) velikost záhlaví WAVEFORMATEX na zaèátku dat (pro PCM je = 0)
+	LONG	Format;					// (4) formát dat (1 = PCM, pro jiný formát je na zaèátku dat záhlaví WAVEFORMATEX)
+	LONG	Channels;				// (4) poèet kanálù (pro PCM jsou jen hodnoty 1 = mono, 2 = stereo)
+	LONG	Bits;					// (4) poèet bitù na vzorek kanálu (pro PCM jsou jen hodnoty 8 nebo 16)
+	LONG	SizeHead;				// (4) velikost záhlaví WAVEFORMATEX na zaèátku dat (pro PCM je = 0)
 	BYTE*	Data;					// (4) ukazatel na data (s pøípadným popisovaèem WAVEFORMATEX na zaèátku)
 
 } SOUNDDATA;
 
 // velikost položky dat zvuku (bez dat)
-#define SIZEOFSOUNDDATA	(7*sizeof(long) + sizeof(BYTE*))
+#define SIZEOFSOUNDDATA	(7*sizeof(LONG) + sizeof(BYTE*))
 
 extern SOUNDDATA EmptySoundData;			// data prázdného zvuku
 extern	const CSound		EmptySound;		// prázdný zvuk

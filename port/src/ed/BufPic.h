@@ -14,13 +14,13 @@
 
 typedef struct PICTUREDATA_
 {
-	long	Refer;					// (4) èítaè referencí na obrázek
-	long	Width;					// (4) šíøka obrázku v bodech
-	long	Height;					// (4) výška obrázku v linkách
-	long	Param;					// (4) parametry (prùhlednost, komprese)
-	long	Res1;					// (4) ... pro zarovnání
-	long	Res2;					// (4) ... pro zarovnání
-	long	Res3;					// (4) ... pro zarovnání
+	LONG	Refer;					// (4) èítaè referencí na obrázek
+	LONG	Width;					// (4) šíøka obrázku v bodech
+	LONG	Height;					// (4) výška obrázku v linkách
+	LONG	Param;					// (4) parametry (prùhlednost, komprese)
+	LONG	Res1;					// (4) ... pro zarovnání
+	LONG	Res2;					// (4) ... pro zarovnání
+	LONG	Res3;					// (4) ... pro zarovnání
 	BYTE*	Data;					// (4) ukazatel na data (velikost Width*Height)
 } PICTUREDATA;
 
@@ -34,7 +34,7 @@ typedef struct PICTUREDATA_
 //	PicParamComp,			// komprimovaná data
 //};
 
-#define SIZEOFPICTUREDATA	(7*sizeof(long) + sizeof(BYTE*))
+#define SIZEOFPICTUREDATA	(7*sizeof(LONG) + sizeof(BYTE*))
 
 extern PICTUREDATA EmptyPictureData;	// data prázdného obrázku (velikost ICONSIZE)
 extern	const CPicture	EmptyPicture;	// prázdný obrázek

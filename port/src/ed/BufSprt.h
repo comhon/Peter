@@ -23,17 +23,17 @@
 
 typedef struct SPRITEDATA_
 {
-	long		Refer;				// (4) èítaè referencí na sprajt
-	long		Faze;				// (4) poèet fází celkem
-	long		Smer;				// (4) poèet smìrù
-	long		Klid;				// (4) z toho poèet klidových fází
-	long		Delay;				// (4) prodleva mezi dvìma fázemi (v milisekundách)
-	long		Level;				// (4) hladina k pøekreslování (0=pøedmìty)
+	LONG		Refer;				// (4) èítaè referencí na sprajt
+	LONG		Faze;				// (4) poèet fází celkem
+	LONG		Smer;				// (4) poèet smìrù
+	LONG		Klid;				// (4) z toho poèet klidových fází
+	LONG		Delay;				// (4) prodleva mezi dvìma fázemi (v milisekundách)
+	LONG		Level;				// (4) hladina k pøekreslování (0=pøedmìty)
 	double		Kroku;				// (8) poèet fází na jednotkovou vzdálenost (0=sleduje ihned)
 	CPicture	Data[1];			// obrázky sprajtu (v poøadí fáze/smìr)
 } SPRITEDATA;
 
-#define SIZEOFSPRITEDATA	(6*sizeof(long) + sizeof(double)) // velikost položky dat sprajtu (bez dat)
+#define SIZEOFSPRITEDATA	(6*sizeof(LONG) + sizeof(double)) // velikost položky dat sprajtu (bez dat)
 
 /////////////////////////////////////////////////////////////////////////////
 // popisovaè sprajtu v souboru (40 B)
@@ -41,13 +41,13 @@ typedef struct SPRITEDATA_
 typedef struct SPRITEFILE_
 {
 	char	Ident[4];				// (4) identifikátor (= "PSPR")
-	long	Faze;					// (4) poèet fází celkem
-	long	Smer;					// (4) poèet smìrù
-	long	Klid;					// (4) z toho poèet klidových fází
+	LONG	Faze;					// (4) poèet fází celkem
+	LONG	Smer;					// (4) poèet smìrù
+	LONG	Klid;					// (4) z toho poèet klidových fází
 	WORD	Width;					// (2) šíøka obrázku (max. 32768)
 	WORD	Height;					// (2) výška obrázku (max. 32768)
-	long	Delay;					// (4) prodleva mezi fázemi v milisekundách
-	long	Level;					// (4) hladina k vykreslování (0=pøedmìty)
+	LONG	Delay;					// (4) prodleva mezi fázemi v milisekundách
+	LONG	Level;					// (4) hladina k vykreslování (0=pøedmìty)
 	double	Kroku;					// (8) poèet fází na jednotkovou vzdálenost (0=ihned)
 	short	Colors;					// (2) poèet palet v tabulce
 	short	Format;					// (2) formát dat a parametry
@@ -60,7 +60,7 @@ typedef struct SPRITEFILE_
 // V komprimovaném formátu následuje za tabulkou palet dvojslovo=velikost zkomprimovaných
 // dat obrázkù (komprimováno vše najednou), následují zkomprimovaná data obrázkù
 
-#define SIZEOFSPRITEFILE (4*sizeof(char) + 5*sizeof(long) + 2*sizeof(short) + 2*sizeof(WORD) + sizeof(double))
+#define SIZEOFSPRITEFILE (4*sizeof(char) + 5*sizeof(LONG) + 2*sizeof(short) + 2*sizeof(WORD) + sizeof(double))
 
 /////////////////////////////////////////////////////////////////////////////
 // inicializaèní prázdný sprajt (modifikuje se poèet referencí!)

@@ -181,7 +181,7 @@ bool CIcon::CopyWrite()
 {
 // úschova ukazatelù
 	ICONDATA* olddata = pData;		// adresa starých dat
-	long* refer = &(olddata->Refer);// poèet referencí
+	LONG* refer = &(olddata->Refer);// poèet referencí
 
 // test, zda je nutné pøivlastnìní
 	if (*refer > 1)					// je nìjaký jiný majitel?
@@ -191,7 +191,7 @@ bool CIcon::CopyWrite()
 		int size = olddata->Size;
 		if (olddata->Param == PicParamComp)
 		{
-			size = *(long*)(olddata->Data) + 4;
+			size = *(LONG*)(olddata->Data) + 4;
 		}
 
 // vytvoøení nového bufferu
@@ -320,7 +320,7 @@ int CIcon::Comp() const
 // test, zda je ikona již komprimována
 	if (pData->Param == PicParamComp)
 	{
-		return *(long*)pData->Data;
+		return *(LONG*)pData->Data;
 	}
 
 // kontrola velikosti ikony
@@ -334,7 +334,7 @@ int CIcon::Comp() const
 // komprese dat
 	BYTE* olddata = pData->Data;
 	int newsize = Compress(newdata + 4, olddata, ICONSIZE, ICONWIDTH);
-	*(long*)newdata = newsize;
+	*(LONG*)newdata = newsize;
 
 // vytvoøení bufferu se správnou velikostí (MemSize() by blok nezmenšil)
 	BYTE* newdata2 = (BYTE*)MemGet(newsize + 4);
@@ -419,7 +419,7 @@ bool CIcon::CompCopy(BYTE* src)
 {
 // úschova parametrù
 	int datasize = pData->Size;
-	int size = *(long*)src + 4;
+	int size = *(LONG*)src + 4;
 
 // vytvoøení nového bufferu
 	if (!New(size)) return false;

@@ -120,12 +120,12 @@ int AddText(int inx)
 		txt = m_Text.MultiText(lan);
 
 // délka textu v bajtech
-		long len0 = txt.Length();
+		LONG len0 = txt.Length();
 
 // pøidání délky
-		BOOL ret = Add(&len0, sizeof(long));
+		BOOL ret = Add(&len0, sizeof(LONG));
 		if (!ret) return -1;
-		len += sizeof(long);
+		len += sizeof(LONG);
 
 // pøidání textu
 #ifdef _UNICODE
@@ -220,12 +220,12 @@ int AddProg(int bufID, int index, BOOL isfirst)
 		case BufEdiID:
 			{
 				ASSERT(BufProg[src->DatBlok].IsValid(inx));
-				long cnt;							// poèet prvkù
+				LONG cnt;							// poèet prvkù
 				int cntn = m_Num;					// úschova offsetu èítaèe
-				if (!Add(&cnt, sizeof(long))) return -1;// uložení èítaèe
+				if (!Add(&cnt, sizeof(LONG))) return -1;// uložení èítaèe
 				cnt = AddProg(src->DatBlok, inx, FALSE); // uložení lokální definice
 				if (cnt < 0) return -1;				// chyba pamìti
-				*(long*)(m_Buf + cntn) = cnt;		// poèet prvkù				
+				*(LONG*)(m_Buf + cntn) = cnt;		// poèet prvkù				
 			}
 			break;
 
@@ -245,8 +245,8 @@ int AddProg(int bufID, int index, BOOL isfirst)
 // logická promìnná
 		case BufLogID:
 			{
-				long log = Bool.Get(inx);
-				if (!Add(&log, sizeof(long))) return -1;
+				LONG log = Bool.Get(inx);
+				if (!Add(&log, sizeof(LONG))) return -1;
 			}
 			break;
 
@@ -260,12 +260,12 @@ int AddProg(int bufID, int index, BOOL isfirst)
 		case BufMapID:
 			{
 				m_Map = Map.Get(inx);
-				if (!Add(&m_Map.Data()->Width, sizeof(long))) return -1;
-				if (!Add(&m_Map.Data()->Height, sizeof(long))) return -1;
+				if (!Add(&m_Map.Data()->Width, sizeof(LONG))) return -1;
+				if (!Add(&m_Map.Data()->Height, sizeof(LONG))) return -1;
 
-				long reficon = 0;					// èítaè referencí ikon
+				LONG reficon = 0;					// èítaè referencí ikon
 				int nreficon = m_Num;				// offset referencí ikon
-				if (!Add(&reficon, sizeof(long))) return -1; // uložení èítaèe referencí
+				if (!Add(&reficon, sizeof(LONG))) return -1; // uložení èítaèe referencí
 
 				size = m_Map.Width() * m_Map.Height();	// poèet položek
 				CBufIndex bufinx;					// buffer mapování ikon
@@ -303,7 +303,7 @@ int AddProg(int bufID, int index, BOOL isfirst)
 						if (AddText(ref) < 0) return -1;	// (pro neplatný text se uloží prázdný text)
 					}
 				}
-				*(long*)(m_Buf + nreficon) = reficon; // nastavení poètu ikon
+				*(LONG*)(m_Buf + nreficon) = reficon; // nastavení poètu ikon
 
 				for (i = 0; i < size; i++)
 				{
@@ -313,7 +313,7 @@ int AddProg(int bufID, int index, BOOL isfirst)
 						icon = 0;					// náhradní ikona
 					}
 
-					if (!Add(&bufinx[icon], sizeof(long)) ||
+					if (!Add(&bufinx[icon], sizeof(LONG)) ||
 						!Add(&m_Map[i].Param, sizeof(DWORD))) return -1;
 				}
 			}
@@ -322,8 +322,8 @@ int AddProg(int bufID, int index, BOOL isfirst)
 // obrázek
 		case BufPicID:
 			m_Pic = Picture.Get(inx);
-			if (!Add(&m_Pic.Data()->Width,	sizeof(long))	||
-				!Add(&m_Pic.Data()->Height,	sizeof(long))	||
+			if (!Add(&m_Pic.Data()->Width,	sizeof(LONG))	||
+				!Add(&m_Pic.Data()->Height,	sizeof(LONG))	||
 				!m_Pic.DeComp()								||
 				!Add(m_Pic.DataData(),		m_Pic.Size())	) return -1;
 			break;
@@ -334,13 +334,13 @@ int AddProg(int bufID, int index, BOOL isfirst)
 				m_Sprite = Sprite.Get(inx);
 				SPRITEDATA* spritedata = m_Sprite.Data();
 				int num = spritedata->Faze * spritedata->Smer;
-				if (!Add(&spritedata->Faze,				sizeof(long))	||
-					!Add(&spritedata->Smer,				sizeof(long))	||
-					!Add(&spritedata->Klid,				sizeof(long))	||
+				if (!Add(&spritedata->Faze,				sizeof(LONG))	||
+					!Add(&spritedata->Smer,				sizeof(LONG))	||
+					!Add(&spritedata->Klid,				sizeof(LONG))	||
 					!Add(&m_Sprite[0].Data()->Width,	sizeof(WORD))	||
 					!Add(&m_Sprite[0].Data()->Height,	sizeof(WORD))	||
-					!Add(&spritedata->Delay,			sizeof(long))	||
-					!Add(&spritedata->Level,			sizeof(long))	||
+					!Add(&spritedata->Delay,			sizeof(LONG))	||
+					!Add(&spritedata->Level,			sizeof(LONG))	||
 					!Add(&spritedata->Kroku,			sizeof(double))	) return -1;
 				size = m_Sprite[0].Size();
 				for (int pic = 0; pic < num; pic++)
@@ -642,10 +642,10 @@ void GetText(int size)
 
 	for (int lan = 0; lan < JAZYKNUM; lan++)
 	{
-		if (size < sizeof(long)) return;
-		long len = *(long*)(m_Buf + m_Num);
-		m_Num += sizeof(long);
-		size -= sizeof(long);
+		if (size < sizeof(LONG)) return;
+		LONG len = *(LONG*)(m_Buf + m_Num);
+		m_Num += sizeof(LONG);
+		size -= sizeof(LONG);
 		if (len > size) len = size;
 
 		txt.Term();
@@ -1048,10 +1048,10 @@ int GetProg(int bufID, int prev, int num)
 // lokální funkce, funkce
 		case BufLocID:
 		case BufEdiID:
-			if (inx > sizeof(long))
+			if (inx > sizeof(LONG))
 			{
-				long cnt;					// poèet prvkù
-				Get(&cnt, sizeof(long));	// poèet prvkù
+				LONG cnt;					// poèet prvkù
+				Get(&cnt, sizeof(LONG));	// poèet prvkù
 				int locfirst = m_LocFirst;	// úschova výchozí položky hledání v lokálním bufferu
 				dst.DatIndex = GetProg(blok, BufProg[blok].First(), cnt); // naètení programu
 				m_LocFirst = locfirst;		// návrat výchozí položky hledání v lokálním bufferu
@@ -1105,10 +1105,10 @@ int GetProg(int bufID, int prev, int num)
 			
 // logická promìnná
 		case BufLogID:
-			if (inx >= sizeof(long))
+			if (inx >= sizeof(LONG))
 			{
-				long num;
-				Get(&num, sizeof(long));
+				LONG num;
+				Get(&num, sizeof(LONG));
 				dst.DatIndex = Bool.Add(num);
 			}
 			else
@@ -1146,13 +1146,13 @@ int GetProg(int bufID, int prev, int num)
 
 // plocha
 		case BufMapID:
-			inx -= 3*sizeof(long);
+			inx -= 3*sizeof(LONG);
 			if (inx >= 0)
 			{
-				long width, height, refs;
-				Get(&width, sizeof(long));
-				Get(&height, sizeof(long));
-				Get(&refs, sizeof(long));
+				LONG width, height, refs;
+				Get(&width, sizeof(LONG));
+				Get(&height, sizeof(LONG));
+				Get(&refs, sizeof(LONG));
 				dst.DatIndex = Map.New(width, height);
 				if (dst.DatIndex < 0)
 				{
@@ -1266,7 +1266,7 @@ int GetProg(int bufID, int prev, int num)
 
 				for (i = 0; i < size; i++)
 				{
-					Get(&map->Data[i].Icon, sizeof(long));
+					Get(&map->Data[i].Icon, sizeof(LONG));
 					if ((DWORD)map->Data[i].Icon < (DWORD)refs)
 					{
 						map->Data[i].Icon = bufinx[map->Data[i].Icon];
@@ -1297,12 +1297,12 @@ int GetProg(int bufID, int prev, int num)
 
 // obrázek
 		case BufPicID:
-			inx -= 2*sizeof(long);
+			inx -= 2*sizeof(LONG);
 			if (inx >= 0)
 			{
-				long width, height;
-				Get(&width, sizeof(long));
-				Get(&height, sizeof(long));
+				LONG width, height;
+				Get(&width, sizeof(LONG));
+				Get(&height, sizeof(LONG));
 				dst.DatIndex = Picture.New(width, height);
 				if (dst.DatIndex < 0)
 				{
@@ -1329,12 +1329,12 @@ int GetProg(int bufID, int prev, int num)
 
 // sprajt
 		case BufSprID:
-			inx -= 5*sizeof(long) + 2*sizeof(WORD) + sizeof(double);
+			inx -= 5*sizeof(LONG) + 2*sizeof(WORD) + sizeof(double);
 			if (inx >= 0)
 			{
-				long faze, smer;
-				Get(&faze, sizeof(long));
-				Get(&smer, sizeof(long));
+				LONG faze, smer;
+				Get(&faze, sizeof(LONG));
+				Get(&smer, sizeof(LONG));
 				int size = faze * smer;
 				dst.DatIndex = Sprite.New(faze, smer);
 				if (dst.DatIndex < 0)
@@ -1345,13 +1345,13 @@ int GetProg(int bufID, int prev, int num)
 					return -1;
 				}
 				SPRITEDATA* spr = Sprite[dst.DatIndex].Data();
-				Get(&spr->Klid, sizeof(long));
+				Get(&spr->Klid, sizeof(LONG));
 				WORD width;
 				Get(&width, sizeof(WORD));
 				WORD height;
 				Get(&height, sizeof(WORD));
-				Get(&spr->Delay, sizeof(long));
-				Get(&spr->Level, sizeof(long));
+				Get(&spr->Delay, sizeof(LONG));
+				Get(&spr->Level, sizeof(LONG));
 				Get(&spr->Kroku, sizeof(double));
 				int i = 0;
 				for (; size > 0; size--)

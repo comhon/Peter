@@ -205,7 +205,7 @@ int _fastcall CBufChar2::Add(const char* text, int len)
 		}
 		m_Data = data;
 	}
-	*(long*)(m_Data + m_Size) = len;
+	*(LONG*)(m_Data + m_Size) = len;
 	m_Size += 4;
 	MemCopy(m_Data + m_Size, text, len);
 	m_Size += len;
@@ -910,7 +910,7 @@ bool SaveAddMap(int map)
 		{
 
 // ikona k uložení
-			long icon = mapitem->Icon;
+			LONG icon = mapitem->Icon;
 			ASSERT(Icon.IsValid(icon));
 
 // uložení ikony
@@ -1249,7 +1249,7 @@ void SavePrg(CPetProg* prg, CBufProg* buf, CBufIndex* remap)
 					return;
 				}
 				SaveRemapMusic[inx0] = inx;
-				SaveMusicSize += SaveMusic[inx].Data()->Size + sizeof(long);
+				SaveMusicSize += SaveMusic[inx].Data()->Size + sizeof(LONG);
 			}
 			break;
 		}
@@ -1764,8 +1764,8 @@ void Save(BOOL mini, CText name, BOOL rel)
 			for (int i = 0; i < SaveMusic.Num(); i++) 
 			{ 
 				int s = SaveMusic[i].Size();
-				*(long*)dst = s;
-				dst += sizeof(long);
+				*(LONG*)dst = s;
+				dst += sizeof(LONG);
 				MemCopy(dst, SaveMusic[i].DataData(), s); 
 				dst += s;
 			};
@@ -1788,7 +1788,7 @@ void Save(BOOL mini, CText name, BOOL rel)
 	int newsize = (oldsize + 0x1ff) & ~0x1ff;
 
 // zarovnání na sektor
-	long n = newsize - oldsize;
+	LONG n = newsize - oldsize;
 	if (n > 0)
 	{
 		BYTE* dat = (BYTE*)MemGet(n);
@@ -2284,7 +2284,7 @@ BOOL FileLoadHead()
 		(FileHead->Ident[1] != 'E') ||
 		(FileHead->Ident[2] != 'T') ||
 		(FileHead->Verze != 1) ||
-		(FileHead->Data < (long)(RemapBlokNum * SIZEOFPETINDEX + SIZEOFPETHEAD)) ||
+		(FileHead->Data < (LONG)(RemapBlokNum * SIZEOFPETINDEX + SIZEOFPETHEAD)) ||
 		((DWORD)RemapBlokNum > 100)) return FALSE;
 
 // úschova verze souboru
@@ -2326,7 +2326,7 @@ int FileLoadIndex(const char* jmeno, int bufID, int itemsize)
 {
 // lokální promìnné
 	int i;										// ukazatel indexu bloku
-	long off = FileHead->Data + FileOffset;		// offset zaèátku bloku
+	LONG off = FileHead->Data + FileOffset;		// offset zaèátku bloku
 
 // prohledání tabulky popisovaèù datových blokù
 	for (i = 0; i < FileHead->Pocet; i++)
@@ -2538,7 +2538,7 @@ void FileLoadText()
 			for (; num > 0; num--)
 			{
 				if ((BYTE*)(data + 4) > DatEnd) break;
-				int len = *(long*)data;
+				int len = *(LONG*)data;
 				if (len < 0) len = 0;
 				data = data + 4 + len*nnn;
 			}
@@ -2550,7 +2550,7 @@ void FileLoadText()
 			for (; num > 0; num--)
 			{
 				if ((BYTE*)(data + 4) > DatEnd) break;
-				int len = *(long*)data;				// délka textu (znakù)
+				int len = *(LONG*)data;				// délka textu (znakù)
 				if (len < 0) len = 0;
 				data = data + 4;					// pøeskoèení délky
 
@@ -2644,7 +2644,7 @@ void FileLoadIcon()
 		if (DatVerze == 1)				// komprese
 		{
 			data1 = data0;
-			size = *(long*)data + 4;
+			size = *(LONG*)data + 4;
 			DeCompress(data1, data + 4, ICONSIZE, ICONWIDTH);
 		}
 
@@ -2668,7 +2668,7 @@ void FileLoadIcon()
 
 		if (DatVerze == 1)					// jsou komprimovaná data
 		{
-			size = *(long*)data + 4;		// velikost komprimovaných dat
+			size = *(LONG*)data + 4;		// velikost komprimovaných dat
 
 			if (KonvPalOK)
 			{
@@ -2833,13 +2833,13 @@ void FileLoadPic()
 		int size;
 		if (DatVerze == 1)
 		{
-			if ((data + sizeof(long)) > DatEnd)
+			if ((data + sizeof(LONG)) > DatEnd)
 			{
 				LoadError = TRUE;
 				return;
 			}
 
-			size = *(long*)data + sizeof(long);
+			size = *(LONG*)data + sizeof(LONG);
 
 			if ((size < 5) || ((data + size) > DatEnd))
 			{
@@ -2855,7 +2855,7 @@ void FileLoadPic()
 			{
 				BYTE* data0 = (BYTE*)MemGet(width*height);
 				if (data0 == NULL) return;
-				DeCompress(data0, data + sizeof(long), width*height, width);
+				DeCompress(data0, data + sizeof(LONG), width*height, width);
 				KonvCopy(Picture[*index].Data()->Data, data0, width*height);
 				MemFree(data0);
 			}
@@ -2968,14 +2968,14 @@ void FileLoadSprite()
 
 			if (DatVerze == 1)
 			{
-				if ((srcitem + sizeof(long)) > DatEnd)
+				if ((srcitem + sizeof(LONG)) > DatEnd)
 				{
 					LoadError = TRUE;
 					return;
 				}
 
-				s = *(long*)srcitem;
-				srcitem += sizeof(long);
+				s = *(LONG*)srcitem;
+				srcitem += sizeof(LONG);
 
 				if ((s <= 0) || ((srcitem + s) > DatEnd))
 				{
@@ -3148,15 +3148,15 @@ void FileLoadMusic()
 	{
 
 // kontrola velikosti dat
-		if ((data + sizeof(long)) > DatEnd)
+		if ((data + sizeof(LONG)) > DatEnd)
 		{
 			LoadError = TRUE;
 			return;
 		}
 
 // pøíprava délky hudby
-		int size = *(long*)data;
-		data += sizeof(long);
+		int size = *(LONG*)data;
+		data += sizeof(LONG);
 		if ((size < 0) || (data + size > DatEnd))
 		{
 			LoadError = TRUE;

@@ -124,8 +124,8 @@ const struct {
 	BYTE verze;				// (1) verze = 1
 	WORD Editor;			// (2) verze editoru v tisícinách
 	WORD Param;				// (2) parametry = 0
-	long data;				// (4) offset zaèátku dat od zaèátku záhlaví (= délka záhlaví)
-	long pocet;				// (4) poèet datových blokù
+	LONG data;				// (4) offset zaèátku dat od zaèátku záhlaví (= délka záhlaví)
+	LONG pocet;				// (4) poèet datových blokù
 } NewHead =
 {
 	'P', 'E', 'T',			// (3) identifikace = "PET"
@@ -1937,7 +1937,7 @@ void SelectOnDelete()
 // editace jména prvku
 	if (SelEditName)
 	{
-		long int start, end;
+		LONG start, end;
 		::SendMessage(SelEditNameWnd, EM_GETSEL, (WPARAM)&start, (WPARAM)&end);
 
 		if (start == end)

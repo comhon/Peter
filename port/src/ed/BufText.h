@@ -10,12 +10,12 @@
 
 typedef struct TEXTDATA_
 {
-	long	Refer;					// (4) èítaè referencí na textový øetìzec
-	long	Length;					// (4) délka øetìzce ve znacích (bez koncové 0)
+	LONG	Refer;					// (4) èítaè referencí na textový øetìzec
+	LONG	Length;					// (4) délka øetìzce ve znacích (bez koncové 0)
 	TCHAR	Data[1];				// (x*1 nebo x*2) textová data + koncová 0
 } TEXTDATA;
 
-#define SIZEOFTEXTDATA	(2*sizeof(long)) // velikost záhlaví datové položky (bez dat)
+#define SIZEOFTEXTDATA	(2*sizeof(LONG)) // velikost záhlaví datové položky (bez dat)
 
 extern TEXTDATA EmptyTextData;	// data prázdného øetìzce
 extern	const CText	EmptyText;	// prázdný øetìzec

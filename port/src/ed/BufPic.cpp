@@ -184,7 +184,7 @@ bool CPicture::CopyWrite()
 {
 // úschova ukazatelù
 	PICTUREDATA* olddata = pData;	// adresa starých dat
-	long* refer = &(olddata->Refer);// poèet referencí
+	LONG* refer = &(olddata->Refer);// poèet referencí
 
 // test, zda je nutné pøivlastnìní
 	if (*refer > 1)					// je nìjaký jiný majitel?
@@ -198,7 +198,7 @@ bool CPicture::CopyWrite()
 
 		if (olddata->Param == PicParamComp)
 		{
-			size = *(long*)(olddata->Data) + 4;
+			size = *(LONG*)(olddata->Data) + 4;
 			newdata = NewPictureData(size, 1);
 			if (newdata == NULL) return false;
 			newdata->Width = width;
@@ -1224,7 +1224,7 @@ int CPicture::Comp() const
 // test, zda je obrázek již komprimován
 	if (pData->Param == PicParamComp)
 	{
-		return *(long*)pData->Data;
+		return *(LONG*)pData->Data;
 	}
 
 // velikost dat obrázku
@@ -1237,7 +1237,7 @@ int CPicture::Comp() const
 // komprese dat
 	BYTE* olddata = pData->Data;
 	int newsize = Compress(newdata + 4, olddata, size, pData->Width);
-	*(long*)newdata = newsize;
+	*(LONG*)newdata = newsize;
 
 // vytvoøení bufferu se správnou velikostí (MemSize() by blok nezmenšil)
 	BYTE* newdata2 = (BYTE*)MemGet(newsize + 4);
@@ -1319,7 +1319,7 @@ bool CPicture::CompCopy(BYTE* src)
 // úschova parametrù
 	int width = pData->Width;
 	int height = pData->Height;
-	int size = *(long*)src + 4;
+	int size = *(LONG*)src + 4;
 
 // vytvoøení nového bufferu
 	if (!New(size, 1)) return false;

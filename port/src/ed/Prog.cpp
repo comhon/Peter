@@ -1371,7 +1371,7 @@ void ProgUpdateClipboard()
 // aktualizace voleb pøi editaci jména
 	if (EditName)
 	{
-		long int start, end;
+		LONG start, end;
 		::SendMessage(EditNameWnd, EM_GETSEL, (WPARAM)&start, (WPARAM)&end);
 		BOOL enable = (end != start);
 		int len = ::GetWindowTextLength(EditNameWnd);
@@ -5370,7 +5370,7 @@ void ProgOnDelete()
 // editace jména prvku
 	if (EditName)
 	{
-		long int start, end;
+		LONG start, end;
 		::SendMessage(EditNameWnd, EM_GETSEL, (WPARAM)&start, (WPARAM)&end);
 
 		if (start == end)

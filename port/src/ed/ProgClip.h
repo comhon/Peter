@@ -15,12 +15,12 @@ typedef struct CLIPHEAD_ {
 	BYTE				Verze;			// (1) verze = 1
 	WORD				Editor;			// (2) verze editoru v tisícinách
 	WORD				Param;			// (2) parametry = 0
-	long				Data;			// (4) offset zaèátku dat (= délka záhlaví)
-	long				Pocet;			// (4) poèet datových blokù = 1
+	LONG				Data;			// (4) offset zaèátku dat (= délka záhlaví)
+	LONG				Pocet;			// (4) poèet datových blokù = 1
 	PETINDEX			Clip;			// tabulka indexù
 } CLIPHEAD;
 
-#define SIZEOFCLIPHEAD (3*sizeof(char) + sizeof(BYTE) + 2*sizeof(WORD) + 2*sizeof(long) + SIZEOFPETINDEX)
+#define SIZEOFCLIPHEAD (3*sizeof(char) + sizeof(BYTE) + 2*sizeof(WORD) + 2*sizeof(LONG) + SIZEOFPETINDEX)
 
 namespace ProgClip
 {

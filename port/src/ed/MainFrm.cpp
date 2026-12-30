@@ -1902,7 +1902,7 @@ void AktPrevWindow()
 		{
 			wnd = ::GetNextWindow(wnd, GW_HWNDNEXT);
 			if (wnd == NULL) break;
-			long styl = ::GetWindowLong(wnd, GWL_STYLE);
+			LONG styl = ::GetWindowLong(wnd, GWL_STYLE);
 			if (styl != 0)
 			{
 				if ((styl & (WS_VISIBLE | WS_DISABLED | WS_OVERLAPPEDWINDOW | WS_POPUP | WS_CHILD)) == (WS_VISIBLE | WS_OVERLAPPEDWINDOW))

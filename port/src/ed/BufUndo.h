@@ -9,16 +9,16 @@
 typedef struct UNDOITEM_
 {
 	BOOL	Stop;					// (4) pøíznak konce záznamu operace
-	long	Oper;					// (4) provádìná operace
-	long	BufID;					// (4) ID bufferu, ve kterém se operace provádí
-	long	Index;					// (4) index položky, se kterou se operace provádí
-	long	DatBufID;				// (4) ID bufferu uschovaných dat (-1 = není)
-	long	DatIndex;				// (4) index uschovaných dat (-1 = nejsou data)
-	long	Param1;					// (4) parametr 1 (pøi pøesunu pùvodní rodiè)
-	long	Param2;					// (4) parametr 2 (pøi pøesunu pùvodní pøedchozí položka)
+	LONG	Oper;					// (4) provádìná operace
+	LONG	BufID;					// (4) ID bufferu, ve kterém se operace provádí
+	LONG	Index;					// (4) index položky, se kterou se operace provádí
+	LONG	DatBufID;				// (4) ID bufferu uschovaných dat (-1 = není)
+	LONG	DatIndex;				// (4) index uschovaných dat (-1 = nejsou data)
+	LONG	Param1;					// (4) parametr 1 (pøi pøesunu pùvodní rodiè)
+	LONG	Param2;					// (4) parametr 2 (pøi pøesunu pùvodní pøedchozí položka)
 } UNDOITEM;
 
-#define SIZEOFUNDOITEM	(sizeof(BOOL) + 7*sizeof(long)) // velikost položky
+#define SIZEOFUNDOITEM	(sizeof(BOOL) + 7*sizeof(LONG)) // velikost položky
 
 enum UndoOper {
 	UNDO_DELETE,					// zrušení položky

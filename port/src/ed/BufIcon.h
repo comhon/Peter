@@ -15,9 +15,9 @@
 
 typedef struct ICONDATA_
 {
-	long	Refer;					// (4) èítaè referencí na ikonu
-	long	Param;					// (4) parametry (prùhlednost, komprese)
-	long	Size;					// (4) velikost nezkomprimovaných dat ikony (typicky 32x32 = 1024)
+	LONG	Refer;					// (4) èítaè referencí na ikonu
+	LONG	Param;					// (4) parametry (prùhlednost, komprese)
+	LONG	Size;					// (4) velikost nezkomprimovaných dat ikony (typicky 32x32 = 1024)
 	BYTE*	Data;					// (4) ukazatel na data ikony
 } ICONDATA;
 
@@ -31,7 +31,7 @@ typedef struct ICONDATA_
 //	PicParamComp,			// komprimovaná data
 //};
 
-#define SIZEOFICONDATA	(3*sizeof(long) + sizeof(BYTE*)) // velikost záhlaví
+#define SIZEOFICONDATA	(3*sizeof(LONG) + sizeof(BYTE*)) // velikost záhlaví
 
 extern ICONDATA EmptyIconData;				// data prázdné ikony
 extern	const CIcon		EmptyIcon;			// prázdná ikona

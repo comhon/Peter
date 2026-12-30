@@ -11,7 +11,7 @@
 
 typedef struct MAPITEM_
 {
-	long	Icon;					// (4) index ikony v bufferu ikon
+	LONG	Icon;					// (4) index ikony v bufferu ikon
 	DWORD	Param;					// (4) parametry políèka
 									//		bit 0 až bit 9 ........ (10 bitù) hodnota 1 (0 až 1023)
 									//		bit 10 až bit 19 ...... (10 bitù) hodnota 2 (0 až 1023)
@@ -19,16 +19,16 @@ typedef struct MAPITEM_
 									//		bit 27 až bit 31 ...... (5 bitù) pøíznaky 1 až 5
 } MAPITEM;
 
-#define SIZEOFMAPITEM	(sizeof(long) + sizeof(DWORD))	// velikost jednoho prvku plochy
+#define SIZEOFMAPITEM	(sizeof(LONG) + sizeof(DWORD))	// velikost jednoho prvku plochy
 
 /////////////////////////////////////////////////////////////////////////////
 // struktura položky dat plochy - 12 bajtù + data
 
 typedef struct MAPDATA_
 {
-	long		Refer;					// (4) èítaè referencí na plochu
-	long		Width;					// (4) šíøka plochy v políèkách
-	long		Height;					// (4) výška plochy v políèkách
+	LONG		Refer;					// (4) èítaè referencí na plochu
+	LONG		Width;					// (4) šíøka plochy v políèkách
+	LONG		Height;					// (4) výška plochy v políèkách
 	MAPITEM		Data[1];				// data plochy
 } MAPDATA;
 
@@ -50,7 +50,7 @@ typedef struct MAPDATA_
 #define MAP_FLAG4			0x40000000		// pøíznak 4
 #define MAP_FLAG5			0x80000000		// pøíznak 5
 
-#define SIZEOFMAPDATA	(3*sizeof(long))	// velikost položky dat plochy (bez dat)
+#define SIZEOFMAPDATA	(3*sizeof(LONG))	// velikost položky dat plochy (bez dat)
 
 #define MAPMAXWIDTH 0x1000					// maximální šíøka plochy
 #define MAPMAXHEIGHT 0x1000					// maximální výška plochy
@@ -67,9 +67,9 @@ typedef struct MAPFILE_
 									//		1=vícejazyèná verze
 	char	Jazyku;					// (1) poèet jazykù (pro jednojazykovou verzi = 0)
 	short	Param;					// (1) doplòující parametr (nastaveno na 0)
-	long	Width;					// (4) šíøka plochy
-	long	Height;					// (4) výška plochy
-	long	Colors;					// (4) poèet palet v tabulce
+	LONG	Width;					// (4) šíøka plochy
+	LONG	Height;					// (4) výška plochy
+	LONG	Colors;					// (4) poèet palet v tabulce
 	RGBQUAD	ColorTab[1];			// (4) tabulka palet
 } MAPFILE;
 
@@ -97,7 +97,7 @@ typedef struct MAPFILE_
 //		- definice plochy ve formátu MAPITEM
 
 
-#define SIZEOFMAPFILE (6*sizeof(char) + sizeof(short) + 3*sizeof(long))
+#define SIZEOFMAPFILE (6*sizeof(char) + sizeof(short) + 3*sizeof(LONG))
 
 
 /////////////////////////////////////////////////////////////////////////////

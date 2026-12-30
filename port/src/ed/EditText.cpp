@@ -26,7 +26,7 @@ HFONT	TextFont0 = NULL;				// nastavený font
 int RichEditData = 0;
 CText RichEditText;
 
-DWORD CALLBACK EditStreamCallback(DWORD cookie, BYTE* buf, long num, long* bytes)
+DWORD CALLBACK EditStreamCallback(DWORD cookie, BYTE* buf, LONG num, LONG* bytes)
 {
 	int n = RichEditText.Length()*sizeof(TCHAR) - RichEditData;
 	if (n > num) n = num;
@@ -60,7 +60,7 @@ void SetEditText(CText text)
 /////////////////////////////////////////////////////////////////////////////
 // naètení textu editoru
 
-DWORD CALLBACK InEditStreamCallback(DWORD cookie, BYTE* buf, long num, long* bytes)
+DWORD CALLBACK InEditStreamCallback(DWORD cookie, BYTE* buf, LONG num, LONG* bytes)
 {
 	*bytes = num;
 

@@ -60,11 +60,11 @@ void* _fastcall MemSize(void* adr, int size);
 #ifdef _MT
 #ifdef _M_IX86
 
-void _fastcall LongIncrement(long* num);
+void _fastcall LongIncrement(LONG* num);
 
 #else	// _M_IX86
 
-inline void LongIncrement(long* num)
+inline void LongIncrement(LONG* num)
 {
 	::InterlockedIncrement(num);
 }
@@ -72,7 +72,7 @@ inline void LongIncrement(long* num)
 #endif	// _M_IX86
 #else	// _MT
 
-inline void LongIncrement(long* num)
+inline void LongIncrement(LONG* num)
 {
 	(*num)++;
 }
@@ -86,11 +86,11 @@ inline void LongIncrement(long* num)
 #ifdef _MT
 #ifdef _M_IX86
 
-BOOL _fastcall LongDecrement(long* num);
+BOOL _fastcall LongDecrement(LONG* num);
 
 #else	// _M_IX86
 
-inline BOOL LongDecrement(long* num)
+inline BOOL LongDecrement(LONG* num)
 {
 	return (::InterlockedDecrement(num) == 0);
 }
@@ -98,7 +98,7 @@ inline BOOL LongDecrement(long* num)
 #endif	// _M_IX86
 #else	// _MT
 
-inline BOOL LongDecrement(long* num)
+inline BOOL LongDecrement(LONG* num)
 {
 	return (--(*num) == 0);
 }
@@ -131,9 +131,9 @@ inline void _fastcall MemFillShort(void* dst, int count, short val)
 	}
 }
 
-inline void _fastcall MemFillLong(void* dst, int count, long val)
+inline void _fastcall MemFillLong(void* dst, int count, LONG val)
 {
-	long* dst4 = (long*)dst;
+	LONG* dst4 = (LONG*)dst;
 
 	for (; count > 0; count--)
 	{
@@ -156,8 +156,8 @@ inline void _fastcall MemCopy(void* dst, const void* src, DWORD count)
 #ifdef _OPTIM
 	memcpy(dst, src, count);
 #else
-	long* dst4 = (long*)dst;
-	const long* src4 = (const long*)src;
+	LONG* dst4 = (LONG*)dst;
+	const LONG* src4 = (const LONG*)src;
 
 	DWORD count4 = count/4;
 
@@ -189,8 +189,8 @@ inline void _fastcall MemCopy(void* dst, const void* src, DWORD count)
 //#ifdef _OPTIM
 //	memcpy(dst, src, 4*count);
 //#else
-//	long* dst4 = (long*)dst;
-//	const long* src4 = (const long*)src;
+//	LONG* dst4 = (LONG*)dst;
+//	const LONG* src4 = (const LONG*)src;
 //
 //	for (; count != 0; count--)
 //	{

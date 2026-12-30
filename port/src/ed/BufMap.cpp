@@ -151,7 +151,7 @@ bool CMap::CopyWrite()
 {
 // úschova ukazatelù
 	MAPDATA* olddata = pData;		// adresa starých dat
-	long* refer = &(olddata->Refer);// poèet referencí
+	LONG* refer = &(olddata->Refer);// poèet referencí
 
 // test, zda je nutné pøivlastnìní
 	if (*refer > 1)					// je nìjaký jiný majitel?
@@ -621,18 +621,18 @@ bool CMap::LoadFile(CText jmeno)
 
 			if (verze >= 1)
 			{
-				id = *(long*)src & 0xff;	// identifikátor jazyku
+				id = *(LONG*)src & 0xff;	// identifikátor jazyku
 				src += 4;
 				size -= 4;
 				if (id == 0) id = (JazykInfo[JazykDef].LangID & 0xff);
 
-				cp = *(long*)src;			// kódová stránka
+				cp = *(LONG*)src;			// kódová stránka
 				src += 4;
 				size -= 4;
 			}
 
 // naètení délky textu
-			int len = *(long*)src;			// délka textu ve znacích
+			int len = *(LONG*)src;			// délka textu ve znacích
 			if (len < 0) len = 0;
 			src += 4;						// posun zdrojové adresy
 			size -= 4;						// snížení zbývajících dat
@@ -860,7 +860,7 @@ bool CMap::SaveFile(CText jmeno) const
 
 // offset èítaèe ikon
 	int iconn = SIZEOFMAPFILE + StdColors*4;
-	*(long*)(buf + iconn) = 0;
+	*(LONG*)(buf + iconn) = 0;
 
 // pøíprava k uložení definic ikon
 	int size = SIZEOFMAPFILE + StdColors*4 + 4;	// poèet bajtù v bufferu
@@ -897,8 +897,8 @@ bool CMap::SaveFile(CText jmeno) const
 		{
 
 // index mapované ikony
-			inx[icon] = *(long*)(buf + iconn);
-			(*(long*)(buf + iconn))++;
+			inx[icon] = *(LONG*)(buf + iconn);
+			(*(LONG*)(buf + iconn))++;
 
 // nalezení reference na ikonu
 			CBufProg* bf = &BufObj;
@@ -938,11 +938,11 @@ bool CMap::SaveFile(CText jmeno) const
 					}
 
 // uložení parametrù a textu jména ikony
-					*(long*)(buf + size) = JazykInfo[lan].LangID;
+					*(LONG*)(buf + size) = JazykInfo[lan].LangID;
 					size += 4;
-					*(long*)(buf + size) = JazykInfo[lan].CodePage;
+					*(LONG*)(buf + size) = JazykInfo[lan].CodePage;
 					size += 4;
-					*(long*)(buf + size) = len;
+					*(LONG*)(buf + size) = len;
 					size += 4;
 					txt0.Write((char*)(buf + size));
 					size += len;
@@ -976,7 +976,7 @@ bool CMap::SaveFile(CText jmeno) const
 	{
 		int icon = pData->Data[i].Icon;
 		if (Icon.IsNotValid(icon)) icon = 0;
-		*(long*)(buf + size) = inx[icon];
+		*(LONG*)(buf + size) = inx[icon];
 		size += 4;
 		*(DWORD*)(buf + size) = pData->Data[i].Param;
 		size += 4;
