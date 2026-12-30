@@ -295,8 +295,11 @@ COLORREF SetBkColor(HDC h, COLORREF c) { PetDC* dc = (PetDC*)h; COLORREF o = dc-
 int SetBkMode(HDC h, int m) { PetDC* dc = (PetDC*)h; int o = dc->bkMode; dc->bkMode = m; return o; }
 UINT SetTextAlign(HDC h, UINT a) { PetDC* dc = (PetDC*)h; UINT o = dc->textAlign; dc->textAlign = a; return o; }
 
+extern PetTarget PetWindowTarget(PetDC* dc);		// WinWnd.cpp: the pixels of the top-level window a window context draws into
+// the pixels a context draws into: of its bitmap, or of the top-level window of a window context
 PetTarget PetDCTarget(PetDC* dc)
 {
+	if (dc->wnd) return PetWindowTarget(dc);
 	PetTarget t = { NULL, 0, 0 };
 	if (dc->bmp) { t.px = dc->bmp->px.data(); t.w = dc->bmp->w; t.h = dc->bmp->h; }
 	return t;
@@ -305,8 +308,7 @@ PetTarget PetDCTarget(PetDC* dc)
 // ---------------------------------------------------------------------------------------------------------------------- primitives
 static inline bool InClip(const PetDC* dc, int x, int y) { return x >= dc->clip.left && y >= dc->clip.top && x < dc->clip.right && y < dc->clip.bottom; }
 
-extern PetTarget PetWindowTarget(PetDC* dc);		// WinWnd.cpp: the pixels of the top-level window a window context draws into
-static PetTarget TargetOf(PetDC* dc) { return dc->wnd ? PetWindowTarget(dc) : PetDCTarget(dc); }
+static PetTarget TargetOf(PetDC* dc) { return PetDCTarget(dc); }
 
 static inline void Put(PetTarget& t, PetDC* dc, int x, int y, uint32_t c)
 {
@@ -565,6 +567,7 @@ void PetDrawTextRaw(PetDC* dc, int x, int y, const char* text, int len, COLORREF
 	if (f->lf.lfStrikeOut) PetFill(dc, x, y + asc * 2 / 3, total, 1, fg);
 }
 
+static int AlignedY(PetDC* dc, int y, int asc, int hg) { int v = dc->textAlign & 24; return v == 24 ? y - asc : (v == 8 ? y - hg : y); }		// TA_BASELINE, TA_BOTTOM
 static int AlignedX(PetDC* dc, int x, int w) { if ((dc->textAlign & 6) == 6) return x - w / 2; if (dc->textAlign & 2) return x - w; return x; }
 BOOL TextOut(HDC h, int x, int y, LPCSTR s, int n)
 {
@@ -572,8 +575,7 @@ BOOL TextOut(HDC h, int x, int y, LPCSTR s, int n)
 	PetFont* f = dc->font ? dc->font : (PetFont*)GetStockObject(17);
 	int w = PetTextWidthRaw(f, s, n);
 	int asc, desc, hg, avg; PetFontMetrics(f, &asc, &desc, &hg, &avg);
-	if (dc->textAlign & 24) y -= asc;			// TA_BASELINE
-	if ((dc->textAlign & 8)) y -= hg;			// TA_BOTTOM
+	y = AlignedY(dc, y, asc, hg);
 	PetDrawTextRaw(dc, AlignedX(dc, x, w), y, s, n, dc->textColor, dc->bkMode == 2);
 	return TRUE;
 }
@@ -589,7 +591,8 @@ BOOL ExtTextOut(HDC h, int x, int y, UINT opt, const RECT* r, LPCSTR s, UINT n, 
 		PetFont* f = dc->font ? dc->font : (PetFont*)GetStockObject(17);
 		int w = PetTextWidthRaw(f, s, n);
 		copy.bkMode = (opt & 2) ? 1 : dc->bkMode;
-		PetDrawTextRaw(&copy, AlignedX(dc, x, w), y, s, n, dc->textColor, copy.bkMode == 2);
+		int asc, desc, hg, avg; PetFontMetrics(f, &asc, &desc, &hg, &avg);
+		PetDrawTextRaw(&copy, AlignedX(dc, x, w), AlignedY(dc, y, asc, hg), s, n, dc->textColor, copy.bkMode == 2);
 	}
 	return TRUE;
 }

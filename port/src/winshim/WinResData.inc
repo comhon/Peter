@@ -1,6 +1,9 @@
 // Resources of the editor.  Made by tools/genwinres.py from src/ed/Resource.rc.  Do not edit.
 // The constants are the ones of resource.h and of the Windows headers (the shim), the files are embedded with .incbin.
 
+#ifndef PET_STUB_DIR
+#define PET_STUB_DIR "src/winshim/loader"
+#endif
 asm(".section .rodata\n.balign 4\n.global petres_0\npetres_0:\n.incbin \"" PET_ED_DIR "/Res/Peter.ico\"\npetres_0_end:\n");
 extern "C" const unsigned char petres_0[], petres_0_end[];
 asm(".section .rodata\n.balign 4\n.global petres_1\npetres_1:\n.incbin \"" PET_ED_DIR "/Res/Lucka.ico\"\npetres_1_end:\n");
@@ -37,8 +40,14 @@ asm(".section .rodata\n.balign 4\n.global petres_16\npetres_16:\n.incbin \"" PET
 extern "C" const unsigned char petres_16[], petres_16_end[];
 asm(".section .rodata\n.balign 4\n.global petres_17\npetres_17:\n.incbin \"" PET_ED_DIR "/Res/STDFONTY.BMP\"\npetres_17_end:\n");
 extern "C" const unsigned char petres_17[], petres_17_end[];
+asm(".section .rodata\n.balign 4\n.global petres_18\npetres_18:\n.incbin \"" PET_STUB_DIR "/PeterLoaderStub.exe\"\npetres_18_end:\n");
+extern "C" const unsigned char petres_18[], petres_18_end[];
+asm(".section .rodata\n.balign 4\n.global petres_19\npetres_19:\n.incbin \"" PET_STUB_DIR "/PeterLoaderStub.exe\"\npetres_19_end:\n");
+extern "C" const unsigned char petres_19[], petres_19_end[];
 asm(".section .rodata\n.balign 4\n.global petres_20\npetres_20:\n.incbin \"" PET_ED_DIR "/PALIMP.DAT\"\npetres_20_end:\n");
 extern "C" const unsigned char petres_20[], petres_20_end[];
+asm(".section .rodata\n.balign 4\n.global petres_21\npetres_21:\n.incbin \"" PET_STUB_DIR "/PeterLoaderStub.exe\"\npetres_21_end:\n");
+extern "C" const unsigned char petres_21[], petres_21_end[];
 asm(".section .rodata\n.balign 4\n.global petres_22\npetres_22:\n.incbin \"" PET_ED_DIR "/Res/Spray.cur\"\npetres_22_end:\n");
 extern "C" const unsigned char petres_22[], petres_22_end[];
 asm(".section .rodata\n.balign 4\n.global petres_23\npetres_23:\n.incbin \"" PET_ED_DIR "/Res/SplitV.cur\"\npetres_23_end:\n");
@@ -106,10 +115,10 @@ static const PetResFile PetResFiles[] =
 	{ "BITMAP", IDN_DOTAZ, petres_15, petres_15_end },
 	{ "BITMAP", IDN_MODI, petres_16, petres_16_end },
 	{ "BITMAP", IDN_STDFONTY, petres_17, petres_17_end },
-	{ "LOADER", IDN_LOADER, NULL, NULL },
-	{ "LOADER", IDN_LOADERM, NULL, NULL },
+	{ "LOADER", IDN_LOADER, petres_18, petres_18_end },
+	{ "LOADER", IDN_LOADERM, petres_19, petres_19_end },
 	{ "LOADER", IDN_PALIMP, petres_20, petres_20_end },
-	{ "LOADER", IDN_LOADERS, NULL, NULL },
+	{ "LOADER", IDN_LOADERS, petres_21, petres_21_end },
 	{ "CURSOR", IDC_SPRAY, petres_22, petres_22_end },
 	{ "CURSOR", IDC_SPLITV, petres_23, petres_23_end },
 	{ "CURSOR", IDC_SPLITH, petres_24, petres_24_end },

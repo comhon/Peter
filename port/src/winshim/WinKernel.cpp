@@ -737,7 +737,12 @@ DWORD GetPrivateProfileString(LPCSTR sec, LPCSTR key, LPCSTR def, LPSTR out, DWO
 	std::vector<std::string> lines; IniRead(file, lines);
 	int se; int k = IniFind(lines, sec, key, &se);
 	std::string v = def ? def : "";
-	if (k >= 0) { std::string t = lines[k]; v = Trim(t.substr(t.find('=') + 1)); }
+	if (k >= 0)
+	{
+		std::string t = lines[k]; v = Trim(t.substr(t.find('=') + 1));
+		// like Windows: a value in quotation marks is given without them
+		if (v.size() >= 2 && (v[0] == '"' || v[0] == '\'') && v[v.size() - 1] == v[0]) v = v.substr(1, v.size() - 2);
+	}
 	if (n == 0) return 0;
 	if (v.size() >= n) v.resize(n - 1);
 	strcpy(out, v.c_str());

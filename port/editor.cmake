@@ -15,7 +15,7 @@ if(PET_EDITOR)
 	target_include_directories(petedit PRIVATE src/winshim/include src/ed)
 	target_compile_options(petedit PRIVATE -fdelayed-template-parsing -fms-extensions -fsigned-char -w)
 	# the resources and the fonts are put into the program with .incbin (WinResData.inc, WinGdi.cpp)
-	target_compile_definitions(petedit PRIVATE PET_ED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/ed" PET_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fonts")
+	target_compile_definitions(petedit PRIVATE PET_ED_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/ed" PET_FONT_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fonts" PET_STUB_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/winshim/loader")
 	# the constructors of the global objects of the editor are run by the editor itself (see petinit.ld)
 	target_link_options(petedit PRIVATE -Wl,-T,${CMAKE_CURRENT_SOURCE_DIR}/src/winshim/petinit.ld)
 	# the memory manager of the editor keeps addresses in 32 bits: the program itself stays in the low part of the memory

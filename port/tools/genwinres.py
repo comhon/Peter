@@ -155,8 +155,15 @@ while i < n:
 with open(out, 'w', newline='\n') as f:
 	f.write('// Resources of the editor.  Made by tools/genwinres.py from src/ed/Resource.rc.  Do not edit.\n')
 	f.write('// The constants are the ones of resource.h and of the Windows headers (the shim), the files are embedded with .incbin.\n\n')
+	# the loaders (programs of Windows built from the sources of the loader) are not in the sources: the stub of tools/genloader.py is used
+	files = [(typ, rid, ('@loader' if (path is None and typ == 'LOADER') else path)) for (typ, rid, path) in files]
+	f.write('#ifndef PET_STUB_DIR\n#define PET_STUB_DIR "src/winshim/loader"\n#endif\n')
 	for k, (typ, rid, path) in enumerate(files):
 		if path is None: continue
+		if path == '@loader':
+			f.write('asm(".section .rodata\\n.balign 4\\n.global petres_%d\\npetres_%d:\\n.incbin \\"" PET_STUB_DIR "/PeterLoaderStub.exe\\"\\npetres_%d_end:\\n");\n' % (k, k, k))
+			f.write('extern "C" const unsigned char petres_%d[], petres_%d_end[];\n' % (k, k))
+			continue
 		f.write('asm(".section .rodata\\n.balign 4\\n.global petres_%d\\npetres_%d:\\n.incbin \\"" PET_ED_DIR "/%s\\"\\npetres_%d_end:\\n");\n' % (k, k, path, k))
 		f.write('extern "C" const unsigned char petres_%d[], petres_%d_end[];\n' % (k, k))
 	f.write('\nstatic const PetResFile PetResFiles[] =\n{\n')
