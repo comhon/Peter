@@ -103,6 +103,7 @@ for m in re.finditer(r'^#define\s+(\w+)\s+(\w+)\s*$', dd, re.M):
 skipnames = set(re.findall(r'[A-Za-z_]\w*', open(skiph, encoding='utf-8', errors='replace').read()))
 skipnames |= set(re.findall(r'[A-Za-z_]\w*', open(os.path.join(os.path.dirname(os.path.abspath(out)), 'WinTypes.h'), encoding='utf-8', errors='replace').read())) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(out)), 'WinTypes.h')) else set()
 # the names of the C library are not declared again
+skipnames |= {'_InterlockedIncrement', '_InterlockedDecrement', 'DebugBreak'}	# written by hand in WinExtra.h
 crt = subprocess.run(['clang++', '-E', '-P', '-x', 'c++', '-'], input='#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <math.h>\n#include <stdint.h>\n#include <new>\n'.encode(), capture_output=True).stdout.decode('latin-1')
 skipnames |= set(re.findall(r'[A-Za-z_]\w*', crt))
 extra = {}

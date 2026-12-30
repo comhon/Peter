@@ -9,8 +9,6 @@ typedef RECT *LPRECT;
 typedef SYSTEMTIME *LPSYSTEMTIME;
 
 typedef unsigned int *PUINT;
-long _InterlockedIncrement(long volatile *Addend);
-long _InterlockedDecrement(long volatile *Addend);
 typedef const CHAR *PCNZCH;
 typedef union _ULARGE_INTEGER { struct { DWORD LowPart; DWORD HighPart; } ; struct { DWORD LowPart; DWORD HighPart; } u; ULONGLONG QuadPart; } ULARGE_INTEGER;
 typedef ULARGE_INTEGER *PULARGE_INTEGER;
@@ -63,7 +61,6 @@ typedef struct _WIN32_FIND_DATAA { DWORD dwFileAttributes; FILETIME ftCreationTi
 typedef WIN32_FIND_DATAA WIN32_FIND_DATA;
 typedef RTL_CRITICAL_SECTION CRITICAL_SECTION;
 typedef PRTL_CRITICAL_SECTION LPCRITICAL_SECTION;
-void DebugBreak (void);
 UINT SetErrorMode (UINT uMode);
 DWORD GetLastError (void);
 DWORD SetFilePointer (HANDLE hFile, LONG lDistanceToMove, PLONG lpDistanceToMoveHigh, DWORD dwMoveMethod);

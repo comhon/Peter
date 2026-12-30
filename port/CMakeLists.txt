@@ -92,3 +92,5 @@ else()
 	add_executable(peterrt src/peterrt/main.cpp)
 	target_link_libraries(peterrt petcore ${CMAKE_DL_LIBS})
 endif()
+
+include(editor.cmake)

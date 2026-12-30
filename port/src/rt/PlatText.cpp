@@ -1,7 +1,7 @@
 // Text of the platform layer: conversion between the code page of a program language and Unicode, case conversion and the
 // comparison of texts.  The tables are generated (tools/gen_codepages.py); the comparison is a simple version of the
 // Windows one (letters first without case and accents, then accents, then case; lower case first).
-#include "Main.h"
+#include "PetBase.h"
 #include <wctype.h>
 #include "CodePages.inc"
 

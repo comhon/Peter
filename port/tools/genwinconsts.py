@@ -13,6 +13,8 @@ hdr = '\n'.join('#include <%s>' % h for h in
 	'windows.h commctrl.h richedit.h mmreg.h tchar.h mmsystem.h commdlg.h shellapi.h shlobj.h'.split())
 pre = subprocess.run(['clang++', '--target=' + T, '--sysroot=/usr/' + T, '-isystem', '/usr/%s/include' % T, '-isystem', inc,
 	'-isystem', inc + '/' + T, '-E', '-dD', '-x', 'c++', '-'], input=hdr.encode(), capture_output=True).stdout.decode('latin-1')
+# what the compiler defines by itself (_M_IX86, _WIN32 ...) is not a constant of the Windows API
+predef = set(re.findall(r'^#define\s+(\w+)', subprocess.run(['clang++', '--target=' + T, '-E', '-dM', '-x', 'c++', '-'], input=b'', capture_output=True).stdout.decode('latin-1'), re.M))
 mac = {}
 for l in pre.split('\n'):
 	m = re.match(r'#define\s+([A-Za-z_]\w*)(\([^)]*\))?\s*(.*)', l)
@@ -30,7 +32,7 @@ def clean(b):
 	return b, m
 body = {}
 def want(k):
-	if k in body or k not in mac or mac[k][0]: return
+	if k in body or k not in mac or mac[k][0] or k in predef or re.match(r'(_M_\w+|_MT|_X86_|_WIN32|_WIN64|WIN32|WIN64|_MSC_\w+|_DLL|_INC_\w+|_INTEGRAL_MAX_BITS|_WIN32_\w+|_MINGW\w*|WINVER|NTDDI_\w+)$', k): return
 	b, aw = clean(mac[k][1])
 	if aw:				# the name has an A and a W variant: the A one (the editor is not Unicode)
 		a = aw.group(1) + 'A'

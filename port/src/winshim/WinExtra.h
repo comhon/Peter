@@ -17,9 +17,14 @@ typedef struct tagPOINTS { SHORT x; SHORT y; } POINTS;
 
 HWND GetWindow(HWND wnd, UINT cmd);
 int lstrlenA(LPCSTR text);
+int lstrlenW(const WCHAR* text);
 #define lstrlen lstrlenA
 
 // the editor has its own random number generator called rand; the one of the C library has another declaration
 #define rand PetEditorRand
+
+inline LONG InterlockedIncrement(LONG volatile* p) { return __sync_add_and_fetch(p, 1); }
+inline LONG InterlockedDecrement(LONG volatile* p) { return __sync_sub_and_fetch(p, 1); }
+#define DebugBreak() __builtin_trap()
 
 #endif

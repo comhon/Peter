@@ -1999,6 +1999,11 @@ MEMERROR:
 // inicializace globálních objektù
 #ifdef PET_WIN32_ORIGINAL
 	InitTerm(__xc_a, __xc_z);
+#else
+	{
+		extern _PVFV __petinit_start[], __petinit_end[];	// the constructors of the global objects (petinit.ld)
+		InitTerm(__petinit_start, __petinit_end);
+	}
 #endif
 
 // inicializace textù pro hlášení chyby pamìti

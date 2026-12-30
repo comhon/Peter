@@ -2246,15 +2246,6 @@
 #ifndef WS_VSCROLL
 #define WS_VSCROLL 0x00200000
 #endif
-#ifndef _MT
-#define _MT 
-#endif
-#ifndef _M_IX86
-#define _M_IX86 600
-#endif
-#ifndef _WIN32
-#define _WIN32 1
-#endif
 #ifndef errno
 #define errno (*_errno())
 #endif
