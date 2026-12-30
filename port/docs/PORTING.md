@@ -195,11 +195,12 @@ The window icon is the original one of Peter (`Peter250src/Res/Peter4.ico`, rabb
 2. Compiler of the program to executable items (`Comp*`) and the executor (`Exec*`).  *done*
 3. Headless runner `peterrt`; all demo programs of the distribution run.  *done*
 4. Text, controls (widgets), sound mixer, 3D (software + hardware OpenGL/ES).  *done in the headless backend*
-5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the Android application *built and tested with the host harness, not yet on a phone*; the first run on Windows.
+5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the Android application *done and in testing on a phone* (display, touch, sound, music, 3D controls); the first compile and run on Windows.
 6. Original DirectX drivers compiled on Windows; Vulkan back end.
 7. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor and app (Material Design 3).
 
 ## Not ported yet
 
-Console mode rendering, MIDI (`PlatMusic*` are stubs), cursors from icons, the editor.  `Peter.dsp` and `Resource.rc` of the
+Console mode rendering, MIDI on the desktop backends (`PlatMusic*` are stubs there; on Android they use the system player), cursors from icons,
+the file dialog, the editor.  `Peter.dsp` and `Resource.rc` of the
 original are kept for reference.
