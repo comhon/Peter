@@ -39,6 +39,7 @@ __attribute__((weak)) LPVOID HeapReAlloc(HANDLE p0, DWORD p1, LPVOID p2, SIZE_T 
 __attribute__((weak)) BOOL HeapFree(HANDLE p0, DWORD p1, LPVOID p2) { PetShimMissing("HeapFree"); return BOOL(); }
 __attribute__((weak)) SIZE_T HeapSize(HANDLE p0, DWORD p1, LPCVOID p2) { PetShimMissing("HeapSize"); return SIZE_T(); }
 __attribute__((weak)) HGLOBAL LoadResource(HMODULE p0, HRSRC p1) { PetShimMissing("LoadResource"); return HGLOBAL(); }
+__attribute__((weak)) int LoadString(HINSTANCE p0, UINT p1, LPSTR p2, int p3) { PetShimMissing("LoadString"); return int(); }
 __attribute__((weak)) LPVOID LockResource(HGLOBAL p0) { PetShimMissing("LockResource"); return LPVOID(); }
 __attribute__((weak)) DWORD SizeofResource(HMODULE p0, HRSRC p1) { PetShimMissing("SizeofResource"); return DWORD(); }
 __attribute__((weak)) HMODULE GetModuleHandle(LPCSTR p0) { PetShimMissing("GetModuleHandle"); return HMODULE(); }
@@ -116,13 +117,16 @@ __attribute__((weak)) BOOL DrawFrameControl(HDC p0, LPRECT p1, UINT p2, UINT p3)
 __attribute__((weak)) BOOL GetMessage(LPMSG p0, HWND p1, UINT p2, UINT p3) { PetShimMissing("GetMessage"); return BOOL(); }
 __attribute__((weak)) BOOL TranslateMessage(const MSG *p0) { PetShimMissing("TranslateMessage"); return BOOL(); }
 __attribute__((weak)) LRESULT DispatchMessage(const MSG *p0) { PetShimMissing("DispatchMessage"); return LRESULT(); }
+__attribute__((weak)) BOOL PeekMessage(LPMSG p0, HWND p1, UINT p2, UINT p3, UINT p4) { PetShimMissing("PeekMessage"); return BOOL(); }
 __attribute__((weak)) LRESULT SendMessage(HWND p0, UINT p1, WPARAM p2, LPARAM p3) { PetShimMissing("SendMessage"); return LRESULT(); }
 __attribute__((weak)) BOOL PostMessage(HWND p0, UINT p1, WPARAM p2, LPARAM p3) { PetShimMissing("PostMessage"); return BOOL(); }
 __attribute__((weak)) LRESULT DefWindowProc(HWND p0, UINT p1, WPARAM p2, LPARAM p3) { PetShimMissing("DefWindowProc"); return LRESULT(); }
 __attribute__((weak)) void PostQuitMessage(int p0) { PetShimMissing("PostQuitMessage"); }
 __attribute__((weak)) ATOM RegisterClass(const WNDCLASSA *p0) { PetShimMissing("RegisterClass"); return ATOM(); }
+__attribute__((weak)) LRESULT CallWindowProc(WNDPROC p0, HWND p1, UINT p2, WPARAM p3, LPARAM p4) { PetShimMissing("CallWindowProc"); return LRESULT(); }
 __attribute__((weak)) HWND CreateWindowEx(DWORD p0, LPCSTR p1, LPCSTR p2, DWORD p3, int p4, int p5, int p6, int p7, HWND p8, HMENU p9, HINSTANCE p10, LPVOID p11) { PetShimMissing("CreateWindowEx"); return HWND(); }
 __attribute__((weak)) BOOL IsWindow(HWND p0) { PetShimMissing("IsWindow"); return BOOL(); }
+__attribute__((weak)) BOOL IsChild(HWND p0, HWND p1) { PetShimMissing("IsChild"); return BOOL(); }
 __attribute__((weak)) BOOL DestroyWindow(HWND p0) { PetShimMissing("DestroyWindow"); return BOOL(); }
 __attribute__((weak)) BOOL ShowWindow(HWND p0, int p1) { PetShimMissing("ShowWindow"); return BOOL(); }
 __attribute__((weak)) BOOL MoveWindow(HWND p0, int p1, int p2, int p3, int p4, BOOL p5) { PetShimMissing("MoveWindow"); return BOOL(); }
@@ -161,6 +165,7 @@ __attribute__((weak)) HMENU CreatePopupMenu() { PetShimMissing("CreatePopupMenu"
 __attribute__((weak)) BOOL DestroyMenu(HMENU p0) { PetShimMissing("DestroyMenu"); return BOOL(); }
 __attribute__((weak)) DWORD CheckMenuItem(HMENU p0, UINT p1, UINT p2) { PetShimMissing("CheckMenuItem"); return DWORD(); }
 __attribute__((weak)) BOOL EnableMenuItem(HMENU p0, UINT p1, UINT p2) { PetShimMissing("EnableMenuItem"); return BOOL(); }
+__attribute__((weak)) BOOL TrackPopupMenu(HMENU p0, UINT p1, int p2, int p3, int p4, HWND p5, const RECT *p6) { PetShimMissing("TrackPopupMenu"); return BOOL(); }
 __attribute__((weak)) BOOL InsertMenuItem(HMENU p0, UINT p1, BOOL p2, LPCMENUITEMINFOA p3) { PetShimMissing("InsertMenuItem"); return BOOL(); }
 __attribute__((weak)) int DrawText(HDC p0, LPCSTR p1, int p2, LPRECT p3, UINT p4) { PetShimMissing("DrawText"); return int(); }
 __attribute__((weak)) BOOL UpdateWindow(HWND p0) { PetShimMissing("UpdateWindow"); return BOOL(); }
@@ -171,7 +176,10 @@ __attribute__((weak)) int ReleaseDC(HWND p0, HDC p1) { PetShimMissing("ReleaseDC
 __attribute__((weak)) HDC BeginPaint(HWND p0, LPPAINTSTRUCT p1) { PetShimMissing("BeginPaint"); return HDC(); }
 __attribute__((weak)) BOOL EndPaint(HWND p0, const PAINTSTRUCT *p1) { PetShimMissing("EndPaint"); return BOOL(); }
 __attribute__((weak)) BOOL InvalidateRect(HWND p0, const RECT *p1, BOOL p2) { PetShimMissing("InvalidateRect"); return BOOL(); }
+__attribute__((weak)) int SetScrollPos(HWND p0, int p1, int p2, BOOL p3) { PetShimMissing("SetScrollPos"); return int(); }
 __attribute__((weak)) int GetScrollPos(HWND p0, int p1) { PetShimMissing("GetScrollPos"); return int(); }
+__attribute__((weak)) BOOL SetScrollRange(HWND p0, int p1, int p2, int p3, BOOL p4) { PetShimMissing("SetScrollRange"); return BOOL(); }
+__attribute__((weak)) BOOL GetScrollRange(HWND p0, int p1, LPINT p2, LPINT p3) { PetShimMissing("GetScrollRange"); return BOOL(); }
 __attribute__((weak)) BOOL SetWindowText(HWND p0, LPCSTR p1) { PetShimMissing("SetWindowText"); return BOOL(); }
 __attribute__((weak)) int GetWindowText(HWND p0, LPSTR p1, int p2) { PetShimMissing("GetWindowText"); return int(); }
 __attribute__((weak)) int GetWindowTextLength(HWND p0) { PetShimMissing("GetWindowTextLength"); return int(); }
@@ -189,6 +197,7 @@ __attribute__((weak)) BOOL DrawFocusRect(HDC p0, const RECT *p1) { PetShimMissin
 __attribute__((weak)) int FillRect(HDC p0, const RECT *p1, HBRUSH p2) { PetShimMissing("FillRect"); return int(); }
 __attribute__((weak)) int FrameRect(HDC p0, const RECT *p1, HBRUSH p2) { PetShimMissing("FrameRect"); return int(); }
 __attribute__((weak)) BOOL SetRect(LPRECT p0, int p1, int p2, int p3, int p4) { PetShimMissing("SetRect"); return BOOL(); }
+__attribute__((weak)) BOOL OffsetRect(LPRECT p0, int p1, int p2) { PetShimMissing("OffsetRect"); return BOOL(); }
 __attribute__((weak)) BOOL PtInRect(const RECT *p0, POINT p1) { PetShimMissing("PtInRect"); return BOOL(); }
 __attribute__((weak)) LONG GetWindowLong(HWND p0, int p1) { PetShimMissing("GetWindowLong"); return LONG(); }
 __attribute__((weak)) LONG SetWindowLong(HWND p0, int p1, LONG p2) { PetShimMissing("SetWindowLong"); return LONG(); }
@@ -234,6 +243,7 @@ __attribute__((weak)) MMRESULT waveInReset(HWAVEIN p0) { PetShimMissing("waveInR
 __attribute__((weak)) MMRESULT waveInGetPosition(HWAVEIN p0, LPMMTIME p1, UINT p2) { PetShimMissing("waveInGetPosition"); return MMRESULT(); }
 __attribute__((weak)) int send(SOCKET p0, const char *p1, int p2, int p3) { PetShimMissing("send"); return int(); }
 __attribute__((weak)) int * _errno() { PetShimMissing("_errno"); return 0; }
+__attribute__((weak)) BOOL GetOpenFileName(LPOPENFILENAMEA p0) { PetShimMissing("GetOpenFileName"); return BOOL(); }
 __attribute__((weak)) BOOL GetSaveFileName(LPOPENFILENAMEA p0) { PetShimMissing("GetSaveFileName"); return BOOL(); }
 __attribute__((weak)) HWND FindText(LPFINDREPLACEA p0) { PetShimMissing("FindText"); return HWND(); }
 __attribute__((weak)) BOOL ChooseFont(LPCHOOSEFONTA p0) { PetShimMissing("ChooseFont"); return BOOL(); }

@@ -19,13 +19,20 @@ mac = {}
 for l in pre.split('\n'):
 	m = re.match(r'#define\s+([A-Za-z_]\w*)(\([^)]*\))?\s*(.*)', l)
 	if m: mac[m.group(1)] = (m.group(2), m.group(3).strip())
+# the names that the Linux headers define too (O_RDONLY, PATH_MAX, S_ISDIR ...) are not taken from the Windows headers when only the sources of
+# the shim use them: the shim uses the system ones
+linux = set(re.findall(r'^#define\s+(\w+)', subprocess.run(['clang++', '-E', '-dM', '-x', 'c++', '-'], input='\n'.join('#include <%s>' % h for h in
+	'unistd.h fcntl.h sys/stat.h sys/mman.h dirent.h limits.h errno.h string.h strings.h stdio.h stdlib.h time.h math.h ctype.h pthread.h sys/time.h signal.h sys/wait.h sys/types.h wchar.h wctype.h stdint.h'.split()).encode(), capture_output=True).stdout.decode('latin-1'), re.M))
 used = set()
 for d in dirs:
+	isshim = os.path.basename(os.path.abspath(d)) == 'winshim'
 	for f in os.listdir(d):
-		if f.lower().endswith(('.cpp', '.h', '.c', '.inc', '.rc')):
+		if f.lower().endswith(('.cpp', '.h', '.c', '.inc', '.rc')) and not (isshim and f in ('WinConsts.h', 'WinDecl.h', 'WinTypes.h', 'WinMacros.h', 'WinStubs.cpp')):
 			t = open(os.path.join(d, f), 'rb').read().decode('latin-1')
 			t = re.sub(r'//[^\n]*', '', t); t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)
-			used.update(re.findall(r'[A-Za-z_]\w*', t))
+			ids = set(re.findall(r'[A-Za-z_]\w*', t))
+			if isshim: ids -= linux
+			used.update(ids)
 def clean(b):
 	b = re.sub(r'__MSABI_LONG\(([^()]*)\)', r'\1', b)
 	m = re.fullmatch(r'__MINGW_NAME_AW\((\w+)\)', b)
@@ -45,7 +52,7 @@ def want(k):
 for k in sorted(used): want(k)
 for k in list(body):
 	if re.fullmatch(r'[A-Z][a-z]\w*', k): del body[k]	# the names of functions and types that have an A and W variant (CreateFile ...)
-skip = {'BOOL', 'CompareString', 'CreateFileMapping', 'InterlockedDecrement', 'InterlockedIncrement', '__int64', 'interface', 'CALLBACK', 'WINAPI', 'TRUE', 'FALSE', 'NULL', 'RGB', 'LOWORD', 'HIWORD', 'MAKELONG', 'MAKELPARAM', 'MAKEINTRESOURCE', 'LOBYTE', 'HIBYTE',
+skip = {'strcasecmp', 'strncasecmp', 'BOOL', 'CompareString', 'CreateFileMapping', 'InterlockedDecrement', 'InterlockedIncrement', '__int64', 'interface', 'CALLBACK', 'WINAPI', 'TRUE', 'FALSE', 'NULL', 'RGB', 'LOWORD', 'HIWORD', 'MAKELONG', 'MAKELPARAM', 'MAKEINTRESOURCE', 'LOBYTE', 'HIBYTE',
 	'GetRValue', 'GetGValue', 'GetBValue', 'MAX_PATH', '_MAX_PATH', 'CONST', 'VOID', 'IN', 'OUT', 'OPTIONAL', 'FAR', 'NEAR', 'PASCAL'}
 with open(out, 'w', newline='\n') as f:
 	f.write('// Constants of the Windows API used by the editor.  Made by tools/genwinconsts.py from the Windows headers of MinGW-w64.  Do not edit.\n')

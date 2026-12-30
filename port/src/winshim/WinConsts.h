@@ -56,8 +56,23 @@
 #ifndef BLACK_BRUSH
 #define BLACK_BRUSH 4
 #endif
+#ifndef BM_CLICK
+#define BM_CLICK 0x00F5
+#endif
+#ifndef BM_GETCHECK
+#define BM_GETCHECK 0x00F0
+#endif
+#ifndef BM_GETSTATE
+#define BM_GETSTATE 0x00F2
+#endif
 #ifndef BM_SETCHECK
 #define BM_SETCHECK 0x00F1
+#endif
+#ifndef BM_SETSTATE
+#define BM_SETSTATE 0x00F3
+#endif
+#ifndef BM_SETSTYLE
+#define BM_SETSTYLE 0x00F4
 #endif
 #ifndef BN_CLICKED
 #define BN_CLICKED 0
@@ -80,17 +95,38 @@
 #ifndef BS_BOTTOM
 #define BS_BOTTOM 0x00000800
 #endif
+#ifndef BS_CENTER
+#define BS_CENTER 0x00000300
+#endif
 #ifndef BS_CHECKBOX
 #define BS_CHECKBOX 0x00000002
 #endif
+#ifndef BS_DEFPUSHBUTTON
+#define BS_DEFPUSHBUTTON 0x00000001
+#endif
+#ifndef BS_GROUPBOX
+#define BS_GROUPBOX 0x00000007
+#endif
 #ifndef BS_LEFT
 #define BS_LEFT 0x00000100
+#endif
+#ifndef BS_LEFTTEXT
+#define BS_LEFTTEXT 0x00000020
 #endif
 #ifndef BS_NOTIFY
 #define BS_NOTIFY 0x00004000
 #endif
 #ifndef BS_OWNERDRAW
 #define BS_OWNERDRAW 0x0000000B
+#endif
+#ifndef BS_PUSHBUTTON
+#define BS_PUSHBUTTON 0x00000000
+#endif
+#ifndef BS_PUSHLIKE
+#define BS_PUSHLIKE 0x00001000
+#endif
+#ifndef BS_RADIOBUTTON
+#define BS_RADIOBUTTON 0x00000004
 #endif
 #ifndef BS_RIGHT
 #define BS_RIGHT 0x00000200
@@ -104,14 +140,32 @@
 #ifndef CBM_INIT
 #define CBM_INIT 0x04
 #endif
+#ifndef CBN_DROPDOWN
+#define CBN_DROPDOWN 7
+#endif
 #ifndef CBN_EDITCHANGE
 #define CBN_EDITCHANGE 5
+#endif
+#ifndef CBN_KILLFOCUS
+#define CBN_KILLFOCUS 4
+#endif
+#ifndef CBN_SELCHANGE
+#define CBN_SELCHANGE 1
+#endif
+#ifndef CBN_SELENDCANCEL
+#define CBN_SELENDCANCEL 10
 #endif
 #ifndef CBN_SELENDOK
 #define CBN_SELENDOK 9
 #endif
+#ifndef CBN_SETFOCUS
+#define CBN_SETFOCUS 3
+#endif
 #ifndef CBS_AUTOHSCROLL
 #define CBS_AUTOHSCROLL 0x0040
+#endif
+#ifndef CBS_DROPDOWN
+#define CBS_DROPDOWN 0x0002
 #endif
 #ifndef CBS_DROPDOWNLIST
 #define CBS_DROPDOWNLIST 0x0003
@@ -122,26 +176,65 @@
 #ifndef CBS_OWNERDRAWFIXED
 #define CBS_OWNERDRAWFIXED 0x0010
 #endif
+#ifndef CBS_OWNERDRAWVARIABLE
+#define CBS_OWNERDRAWVARIABLE 0x0020
+#endif
 #ifndef CBS_SIMPLE
 #define CBS_SIMPLE 0x0001
+#endif
+#ifndef CBS_SORT
+#define CBS_SORT 0x0100
 #endif
 #ifndef CB_ADDSTRING
 #define CB_ADDSTRING 0x0143
 #endif
+#ifndef CB_DELETESTRING
+#define CB_DELETESTRING 0x0144
+#endif
 #ifndef CB_ERR
 #define CB_ERR (-1)
+#endif
+#ifndef CB_FINDSTRING
+#define CB_FINDSTRING 0x014C
+#endif
+#ifndef CB_FINDSTRINGEXACT
+#define CB_FINDSTRINGEXACT 0x0158
+#endif
+#ifndef CB_GETCOUNT
+#define CB_GETCOUNT 0x0146
 #endif
 #ifndef CB_GETCURSEL
 #define CB_GETCURSEL 0x0147
 #endif
+#ifndef CB_GETDROPPEDSTATE
+#define CB_GETDROPPEDSTATE 0x0157
+#endif
+#ifndef CB_GETEDITSEL
+#define CB_GETEDITSEL 0x0140
+#endif
+#ifndef CB_GETEXTENDEDUI
+#define CB_GETEXTENDEDUI 0x0156
+#endif
 #ifndef CB_GETITEMDATA
 #define CB_GETITEMDATA 0x0150
+#endif
+#ifndef CB_GETITEMHEIGHT
+#define CB_GETITEMHEIGHT 0x0154
 #endif
 #ifndef CB_GETLBTEXT
 #define CB_GETLBTEXT 0x0148
 #endif
 #ifndef CB_GETLBTEXTLEN
 #define CB_GETLBTEXTLEN 0x0149
+#endif
+#ifndef CB_GETTOPINDEX
+#define CB_GETTOPINDEX 0x015b
+#endif
+#ifndef CB_INSERTSTRING
+#define CB_INSERTSTRING 0x014A
+#endif
+#ifndef CB_LIMITTEXT
+#define CB_LIMITTEXT 0x0141
 #endif
 #ifndef CB_RESETCONTENT
 #define CB_RESETCONTENT 0x014B
@@ -152,8 +245,23 @@
 #ifndef CB_SETCURSEL
 #define CB_SETCURSEL 0x014E
 #endif
+#ifndef CB_SETEDITSEL
+#define CB_SETEDITSEL 0x0142
+#endif
+#ifndef CB_SETEXTENDEDUI
+#define CB_SETEXTENDEDUI 0x0155
+#endif
 #ifndef CB_SETITEMDATA
 #define CB_SETITEMDATA 0x0151
+#endif
+#ifndef CB_SETITEMHEIGHT
+#define CB_SETITEMHEIGHT 0x0153
+#endif
+#ifndef CB_SETTOPINDEX
+#define CB_SETTOPINDEX 0x015c
+#endif
+#ifndef CB_SHOWDROPDOWN
+#define CB_SHOWDROPDOWN 0x014F
 #endif
 #ifndef CF_DIB
 #define CF_DIB 8
@@ -245,6 +353,9 @@
 #ifndef CWP_SKIPINVISIBLE
 #define CWP_SKIPINVISIBLE 0x0001
 #endif
+#ifndef DC_HASDEFID
+#define DC_HASDEFID 0x534B
+#endif
 #ifndef DEFAULT_CHARSET
 #define DEFAULT_CHARSET 1
 #endif
@@ -253,6 +364,9 @@
 #endif
 #ifndef DEFAULT_QUALITY
 #define DEFAULT_QUALITY 0
+#endif
+#ifndef DELETE
+#define DELETE (0x00010000)
 #endif
 #ifndef DFCS_BUTTONCHECK
 #define DFCS_BUTTONCHECK 0x0000
@@ -277,6 +391,39 @@
 #endif
 #ifndef DIB_RGB_COLORS
 #define DIB_RGB_COLORS 0
+#endif
+#ifndef DLGC_BUTTON
+#define DLGC_BUTTON 0x2000
+#endif
+#ifndef DLGC_DEFPUSHBUTTON
+#define DLGC_DEFPUSHBUTTON 0x0010
+#endif
+#ifndef DLGC_HASSETSEL
+#define DLGC_HASSETSEL 0x0008
+#endif
+#ifndef DLGC_RADIOBUTTON
+#define DLGC_RADIOBUTTON 0x0040
+#endif
+#ifndef DLGC_UNDEFPUSHBUTTON
+#define DLGC_UNDEFPUSHBUTTON 0x0020
+#endif
+#ifndef DLGC_WANTALLKEYS
+#define DLGC_WANTALLKEYS 0x0004
+#endif
+#ifndef DLGC_WANTARROWS
+#define DLGC_WANTARROWS 0x0001
+#endif
+#ifndef DLGC_WANTCHARS
+#define DLGC_WANTCHARS 0x0080
+#endif
+#ifndef DLGC_WANTMESSAGE
+#define DLGC_WANTMESSAGE 0x0004
+#endif
+#ifndef DLGC_WANTTAB
+#define DLGC_WANTTAB 0x0002
+#endif
+#ifndef DM_GETDEFID
+#define DM_GETDEFID (WM_USER+0)
 #endif
 #ifndef DM_SETDEFID
 #define DM_SETDEFID (WM_USER+1)
@@ -335,17 +482,47 @@
 #ifndef EM_CANUNDO
 #define EM_CANUNDO 0x00C6
 #endif
+#ifndef EM_CHARFROMPOS
+#define EM_CHARFROMPOS 0x00D7
+#endif
+#ifndef EM_EMPTYUNDOBUFFER
+#define EM_EMPTYUNDOBUFFER 0x00CD
+#endif
 #ifndef EM_EXGETSEL
 #define EM_EXGETSEL (WM_USER + 52)
 #endif
 #ifndef EM_EXLIMITTEXT
 #define EM_EXLIMITTEXT (WM_USER + 53)
 #endif
+#ifndef EM_EXSETSEL
+#define EM_EXSETSEL (WM_USER + 55)
+#endif
 #ifndef EM_FMTLINES
 #define EM_FMTLINES 0x00C8
 #endif
+#ifndef EM_GETEVENTMASK
+#define EM_GETEVENTMASK (WM_USER + 59)
+#endif
+#ifndef EM_GETFIRSTVISIBLELINE
+#define EM_GETFIRSTVISIBLELINE 0x00CE
+#endif
+#ifndef EM_GETLINE
+#define EM_GETLINE 0x00C4
+#endif
+#ifndef EM_GETLINECOUNT
+#define EM_GETLINECOUNT 0x00BA
+#endif
+#ifndef EM_GETMODIFY
+#define EM_GETMODIFY 0x00B8
+#endif
 #ifndef EM_GETSEL
 #define EM_GETSEL 0x00B0
+#endif
+#ifndef EM_GETTEXTRANGE
+#define EM_GETTEXTRANGE (WM_USER + 75)
+#endif
+#ifndef EM_LIMITTEXT
+#define EM_LIMITTEXT 0x00C5
 #endif
 #ifndef EM_LINEFROMCHAR
 #define EM_LINEFROMCHAR 0x00C9
@@ -353,14 +530,56 @@
 #ifndef EM_LINEINDEX
 #define EM_LINEINDEX 0x00BB
 #endif
+#ifndef EM_LINELENGTH
+#define EM_LINELENGTH 0x00C1
+#endif
+#ifndef EM_LINESCROLL
+#define EM_LINESCROLL 0x00B6
+#endif
+#ifndef EM_POSFROMCHAR
+#define EM_POSFROMCHAR 0x00D6
+#endif
+#ifndef EM_REPLACESEL
+#define EM_REPLACESEL 0x00C2
+#endif
+#ifndef EM_SCROLL
+#define EM_SCROLL 0x00B5
+#endif
+#ifndef EM_SCROLLCARET
+#define EM_SCROLLCARET 0x00B7
+#endif
+#ifndef EM_SETBKGNDCOLOR
+#define EM_SETBKGNDCOLOR (WM_USER + 67)
+#endif
+#ifndef EM_SETCHARFORMAT
+#define EM_SETCHARFORMAT (WM_USER + 68)
+#endif
 #ifndef EM_SETEVENTMASK
 #define EM_SETEVENTMASK (WM_USER + 69)
+#endif
+#ifndef EM_SETLIMITTEXT
+#define EM_SETLIMITTEXT EM_LIMITTEXT
+#endif
+#ifndef EM_SETMODIFY
+#define EM_SETMODIFY 0x00B9
+#endif
+#ifndef EM_SETOPTIONS
+#define EM_SETOPTIONS (WM_USER + 77)
 #endif
 #ifndef EM_SETPARAFORMAT
 #define EM_SETPARAFORMAT (WM_USER + 71)
 #endif
+#ifndef EM_SETPASSWORDCHAR
+#define EM_SETPASSWORDCHAR 0x00CC
+#endif
+#ifndef EM_SETREADONLY
+#define EM_SETREADONLY 0x00CF
+#endif
 #ifndef EM_SETSEL
 #define EM_SETSEL 0x00B1
+#endif
+#ifndef EM_SETTABSTOPS
+#define EM_SETTABSTOPS 0x00CB
 #endif
 #ifndef EM_SETTEXTMODE
 #define EM_SETTEXTMODE (WM_USER + 89)
@@ -389,6 +608,12 @@
 #ifndef EN_SELCHANGE
 #define EN_SELCHANGE 0x0702
 #endif
+#ifndef EN_SETFOCUS
+#define EN_SETFOCUS 0x0100
+#endif
+#ifndef EN_UPDATE
+#define EN_UPDATE 0x0400
+#endif
 #ifndef ERROR_FILE_NOT_FOUND
 #define ERROR_FILE_NOT_FOUND 2
 #endif
@@ -401,14 +626,35 @@
 #ifndef ES_AUTOVSCROLL
 #define ES_AUTOVSCROLL 0x0040
 #endif
+#ifndef ES_CENTER
+#define ES_CENTER 0x0001
+#endif
+#ifndef ES_LEFT
+#define ES_LEFT 0x0000
+#endif
+#ifndef ES_LOWERCASE
+#define ES_LOWERCASE 0x0010
+#endif
 #ifndef ES_MULTILINE
 #define ES_MULTILINE 0x0004
+#endif
+#ifndef ES_NOHIDESEL
+#define ES_NOHIDESEL 0x0100
 #endif
 #ifndef ES_NUMBER
 #define ES_NUMBER 0x2000
 #endif
+#ifndef ES_PASSWORD
+#define ES_PASSWORD 0x0020
+#endif
 #ifndef ES_READONLY
 #define ES_READONLY 0x0800
+#endif
+#ifndef ES_RIGHT
+#define ES_RIGHT 0x0002
+#endif
+#ifndef ES_UPPERCASE
+#define ES_UPPERCASE 0x0008
 #endif
 #ifndef ES_WANTRETURN
 #define ES_WANTRETURN 0x1000
@@ -418,6 +664,12 @@
 #endif
 #ifndef ETO_OPAQUE
 #define ETO_OPAQUE 0x0002
+#endif
+#ifndef FALT
+#define FALT 0x10
+#endif
+#ifndef FCONTROL
+#define FCONTROL 0x08
 #endif
 #ifndef FF_DONTCARE
 #define FF_DONTCARE (0<<4)
@@ -479,6 +731,15 @@
 #ifndef FIXED_PITCH
 #define FIXED_PITCH 1
 #endif
+#ifndef FNOINVERT
+#define FNOINVERT 0x02
+#endif
+#ifndef FSHIFT
+#define FSHIFT 0x04
+#endif
+#ifndef FVIRTKEY
+#define FVIRTKEY TRUE
+#endif
 #ifndef FW_BOLD
 #define FW_BOLD 700
 #endif
@@ -524,20 +785,80 @@
 #ifndef HKEY_LOCAL_MACHINE
 #define HKEY_LOCAL_MACHINE ((HKEY) (ULONG_PTR)((LONG)0x80000002))
 #endif
+#ifndef HTBORDER
+#define HTBORDER 18
+#endif
+#ifndef HTBOTTOM
+#define HTBOTTOM 15
+#endif
+#ifndef HTBOTTOMLEFT
+#define HTBOTTOMLEFT 16
+#endif
+#ifndef HTBOTTOMRIGHT
+#define HTBOTTOMRIGHT 17
+#endif
+#ifndef HTCAPTION
+#define HTCAPTION 2
+#endif
+#ifndef HTCLIENT
+#define HTCLIENT 1
+#endif
+#ifndef HTCLOSE
+#define HTCLOSE 20
+#endif
+#ifndef HTLEFT
+#define HTLEFT 10
+#endif
+#ifndef HTMENU
+#define HTMENU 5
+#endif
+#ifndef HTNOWHERE
+#define HTNOWHERE 0
+#endif
+#ifndef HTRIGHT
+#define HTRIGHT 11
+#endif
+#ifndef HTTOP
+#define HTTOP 12
+#endif
+#ifndef HTTOPLEFT
+#define HTTOPLEFT 13
+#endif
+#ifndef HTTOPRIGHT
+#define HTTOPRIGHT 14
+#endif
+#ifndef HTTRANSPARENT
+#define HTTRANSPARENT (-1)
+#endif
+#ifndef HWND_TOP
+#define HWND_TOP ((HWND)0)
+#endif
+#ifndef IDABORT
+#define IDABORT 3
+#endif
 #ifndef IDCANCEL
 #define IDCANCEL 2
 #endif
 #ifndef IDC_ARROW
 #define IDC_ARROW MAKEINTRESOURCE(32512)
 #endif
+#ifndef IDC_IBEAM
+#define IDC_IBEAM MAKEINTRESOURCE(32513)
+#endif
 #ifndef IDC_WAIT
 #define IDC_WAIT MAKEINTRESOURCE(32514)
+#endif
+#ifndef IDIGNORE
+#define IDIGNORE 5
 #endif
 #ifndef IDNO
 #define IDNO 7
 #endif
 #ifndef IDOK
 #define IDOK 1
+#endif
+#ifndef IDRETRY
+#define IDRETRY 4
 #endif
 #ifndef IDYES
 #define IDYES 6
@@ -548,8 +869,17 @@
 #ifndef ILC_MASK
 #define ILC_MASK 0x1
 #endif
+#ifndef IMAGE_BITMAP
+#define IMAGE_BITMAP 0
+#endif
+#ifndef IMAGE_CURSOR
+#define IMAGE_CURSOR 2
+#endif
 #ifndef IMAGE_DOS_SIGNATURE
 #define IMAGE_DOS_SIGNATURE 0x5A4D
+#endif
+#ifndef IMAGE_ICON
+#define IMAGE_ICON 1
 #endif
 #ifndef IMAGE_NT_SIGNATURE
 #define IMAGE_NT_SIGNATURE 0x00004550
@@ -611,11 +941,23 @@
 #ifndef LANG_USER_DEFAULT
 #define LANG_USER_DEFAULT (MAKELANGID(LANG_NEUTRAL,SUBLANG_DEFAULT))
 #endif
+#ifndef LBN_DBLCLK
+#define LBN_DBLCLK 2
+#endif
 #ifndef LBN_SELCHANGE
 #define LBN_SELCHANGE 1
 #endif
 #ifndef LBS_NOINTEGRALHEIGHT
 #define LBS_NOINTEGRALHEIGHT 0x0100
+#endif
+#ifndef LBS_NOTIFY
+#define LBS_NOTIFY 0x0001
+#endif
+#ifndef LBS_OWNERDRAWFIXED
+#define LBS_OWNERDRAWFIXED 0x0010
+#endif
+#ifndef LBS_OWNERDRAWVARIABLE
+#define LBS_OWNERDRAWVARIABLE 0x0020
 #endif
 #ifndef LBS_SORT
 #define LBS_SORT 0x0002
@@ -623,8 +965,35 @@
 #ifndef LB_ADDSTRING
 #define LB_ADDSTRING 0x0180
 #endif
+#ifndef LB_DELETESTRING
+#define LB_DELETESTRING 0x0182
+#endif
+#ifndef LB_ERR
+#define LB_ERR (-1)
+#endif
+#ifndef LB_FINDSTRING
+#define LB_FINDSTRING 0x018F
+#endif
+#ifndef LB_FINDSTRINGEXACT
+#define LB_FINDSTRINGEXACT 0x01A2
+#endif
+#ifndef LB_GETCOUNT
+#define LB_GETCOUNT 0x018B
+#endif
 #ifndef LB_GETCURSEL
 #define LB_GETCURSEL 0x0188
+#endif
+#ifndef LB_GETITEMDATA
+#define LB_GETITEMDATA 0x0199
+#endif
+#ifndef LB_GETITEMHEIGHT
+#define LB_GETITEMHEIGHT 0x01A1
+#endif
+#ifndef LB_GETITEMRECT
+#define LB_GETITEMRECT 0x0198
+#endif
+#ifndef LB_GETSEL
+#define LB_GETSEL 0x0187
 #endif
 #ifndef LB_GETTEXT
 #define LB_GETTEXT 0x0189
@@ -632,11 +1001,35 @@
 #ifndef LB_GETTEXTLEN
 #define LB_GETTEXTLEN 0x018A
 #endif
+#ifndef LB_GETTOPINDEX
+#define LB_GETTOPINDEX 0x018E
+#endif
+#ifndef LB_INSERTSTRING
+#define LB_INSERTSTRING 0x0181
+#endif
+#ifndef LB_ITEMFROMPOINT
+#define LB_ITEMFROMPOINT 0x01A9
+#endif
 #ifndef LB_RESETCONTENT
 #define LB_RESETCONTENT 0x0184
 #endif
 #ifndef LB_SELECTSTRING
 #define LB_SELECTSTRING 0x018C
+#endif
+#ifndef LB_SETCURSEL
+#define LB_SETCURSEL 0x0186
+#endif
+#ifndef LB_SETITEMDATA
+#define LB_SETITEMDATA 0x019A
+#endif
+#ifndef LB_SETITEMHEIGHT
+#define LB_SETITEMHEIGHT 0x01A0
+#endif
+#ifndef LB_SETSEL
+#define LB_SETSEL 0x0185
+#endif
+#ifndef LB_SETTOPINDEX
+#define LB_SETTOPINDEX 0x0197
 #endif
 #ifndef LF_FACESIZE
 #define LF_FACESIZE 32
@@ -652,6 +1045,21 @@
 #endif
 #ifndef LVA_ALIGNTOP
 #define LVA_ALIGNTOP 0x2
+#endif
+#ifndef LVHT_NOWHERE
+#define LVHT_NOWHERE 0x1
+#endif
+#ifndef LVHT_ONITEM
+#define LVHT_ONITEM (LVHT_ONITEMICON | LVHT_ONITEMLABEL | LVHT_ONITEMSTATEICON)
+#endif
+#ifndef LVHT_ONITEMICON
+#define LVHT_ONITEMICON 0x2
+#endif
+#ifndef LVHT_ONITEMLABEL
+#define LVHT_ONITEMLABEL 0x4
+#endif
+#ifndef LVHT_ONITEMSTATEICON
+#define LVHT_ONITEMSTATEICON 0x8
 #endif
 #ifndef LVIF_IMAGE
 #define LVIF_IMAGE 0x2
@@ -680,17 +1088,38 @@
 #ifndef LVM_EDITLABEL
 #define LVM_EDITLABEL (LVM_FIRST+23)
 #endif
+#ifndef LVM_ENSUREVISIBLE
+#define LVM_ENSUREVISIBLE (LVM_FIRST+19)
+#endif
 #ifndef LVM_FIRST
 #define LVM_FIRST 0x1000
 #endif
 #ifndef LVM_GETEDITCONTROL
 #define LVM_GETEDITCONTROL (LVM_FIRST+24)
 #endif
+#ifndef LVM_GETIMAGELIST
+#define LVM_GETIMAGELIST (LVM_FIRST+2)
+#endif
 #ifndef LVM_GETITEM
 #define LVM_GETITEM (LVM_FIRST+5)
 #endif
 #ifndef LVM_GETITEMCOUNT
 #define LVM_GETITEMCOUNT (LVM_FIRST+4)
+#endif
+#ifndef LVM_GETITEMRECT
+#define LVM_GETITEMRECT (LVM_FIRST+14)
+#endif
+#ifndef LVM_GETITEMSTATE
+#define LVM_GETITEMSTATE (LVM_FIRST+44)
+#endif
+#ifndef LVM_GETNEXTITEM
+#define LVM_GETNEXTITEM (LVM_FIRST+12)
+#endif
+#ifndef LVM_GETSELECTEDCOUNT
+#define LVM_GETSELECTEDCOUNT (LVM_FIRST+50)
+#endif
+#ifndef LVM_HITTEST
+#define LVM_HITTEST (LVM_FIRST+18)
 #endif
 #ifndef LVM_INSERTITEM
 #define LVM_INSERTITEM (LVM_FIRST+7)
@@ -706,6 +1135,12 @@
 #endif
 #ifndef LVM_SORTITEMS
 #define LVM_SORTITEMS (LVM_FIRST+48)
+#endif
+#ifndef LVNI_FOCUSED
+#define LVNI_FOCUSED 0x1
+#endif
+#ifndef LVNI_SELECTED
+#define LVNI_SELECTED 0x2
 #endif
 #ifndef LVN_BEGINLABELEDIT
 #define LVN_BEGINLABELEDIT (LVN_FIRST-5)
@@ -752,6 +1187,18 @@
 #ifndef MAX_TAB_STOPS
 #define MAX_TAB_STOPS 32
 #endif
+#ifndef MB_ABORTRETRYIGNORE
+#define MB_ABORTRETRYIGNORE 0x00000002
+#endif
+#ifndef MB_DEFBUTTON2
+#define MB_DEFBUTTON2 0x00000100
+#endif
+#ifndef MB_DEFBUTTON3
+#define MB_DEFBUTTON3 0x00000200
+#endif
+#ifndef MB_ICONASTERISK
+#define MB_ICONASTERISK 0x00000040
+#endif
 #ifndef MB_ICONERROR
 #define MB_ICONERROR MB_ICONHAND
 #endif
@@ -760,6 +1207,9 @@
 #endif
 #ifndef MB_ICONHAND
 #define MB_ICONHAND 0x00000010
+#endif
+#ifndef MB_ICONINFORMATION
+#define MB_ICONINFORMATION MB_ICONASTERISK
 #endif
 #ifndef MB_ICONQUESTION
 #define MB_ICONQUESTION 0x00000020
@@ -775,6 +1225,9 @@
 #endif
 #ifndef MB_OKCANCEL
 #define MB_OKCANCEL 0x00000001
+#endif
+#ifndef MB_RETRYCANCEL
+#define MB_RETRYCANCEL 0x00000005
 #endif
 #ifndef MB_YESNO
 #define MB_YESNO 0x00000004
@@ -851,6 +1304,9 @@
 #ifndef MFS_ENABLED
 #define MFS_ENABLED MF_ENABLED
 #endif
+#ifndef MFS_GRAYED
+#define MFS_GRAYED 0x00000003
+#endif
 #ifndef MFS_UNCHECKED
 #define MFS_UNCHECKED MF_UNCHECKED
 #endif
@@ -862,6 +1318,9 @@
 #endif
 #ifndef MF_BYCOMMAND
 #define MF_BYCOMMAND 0x00000000
+#endif
+#ifndef MF_BYPOSITION
+#define MF_BYPOSITION 0x00000400
 #endif
 #ifndef MF_CHECKED
 #define MF_CHECKED 0x00000008
@@ -890,11 +1349,17 @@
 #ifndef MIIM_DATA
 #define MIIM_DATA 0x00000020
 #endif
+#ifndef MIIM_FTYPE
+#define MIIM_FTYPE 0x00000100
+#endif
 #ifndef MIIM_ID
 #define MIIM_ID 0x00000002
 #endif
 #ifndef MIIM_STATE
 #define MIIM_STATE 0x00000001
+#endif
+#ifndef MIIM_STRING
+#define MIIM_STRING 0x00000040
 #endif
 #ifndef MIIM_SUBMENU
 #define MIIM_SUBMENU 0x00000004
@@ -902,11 +1367,20 @@
 #ifndef MIIM_TYPE
 #define MIIM_TYPE 0x00000010
 #endif
+#ifndef MK_CONTROL
+#define MK_CONTROL 0x0008
+#endif
 #ifndef MK_LBUTTON
 #define MK_LBUTTON 0x0001
 #endif
+#ifndef MK_MBUTTON
+#define MK_MBUTTON 0x0010
+#endif
 #ifndef MK_RBUTTON
 #define MK_RBUTTON 0x0002
+#endif
+#ifndef MK_SHIFT
+#define MK_SHIFT 0x0004
 #endif
 #ifndef MMSYSERR_NOERROR
 #define MMSYSERR_NOERROR 0
@@ -929,14 +1403,23 @@
 #ifndef MPEGLAYER3_WFX_EXTRA_BYTES
 #define MPEGLAYER3_WFX_EXTRA_BYTES 12
 #endif
+#ifndef NM_CLICK
+#define NM_CLICK (NM_FIRST-2)
+#endif
 #ifndef NM_DBLCLK
 #define NM_DBLCLK (NM_FIRST-3)
 #endif
 #ifndef NM_FIRST
 #define NM_FIRST (0U- 0U)
 #endif
+#ifndef NM_KILLFOCUS
+#define NM_KILLFOCUS (NM_FIRST-8)
+#endif
 #ifndef NM_LISTVIEW
 #define NM_LISTVIEW NMLISTVIEW
+#endif
+#ifndef NM_RCLICK
+#define NM_RCLICK (NM_FIRST-5)
 #endif
 #ifndef NM_RETURN
 #define NM_RETURN (NM_FIRST-4)
@@ -946,6 +1429,9 @@
 #endif
 #ifndef NM_TREEVIEW
 #define NM_TREEVIEW NMTREEVIEW
+#endif
+#ifndef ODA_DRAWENTIRE
+#define ODA_DRAWENTIRE 0x0001
 #endif
 #ifndef ODS_CHECKED
 #define ODS_CHECKED 0x0008
@@ -970,6 +1456,9 @@
 #endif
 #ifndef ODT_COMBOBOX
 #define ODT_COMBOBOX 3
+#endif
+#ifndef ODT_LISTBOX
+#define ODT_LISTBOX 2
 #endif
 #ifndef ODT_MENU
 #define ODT_MENU 1
@@ -1034,6 +1523,27 @@
 #ifndef SBARS_SIZEGRIP
 #define SBARS_SIZEGRIP 0x100
 #endif
+#ifndef SBM_GETPOS
+#define SBM_GETPOS 0x00E1
+#endif
+#ifndef SBM_GETRANGE
+#define SBM_GETRANGE 0x00E3
+#endif
+#ifndef SBM_GETSCROLLINFO
+#define SBM_GETSCROLLINFO 0x00EA
+#endif
+#ifndef SBM_SETPOS
+#define SBM_SETPOS 0x00E0
+#endif
+#ifndef SBM_SETRANGE
+#define SBM_SETRANGE 0x00E2
+#endif
+#ifndef SBM_SETRANGEREDRAW
+#define SBM_SETRANGEREDRAW 0x00E6
+#endif
+#ifndef SBM_SETSCROLLINFO
+#define SBM_SETSCROLLINFO 0x00E9
+#endif
 #ifndef SBS_HORZ
 #define SBS_HORZ 0x0000
 #endif
@@ -1048,6 +1558,15 @@
 #endif
 #ifndef SB_CTL
 #define SB_CTL 2
+#endif
+#ifndef SB_ENDSCROLL
+#define SB_ENDSCROLL 8
+#endif
+#ifndef SB_GETPARTS
+#define SB_GETPARTS (WM_USER+6)
+#endif
+#ifndef SB_GETTEXT
+#define SB_GETTEXT (WM_USER+2)
 #endif
 #ifndef SB_LEFT
 #define SB_LEFT 6
@@ -1088,6 +1607,9 @@
 #ifndef SB_SETTEXT
 #define SB_SETTEXT (WM_USER+1)
 #endif
+#ifndef SB_SIMPLE
+#define SB_SIMPLE (WM_USER+9)
+#endif
 #ifndef SB_THUMBPOSITION
 #define SB_THUMBPOSITION 4
 #endif
@@ -1097,14 +1619,32 @@
 #ifndef SB_TOP
 #define SB_TOP 6
 #endif
+#ifndef SC_CLOSE
+#define SC_CLOSE 0xF060
+#endif
+#ifndef SC_MAXIMIZE
+#define SC_MAXIMIZE 0xF030
+#endif
+#ifndef SC_RESTORE
+#define SC_RESTORE 0xF120
+#endif
 #ifndef SECTION_MAP_READ
 #define SECTION_MAP_READ 0x0004
+#endif
+#ifndef SEL_EMPTY
+#define SEL_EMPTY 0x0000
+#endif
+#ifndef SEL_TEXT
+#define SEL_TEXT 0x0001
 #endif
 #ifndef SEM_FAILCRITICALERRORS
 #define SEM_FAILCRITICALERRORS 0x0001
 #endif
 #ifndef SEM_NOOPENFILEERRORBOX
 #define SEM_NOOPENFILEERRORBOX 0x8000
+#endif
+#ifndef SFF_SELECTION
+#define SFF_SELECTION 0x8000
 #endif
 #ifndef SF_TEXT
 #define SF_TEXT 0x0001
@@ -1124,11 +1664,125 @@
 #ifndef SIF_TRACKPOS
 #define SIF_TRACKPOS 0x0010
 #endif
+#ifndef SM_CMOUSEBUTTONS
+#define SM_CMOUSEBUTTONS 43
+#endif
+#ifndef SM_CXBORDER
+#define SM_CXBORDER 5
+#endif
+#ifndef SM_CXCURSOR
+#define SM_CXCURSOR 13
+#endif
+#ifndef SM_CXDLGFRAME
+#define SM_CXDLGFRAME 7
+#endif
+#ifndef SM_CXDOUBLECLK
+#define SM_CXDOUBLECLK 36
+#endif
+#ifndef SM_CXDRAG
+#define SM_CXDRAG 68
+#endif
+#ifndef SM_CXEDGE
+#define SM_CXEDGE 45
+#endif
+#ifndef SM_CXFRAME
+#define SM_CXFRAME 32
+#endif
 #ifndef SM_CXFULLSCREEN
 #define SM_CXFULLSCREEN 16
 #endif
+#ifndef SM_CXHSCROLL
+#define SM_CXHSCROLL 21
+#endif
+#ifndef SM_CXHTHUMB
+#define SM_CXHTHUMB 10
+#endif
+#ifndef SM_CXICON
+#define SM_CXICON 11
+#endif
+#ifndef SM_CXMAXIMIZED
+#define SM_CXMAXIMIZED 61
+#endif
+#ifndef SM_CXMIN
+#define SM_CXMIN 28
+#endif
+#ifndef SM_CXMINTRACK
+#define SM_CXMINTRACK 34
+#endif
+#ifndef SM_CXSCREEN
+#define SM_CXSCREEN 0
+#endif
+#ifndef SM_CXSIZE
+#define SM_CXSIZE 30
+#endif
+#ifndef SM_CXSMICON
+#define SM_CXSMICON 49
+#endif
+#ifndef SM_CXVSCROLL
+#define SM_CXVSCROLL 2
+#endif
+#ifndef SM_CYBORDER
+#define SM_CYBORDER 6
+#endif
+#ifndef SM_CYCAPTION
+#define SM_CYCAPTION 4
+#endif
+#ifndef SM_CYCURSOR
+#define SM_CYCURSOR 14
+#endif
+#ifndef SM_CYDLGFRAME
+#define SM_CYDLGFRAME 8
+#endif
+#ifndef SM_CYDOUBLECLK
+#define SM_CYDOUBLECLK 37
+#endif
+#ifndef SM_CYDRAG
+#define SM_CYDRAG 69
+#endif
+#ifndef SM_CYEDGE
+#define SM_CYEDGE 46
+#endif
+#ifndef SM_CYFRAME
+#define SM_CYFRAME 33
+#endif
 #ifndef SM_CYFULLSCREEN
 #define SM_CYFULLSCREEN 17
+#endif
+#ifndef SM_CYHSCROLL
+#define SM_CYHSCROLL 3
+#endif
+#ifndef SM_CYICON
+#define SM_CYICON 12
+#endif
+#ifndef SM_CYMAXIMIZED
+#define SM_CYMAXIMIZED 62
+#endif
+#ifndef SM_CYMENU
+#define SM_CYMENU 15
+#endif
+#ifndef SM_CYMIN
+#define SM_CYMIN 29
+#endif
+#ifndef SM_CYMINTRACK
+#define SM_CYMINTRACK 35
+#endif
+#ifndef SM_CYSCREEN
+#define SM_CYSCREEN 1
+#endif
+#ifndef SM_CYSIZE
+#define SM_CYSIZE 31
+#endif
+#ifndef SM_CYSMICON
+#define SM_CYSMICON 50
+#endif
+#ifndef SM_CYVSCROLL
+#define SM_CYVSCROLL 20
+#endif
+#ifndef SM_CYVTHUMB
+#define SM_CYVTHUMB 9
+#endif
+#ifndef SM_MOUSEPRESENT
+#define SM_MOUSEPRESENT 19
 #endif
 #ifndef SND_ASYNC
 #define SND_ASYNC 0x0001
@@ -1172,14 +1826,47 @@
 #ifndef SS_BITMAP
 #define SS_BITMAP 0x0000000E
 #endif
+#ifndef SS_BLACKFRAME
+#define SS_BLACKFRAME 0x00000007
+#endif
+#ifndef SS_BLACKRECT
+#define SS_BLACKRECT 0x00000004
+#endif
 #ifndef SS_CENTER
 #define SS_CENTER 0x00000001
 #endif
 #ifndef SS_CENTERIMAGE
 #define SS_CENTERIMAGE 0x00000200
 #endif
+#ifndef SS_ETCHEDFRAME
+#define SS_ETCHEDFRAME 0x00000012
+#endif
+#ifndef SS_ETCHEDHORZ
+#define SS_ETCHEDHORZ 0x00000010
+#endif
+#ifndef SS_ETCHEDVERT
+#define SS_ETCHEDVERT 0x00000011
+#endif
+#ifndef SS_GRAYFRAME
+#define SS_GRAYFRAME 0x00000008
+#endif
+#ifndef SS_GRAYRECT
+#define SS_GRAYRECT 0x00000005
+#endif
+#ifndef SS_ICON
+#define SS_ICON 0x00000003
+#endif
+#ifndef SS_LEFT
+#define SS_LEFT 0x00000000
+#endif
+#ifndef SS_LEFTNOWORDWRAP
+#define SS_LEFTNOWORDWRAP 0x0000000C
+#endif
 #ifndef SS_NOPREFIX
 #define SS_NOPREFIX 0x00000080
+#endif
+#ifndef SS_NOTIFY
+#define SS_NOTIFY 0x00000100
 #endif
 #ifndef SS_OWNERDRAW
 #define SS_OWNERDRAW 0x0000000D
@@ -1192,6 +1879,18 @@
 #endif
 #ifndef SS_RIGHTJUST
 #define SS_RIGHTJUST 0x00000400
+#endif
+#ifndef SS_SIMPLE
+#define SS_SIMPLE 0x0000000B
+#endif
+#ifndef SS_TYPEMASK
+#define SS_TYPEMASK 0x0000001F
+#endif
+#ifndef SS_WHITEFRAME
+#define SS_WHITEFRAME 0x00000009
+#endif
+#ifndef SS_WHITERECT
+#define SS_WHITERECT 0x00000006
 #endif
 #ifndef STANDARD_RIGHTS_WRITE
 #define STANDARD_RIGHTS_WRITE (READ_CONTROL)
@@ -1207,6 +1906,24 @@
 #endif
 #ifndef STD_OUTPUT_HANDLE
 #define STD_OUTPUT_HANDLE ((DWORD)-11)
+#endif
+#ifndef STM_GETICON
+#define STM_GETICON 0x0171
+#endif
+#ifndef STM_GETIMAGE
+#define STM_GETIMAGE 0x0173
+#endif
+#ifndef STM_SETICON
+#define STM_SETICON 0x0170
+#endif
+#ifndef STM_SETIMAGE
+#define STM_SETIMAGE 0x0172
+#endif
+#ifndef STN_CLICKED
+#define STN_CLICKED 0
+#endif
+#ifndef STN_DBLCLK
+#define STN_DBLCLK 1
 #endif
 #ifndef SUBLANG_DEFAULT
 #define SUBLANG_DEFAULT 0x01
@@ -1244,6 +1961,9 @@
 #ifndef SW_HIDE
 #define SW_HIDE 0
 #endif
+#ifndef SW_RESTORE
+#define SW_RESTORE 9
+#endif
 #ifndef SW_SHOW
 #define SW_SHOW 5
 #endif
@@ -1252,6 +1972,9 @@
 #endif
 #ifndef SW_SHOWNA
 #define SW_SHOWNA 8
+#endif
+#ifndef SW_SHOWNORMAL
+#define SW_SHOWNORMAL 1
 #endif
 #ifndef SYNCHRONIZE
 #define SYNCHRONIZE (0x00100000)
@@ -1271,6 +1994,9 @@
 #ifndef TA_LEFT
 #define TA_LEFT 0
 #endif
+#ifndef TBSTATE_CHECKED
+#define TBSTATE_CHECKED 0x1
+#endif
 #ifndef TBSTATE_ENABLED
 #define TBSTATE_ENABLED 0x4
 #endif
@@ -1279,6 +2005,9 @@
 #endif
 #ifndef TBSTYLE_CHECK
 #define TBSTYLE_CHECK 0x2
+#endif
+#ifndef TBSTYLE_GROUP
+#define TBSTYLE_GROUP 0x4
 #endif
 #ifndef TBSTYLE_SEP
 #define TBSTYLE_SEP 0x1
@@ -1319,11 +2048,20 @@
 #ifndef TB_GETTOOLTIPS
 #define TB_GETTOOLTIPS (WM_USER+35)
 #endif
+#ifndef TB_ISBUTTONCHECKED
+#define TB_ISBUTTONCHECKED (WM_USER+10)
+#endif
+#ifndef TB_ISBUTTONENABLED
+#define TB_ISBUTTONENABLED (WM_USER+9)
+#endif
 #ifndef TB_SETBITMAPSIZE
 #define TB_SETBITMAPSIZE (WM_USER+32)
 #endif
 #ifndef TB_SETBUTTONSIZE
 #define TB_SETBUTTONSIZE (WM_USER+31)
+#endif
+#ifndef TB_SETTOOLTIPS
+#define TB_SETTOOLTIPS (WM_USER+36)
 #endif
 #ifndef TIME_SAMPLES
 #define TIME_SAMPLES 0x0002
@@ -1349,6 +2087,27 @@
 #ifndef TTM_ADDTOOL
 #define TTM_ADDTOOL (WM_USER+4)
 #endif
+#ifndef TTM_DELTOOL
+#define TTM_DELTOOL (WM_USER+5)
+#endif
+#ifndef TTM_NEWTOOLRECT
+#define TTM_NEWTOOLRECT (WM_USER+6)
+#endif
+#ifndef TTM_RELAYEVENT
+#define TTM_RELAYEVENT (WM_USER+7)
+#endif
+#ifndef TTM_SETDELAYTIME
+#define TTM_SETDELAYTIME (WM_USER+3)
+#endif
+#ifndef TTM_SETMAXTIPWIDTH
+#define TTM_SETMAXTIPWIDTH (WM_USER+24)
+#endif
+#ifndef TTM_SETTOOLINFO
+#define TTM_SETTOOLINFO (WM_USER+9)
+#endif
+#ifndef TTM_UPDATE
+#define TTM_UPDATE (WM_USER+29)
+#endif
 #ifndef TTN_FIRST
 #define TTN_FIRST (0U-520U)
 #endif
@@ -1364,11 +2123,23 @@
 #ifndef TURKISH_CHARSET
 #define TURKISH_CHARSET 162
 #endif
+#ifndef TVC_UNKNOWN
+#define TVC_UNKNOWN 0x0
+#endif
+#ifndef TVE_COLLAPSE
+#define TVE_COLLAPSE 0x1
+#endif
 #ifndef TVE_EXPAND
 #define TVE_EXPAND 0x2
 #endif
+#ifndef TVE_TOGGLE
+#define TVE_TOGGLE 0x3
+#endif
 #ifndef TVGN_CARET
 #define TVGN_CARET 0x9
+#endif
+#ifndef TVGN_CHILD
+#define TVGN_CHILD 0x4
 #endif
 #ifndef TVGN_DROPHILITE
 #define TVGN_DROPHILITE 0x8
@@ -1376,14 +2147,50 @@
 #ifndef TVGN_FIRSTVISIBLE
 #define TVGN_FIRSTVISIBLE 0x5
 #endif
+#ifndef TVGN_NEXT
+#define TVGN_NEXT 0x1
+#endif
+#ifndef TVGN_NEXTVISIBLE
+#define TVGN_NEXTVISIBLE 0x6
+#endif
+#ifndef TVGN_PARENT
+#define TVGN_PARENT 0x3
+#endif
+#ifndef TVGN_PREVIOUS
+#define TVGN_PREVIOUS 0x2
+#endif
 #ifndef TVGN_PREVIOUSVISIBLE
 #define TVGN_PREVIOUSVISIBLE 0x7
+#endif
+#ifndef TVGN_ROOT
+#define TVGN_ROOT 0x0
 #endif
 #ifndef TVHT_ABOVE
 #define TVHT_ABOVE 0x100
 #endif
+#ifndef TVHT_BELOW
+#define TVHT_BELOW 0x200
+#endif
+#ifndef TVHT_NOWHERE
+#define TVHT_NOWHERE 0x1
+#endif
 #ifndef TVHT_ONITEMBUTTON
 #define TVHT_ONITEMBUTTON 0x10
+#endif
+#ifndef TVHT_ONITEMICON
+#define TVHT_ONITEMICON 0x2
+#endif
+#ifndef TVHT_ONITEMINDENT
+#define TVHT_ONITEMINDENT 0x8
+#endif
+#ifndef TVHT_ONITEMLABEL
+#define TVHT_ONITEMLABEL 0x4
+#endif
+#ifndef TVHT_ONITEMRIGHT
+#define TVHT_ONITEMRIGHT 0x20
+#endif
+#ifndef TVHT_ONITEMSTATEICON
+#define TVHT_ONITEMSTATEICON 0x40
 #endif
 #ifndef TVHT_TOLEFT
 #define TVHT_TOLEFT 0x800
@@ -1394,8 +2201,14 @@
 #ifndef TVIF_CHILDREN
 #define TVIF_CHILDREN 0x40
 #endif
+#ifndef TVIF_HANDLE
+#define TVIF_HANDLE 0x10
+#endif
 #ifndef TVIF_IMAGE
 #define TVIF_IMAGE 0x2
+#endif
+#ifndef TVIF_PARAM
+#define TVIF_PARAM 0x4
 #endif
 #ifndef TVIF_SELECTEDIMAGE
 #define TVIF_SELECTEDIMAGE 0x20
@@ -1415,6 +2228,9 @@
 #ifndef TVIS_EXPANDED
 #define TVIS_EXPANDED 0x20
 #endif
+#ifndef TVIS_SELECTED
+#define TVIS_SELECTED 0x2
+#endif
 #ifndef TVIS_STATEIMAGEMASK
 #define TVIS_STATEIMAGEMASK 0xF000
 #endif
@@ -1423,6 +2239,9 @@
 #endif
 #ifndef TVI_ROOT
 #define TVI_ROOT ((HTREEITEM)(ULONG_PTR)-0x10000)
+#endif
+#ifndef TVM_CREATEDRAGIMAGE
+#define TVM_CREATEDRAGIMAGE (TV_FIRST+18)
 #endif
 #ifndef TVM_DELETEITEM
 #define TVM_DELETEITEM (TV_FIRST+1)
@@ -1436,8 +2255,17 @@
 #ifndef TVM_ENSUREVISIBLE
 #define TVM_ENSUREVISIBLE (TV_FIRST+20)
 #endif
+#ifndef TVM_EXPAND
+#define TVM_EXPAND (TV_FIRST+2)
+#endif
+#ifndef TVM_GETCOUNT
+#define TVM_GETCOUNT (TV_FIRST+5)
+#endif
 #ifndef TVM_GETEDITCONTROL
 #define TVM_GETEDITCONTROL (TV_FIRST+15)
+#endif
+#ifndef TVM_GETIMAGELIST
+#define TVM_GETIMAGELIST (TV_FIRST+8)
 #endif
 #ifndef TVM_GETINDENT
 #define TVM_GETINDENT (TV_FIRST+6)
@@ -1450,6 +2278,9 @@
 #endif
 #ifndef TVM_GETNEXTITEM
 #define TVM_GETNEXTITEM (TV_FIRST+10)
+#endif
+#ifndef TVM_GETVISIBLECOUNT
+#define TVM_GETVISIBLECOUNT (TV_FIRST+16)
 #endif
 #ifndef TVM_HITTEST
 #define TVM_HITTEST (TV_FIRST+17)
@@ -1468,6 +2299,9 @@
 #endif
 #ifndef TVM_SETITEM
 #define TVM_SETITEM (TV_FIRST+13)
+#endif
+#ifndef TVM_SORTCHILDREN
+#define TVM_SORTCHILDREN (TV_FIRST+19)
 #endif
 #ifndef TVN_BEGINDRAG
 #define TVN_BEGINDRAG (TVN_FIRST-7)
@@ -1495,6 +2329,9 @@
 #endif
 #ifndef TVN_SELCHANGED
 #define TVN_SELCHANGED (TVN_FIRST-2)
+#endif
+#ifndef TVN_SELCHANGING
+#define TVN_SELCHANGING (TVN_FIRST-1)
 #endif
 #ifndef TVSIL_NORMAL
 #define TVSIL_NORMAL 0
@@ -1544,6 +2381,9 @@
 #ifndef VK_ADD
 #define VK_ADD 0x6B
 #endif
+#ifndef VK_BACK
+#define VK_BACK 0x08
+#endif
 #ifndef VK_CONTROL
 #define VK_CONTROL 0x11
 #endif
@@ -1553,11 +2393,20 @@
 #ifndef VK_DOWN
 #define VK_DOWN 0x28
 #endif
+#ifndef VK_END
+#define VK_END 0x23
+#endif
 #ifndef VK_ESCAPE
 #define VK_ESCAPE 0x1B
 #endif
 #ifndef VK_F1
 #define VK_F1 0x70
+#endif
+#ifndef VK_F10
+#define VK_F10 0x79
+#endif
+#ifndef VK_F2
+#define VK_F2 0x71
 #endif
 #ifndef VK_F3
 #define VK_F3 0x72
@@ -1571,8 +2420,20 @@
 #ifndef VK_F9
 #define VK_F9 0x78
 #endif
+#ifndef VK_HOME
+#define VK_HOME 0x24
+#endif
+#ifndef VK_INSERT
+#define VK_INSERT 0x2D
+#endif
+#ifndef VK_LBUTTON
+#define VK_LBUTTON 0x01
+#endif
 #ifndef VK_LEFT
 #define VK_LEFT 0x25
+#endif
+#ifndef VK_MBUTTON
+#define VK_MBUTTON 0x04
 #endif
 #ifndef VK_MENU
 #define VK_MENU 0x12
@@ -1583,6 +2444,9 @@
 #ifndef VK_PRIOR
 #define VK_PRIOR 0x21
 #endif
+#ifndef VK_RBUTTON
+#define VK_RBUTTON 0x02
+#endif
 #ifndef VK_RETURN
 #define VK_RETURN 0x0D
 #endif
@@ -1591,6 +2455,9 @@
 #endif
 #ifndef VK_SHIFT
 #define VK_SHIFT 0x10
+#endif
+#ifndef VK_SPACE
+#define VK_SPACE 0x20
 #endif
 #ifndef VK_SUBTRACT
 #define VK_SUBTRACT 0x6D
@@ -2192,6 +3059,9 @@
 #ifndef WS_DISABLED
 #define WS_DISABLED 0x08000000
 #endif
+#ifndef WS_DLGFRAME
+#define WS_DLGFRAME 0x00400000
+#endif
 #ifndef WS_EX_APPWINDOW
 #define WS_EX_APPWINDOW 0x00040000
 #endif
@@ -2210,11 +3080,17 @@
 #ifndef WS_EX_RTLREADING
 #define WS_EX_RTLREADING 0x00002000
 #endif
+#ifndef WS_EX_TOOLWINDOW
+#define WS_EX_TOOLWINDOW 0x00000080
+#endif
 #ifndef WS_EX_WINDOWEDGE
 #define WS_EX_WINDOWEDGE 0x00000100
 #endif
 #ifndef WS_GROUP
 #define WS_GROUP 0x00020000
+#endif
+#ifndef WS_HSCROLL
+#define WS_HSCROLL 0x00100000
 #endif
 #ifndef WS_MAXIMIZEBOX
 #define WS_MAXIMIZEBOX 0x00010000
@@ -2245,6 +3121,9 @@
 #endif
 #ifndef WS_VSCROLL
 #define WS_VSCROLL 0x00200000
+#endif
+#ifndef environ
+#define environ _environ
 #endif
 #ifndef errno
 #define errno (*_errno())

@@ -6,6 +6,7 @@ typedef struct tagPOINTS { SHORT x; SHORT y; } POINTS;
 
 #define MAKELCID(lgid, srtid)	((DWORD)((((DWORD)((WORD)(srtid))) << 16) | ((DWORD)((WORD)(lgid)))))
 
+#define IDC_STATIC				(-1)
 #define STATUSCLASSNAME			"msctls_statusbar32"
 #define TOOLBARCLASSNAME		"ToolbarWindow32"
 #define WC_LISTVIEW				"SysListView32"

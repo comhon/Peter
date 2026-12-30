@@ -92,7 +92,7 @@ for k, s in enumerate(stm):
 used = set()
 for d in dirs:
 	for f in os.listdir(d):
-		if f.lower().endswith(('.cpp', '.h', '.c', '.inc', '.rc')):
+		if f.lower().endswith(('.cpp', '.h', '.c', '.inc', '.rc')) and not (os.path.basename(os.path.abspath(d)) == 'winshim' and f in ('WinConsts.h', 'WinDecl.h', 'WinTypes.h', 'WinMacros.h', 'WinStubs.cpp')):
 			t = open(os.path.join(d, f), 'rb').read().decode('latin-1')
 			t = re.sub(r'//[^\n]*', '', t); t = re.sub(r'/\*.*?\*/', '', t, flags=re.S)
 			used.update(re.findall(r'[A-Za-z_]\w*', t))
@@ -104,8 +104,9 @@ skipnames = set(re.findall(r'[A-Za-z_]\w*', open(skiph, encoding='utf-8', errors
 skipnames |= set(re.findall(r'[A-Za-z_]\w*', open(os.path.join(os.path.dirname(os.path.abspath(out)), 'WinTypes.h'), encoding='utf-8', errors='replace').read())) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(out)), 'WinTypes.h')) else set()
 # the names of the C library are not declared again
 skipnames |= {'_InterlockedIncrement', '_InterlockedDecrement', 'DebugBreak'}	# written by hand in WinExtra.h
-crt = subprocess.run(['clang++', '-E', '-P', '-x', 'c++', '-'], input='#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <math.h>\n#include <stdint.h>\n#include <new>\n'.encode(), capture_output=True).stdout.decode('latin-1')
+crt = subprocess.run(['clang++', '-E', '-P', '-x', 'c++', '-'], input='#include <string.h>\n#include <stdlib.h>\n#include <stdio.h>\n#include <math.h>\n#include <stdint.h>\n#include <new>\n#include <ctype.h>\n#include <strings.h>\n#include <wchar.h>\n#include <wctype.h>\n'.encode(), capture_output=True).stdout.decode('latin-1')
 skipnames |= set(re.findall(r'[A-Za-z_]\w*', crt))
+skipnames |= {'POINTS', 'GetWindow', '_stricmp', '_strnicmp'}	# written by hand in WinExtra.h, or the system ones are used
 extra = {}
 renames = {}      # name with the A suffix -> name without it
 need = {}       # statement index -> rename map

@@ -62,6 +62,22 @@ KEYWORDS = {'LTEXT': ('STATIC', 'SS_LEFT | WS_GROUP'), 'RTEXT': ('STATIC', 'SS_R
 	'AUTORADIOBUTTON': ('BUTTON', 'BS_AUTORADIOBUTTON | WS_TABSTOP'), 'GROUPBOX': ('BUTTON', 'BS_GROUPBOX'),
 	'LISTBOX': ('LISTBOX', 'LBS_NOTIFY | WS_BORDER'), 'COMBOBOX': ('COMBOBOX', 'CBS_SIMPLE | WS_TABSTOP'),
 	'SCROLLBAR': ('SCROLLBAR', 'SBS_HORZ'), 'ICON': ('STATIC', 'SS_ICON')}
+def style_expr(base, s):
+	# the style of the .rc: names joined with |, "NOT name" takes the name away
+	pos, neg = [], []
+	for part in re.split(r'\|', base + ' | ' + s if base else s):
+		part = part.strip()
+		while part.startswith('(') and part.endswith(')') and part.count('(') == 1: part = part[1:-1].strip()
+		part = part.strip('() ')
+		if not part: continue
+		for q in re.split(r'\|', part):
+			q = q.strip()
+			m = re.match(r'NOT\s+(\w+)$', q)
+			if m: neg.append(m.group(1))
+			elif q: pos.append(q)
+	e = ' | '.join(pos) if pos else '0'
+	if neg: e = '((%s) & ~(%s))' % (e, ' | '.join(neg))
+	return e
 NOTEXT = ('EDITTEXT', 'LISTBOX', 'COMBOBOX', 'SCROLLBAR')
 while i < n:
 	l = lines[i].strip()
@@ -151,12 +167,12 @@ with open(out, 'w', newline='\n') as f:
 	for d, dlg in enumerate(dialogs):
 		f.write('static const PetDlgControl PetDlgCtl%d[] =\n{\n' % d)
 		for (cls, txt, tid, cid, style, ex, x, y, w, h) in dlg['ctl']:
-			f.write('\t{ %s, %s, %s, %s, WS_CHILD | WS_VISIBLE | (%s), %s, %s, %s, %s, %s },\n' % (cstr(cls), cstr(txt) if txt is not None else 'NULL', tid, cid, style, ex, x, y, w, h))
+			f.write('\t{ %s, %s, %s, %s, %s, %s, %s, %s, %s, %s },\n' % (cstr(cls), cstr(txt) if txt is not None else 'NULL', tid, cid, style_expr('WS_CHILD | WS_VISIBLE', style), ex, x, y, w, h))
 		f.write('\t{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }\n};\n')
 	f.write('\nstatic const PetDlgTemplate PetDialogs[] =\n{\n')
 	for d, dlg in enumerate(dialogs):
 		g = dlg['geom']
-		f.write('\t{ %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, PetDlgCtl%d },\n' % (dlg['id'], dlg['style'], dlg['ex'], g[0], g[1], g[2], g[3], cstr(dlg['caption']), cstr(dlg['font']), dlg['size'], d))
+		f.write('\t{ %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, PetDlgCtl%d },\n' % (dlg['id'], style_expr('', dlg['style']), dlg['ex'], g[0], g[1], g[2], g[3], cstr(dlg['caption']), cstr(dlg['font']), dlg['size'], d))
 	f.write('\t{ 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, NULL }\n};\n\nstatic const PetAccel PetAccels[] =\n{\n')
 	for (aid, key, cmd, flags) in accels:
 		f.write('\t{ %s, %s, %s, %s },\n' % (aid, key, cmd, flags))
