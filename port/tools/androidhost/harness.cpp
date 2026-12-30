@@ -6,6 +6,9 @@
 //
 // The script (one command per line, # = comment):
 //   window W H                the size of the window of the activity (default 1280 720); the view is fitted to the client area of the program
+//   aim DX DY                 the finger moves the pointer by this many pixels of the view (aim mode of the 3D controls)
+//   mbtn B down|up            a button of the mouse (1 left, 2 right) from the screen of the player
+//   expect3d                  the program has drawn 3D graphics (the player was told)
 //   resize W H                the window of the activity changes its size during the test (the device is rotated)
 //   gl soft|es                the setting of the 3D graphics (default soft)
 //   lang cs_CZ.UTF-8          the locale
@@ -32,6 +35,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdarg.h>
+#include <cmath>
 #include <string>
 #include <vector>
 #include <mutex>
@@ -47,6 +51,9 @@ extern "C"
 	void Java_io_github_comhon_peter_Native_start(JNIEnv*, jclass, jstring, jstring, jstring);
 	void Java_io_github_comhon_peter_Native_surface(JNIEnv*, jclass, jobject);
 	void Java_io_github_comhon_peter_Native_viewSize(JNIEnv*, jclass, jint, jint);
+	void Java_io_github_comhon_peter_Native_areaSize(JNIEnv*, jclass, jint, jint);
+	void Java_io_github_comhon_peter_Native_aim(JNIEnv*, jclass, jfloat, jfloat);
+	void Java_io_github_comhon_peter_Native_mouseButton(JNIEnv*, jclass, jint, jboolean);
 	void Java_io_github_comhon_peter_Native_touch(JNIEnv*, jclass, jint, jfloat, jfloat, jint);
 	void Java_io_github_comhon_peter_Native_androidKey(JNIEnv*, jclass, jint, jboolean);
 	void Java_io_github_comhon_peter_Native_windowsKey(JNIEnv*, jclass, jint, jboolean, jboolean);
@@ -59,6 +66,7 @@ namespace
 {
 	// ---- what Java would show ----
 	std::mutex Mx;
+	bool Mode3d = false;
 	int ClientW = 0, ClientH = 0;
 	bool ClientFull = false;
 	int Messages = 0, NextAnswer = 1;
@@ -149,6 +157,7 @@ namespace
 
 	jclass JFindClass(JNIEnv*, const char* name) { return (jclass)0x1000; }
 	jobject JNewGlobalRef(JNIEnv*, jobject o) { return o; }
+	jstring JNewStringUTF(JNIEnv*, const char* u) { return MakeStr(u); }
 	jmethodID JGetStaticMethodID(JNIEnv*, jclass, const char* name, const char*) { FakeMethod* m = new FakeMethod(); m->name = name; return (jmethodID)m; }
 	void JDeleteLocalRef(JNIEnv*, jobject) { }
 	jboolean JExceptionCheck(JNIEnv*) { return JNI_FALSE; }
@@ -172,6 +181,8 @@ namespace
 		else if (n == "keyboard") { KeyboardWanted = va_arg(ap, int); fprintf(stderr, "java: keyboard %d\n", KeyboardWanted); }
 		else if (n == "finished") { FinishCode = va_arg(ap, int); Finished = true; fprintf(stderr, "java: finished %d\n", FinishCode); }
 		else if (n == "vibrate") { fprintf(stderr, "java: vibrate %d\n", va_arg(ap, int)); }
+		else if (n == "mode3d") { Mode3d = true; fprintf(stderr, "java: mode3d\n"); }
+		else if (n == "musicPause" || n == "musicClose" || n == "musicSeek") { fprintf(stderr, "java: %s\n", n.c_str()); }
 		else fprintf(stderr, "java: unknown void method %s\n", n.c_str());
 	}
 
@@ -188,6 +199,9 @@ namespace
 			fprintf(stderr, "java: messageBox [%s] %s (flags %x) -> %d\n", Utf8Of(c).c_str(), LastMessage.c_str(), flags, NextAnswer);
 			return NextAnswer;
 		}
+		if (n == "musicOpen") { jstring s = va_arg(ap, jstring); fprintf(stderr, "java: musicOpen %s\n", Utf8Of(s).c_str()); return 5000; }
+		if (n == "musicPlay") { fprintf(stderr, "java: musicPlay\n"); return 1; }
+		if (n == "musicPos" || n == "musicEnded") return 0;
 		fprintf(stderr, "java: unknown int method %s\n", n.c_str());
 		return 0;
 	}
@@ -217,6 +231,7 @@ namespace
 		FnTable.FindClass = JFindClass;
 		FnTable.NewGlobalRef = JNewGlobalRef;
 		FnTable.GetStaticMethodID = JGetStaticMethodID;
+		FnTable.NewStringUTF = JNewStringUTF;
 		FnTable.DeleteLocalRef = JDeleteLocalRef;
 		FnTable.ExceptionCheck = JExceptionCheck;
 		FnTable.ExceptionClear = JExceptionClear;
@@ -237,7 +252,7 @@ namespace
 	JNIEnv* Env() { return &FakeEnvObj; }
 
 	// the view of the activity: the client area of the program fitted into the window
-	int ViewW = 0, ViewH = 0;
+	int ViewW = 0, ViewH = 0, AreaW = 0, AreaH = 0;
 	void FitView()
 	{
 		int cw, ch; bool full;
@@ -245,10 +260,18 @@ namespace
 			std::lock_guard<std::mutex> g(Mx);
 			cw = ClientW; ch = ClientH; full = ClientFull;
 		}
+		if (WinW != AreaW || WinH != AreaH)
+		{
+			AreaW = WinW; AreaH = WinH;
+			fprintf(stderr, "java: the area is %d x %d\n", AreaW, AreaH);
+			Java_io_github_comhon_peter_Native_areaSize(Env(), 0, AreaW, AreaH);
+		}
 		int w = WinW, h = WinH;
 		if (!full && cw > 0 && ch > 0)
 		{
+			// the same as FitLayout.onLayout in PlayerActivity.java
 			double s = std::min((double)WinW / cw, (double)WinH / ch);
+			if (s >= 2) s = std::floor(s * 2) / 2.0;
 			w = (int)(cw * s + 0.5); h = (int)(ch * s + 0.5);
 		}
 		if (w != ViewW || h != ViewH)
@@ -327,7 +350,8 @@ int main(int argc, char** argv)
 	system("mkdir -p /tmp/andtest/data");
 	Java_io_github_comhon_peter_Native_init(Env(), 0, MakeStr("/tmp/andtest/data"), MakeStr(lang.c_str()), MakeStr(gl.c_str()), WinW, WinH);
 	Java_io_github_comhon_peter_Native_surface(Env(), 0, (jobject)0x2000);
-	ViewW = WinW; ViewH = WinH;
+	ViewW = WinW; ViewH = WinH; AreaW = WinW; AreaH = WinH;
+	Java_io_github_comhon_peter_Native_areaSize(Env(), 0, WinW, WinH);
 	Java_io_github_comhon_peter_Native_viewSize(Env(), 0, WinW, WinH);
 	Java_io_github_comhon_peter_Native_start(Env(), 0, MakeStr(program.c_str()), MakeStr(work.c_str()), MakeStr(""));
 
@@ -384,6 +408,9 @@ int main(int argc, char** argv)
 			else if (w == "keyboard") { std::lock_guard<std::mutex> g(Mx); Check(KeyboardWanted == a, ("keyboard " + std::to_string(KeyboardWanted)).c_str()); }
 			else if (w == "frames") { Check((int)Frames >= a, ("frames " + std::to_string((int)Frames)).c_str()); }
 		}
+		else if (c == "aim") { float dx = 0, dy = 0; sscanf(rest, "%f %f", &dx, &dy); Java_io_github_comhon_peter_Native_aim(Env(), 0, dx, dy); }
+		else if (c == "mbtn") { int b = 1; char st[16] = ""; sscanf(rest, "%d %15s", &b, st); Java_io_github_comhon_peter_Native_mouseButton(Env(), 0, b, !strcmp(st, "down")); }
+		else if (c == "expect3d") { Sleep(50); Check(Mode3d, "the program draws 3D graphics (mode3d)"); }
 		else if (c == "resize") { int w = WinW, h = WinH; sscanf(rest, "%d %d", &w, &h); WinW = w; WinH = h; }		// the window of the activity changes (rotation)
 		else if (c == "window" || c == "gl" || c == "lang") { }
 		else fprintf(stderr, "unknown command: %s\n", l.c_str());

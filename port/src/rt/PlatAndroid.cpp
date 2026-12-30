@@ -43,12 +43,16 @@ namespace
 	JavaVM*					Vm = NULL;
 	jclass					BridgeClass = NULL;
 	jmethodID				MMessageBox = NULL, MTextDialog = NULL, MClientSize = NULL, MTitle = NULL, MKeyboard = NULL, MFinished = NULL, MVibrate = NULL;
+	jmethodID				MMusicOpen = NULL, MMusicPlay = NULL, MMusicPause = NULL, MMusicSeek = NULL, MMusicPos = NULL, MMusicEnded = NULL, MMusicClose = NULL, MMode3d = NULL;
+	bool					Notified3d = false;
+	std::string				MusicDir;				// where the file of the music is written (the MediaPlayer of Android plays files)
 
 	std::mutex				Lock;					// the window of the system and the queue of the events
 	std::condition_variable	Cond;
 	ANativeWindow*			NWin = NULL;
 	int						NWinW = 0, NWinH = 0;	// the geometry of the buffers that was set
 	int						ViewW = 0, ViewH = 0;	// the size of the SurfaceView in pixels (touch)
+	int						AreaW = 0, AreaH = 0;	// the size of the place for the view (the whole window of the activity): a maximized window fills it
 	int						ScreenW = 1280, ScreenH = 720;	// the size of the display of the device (landscape: the long side first)
 
 	struct Ev
@@ -57,7 +61,7 @@ namespace
 		int a, b, c, d;
 		std::string s;
 	};
-	enum { EV_VIEW = 1, EV_TOUCH, EV_AKEY, EV_VKEY, EV_TEXT, EV_CLOSE, EV_ACTIVE, EV_WAKE };
+	enum { EV_VIEW = 1, EV_TOUCH, EV_AKEY, EV_VKEY, EV_TEXT, EV_CLOSE, EV_ACTIVE, EV_WAKE, EV_AREA, EV_AIM, EV_MBTN };
 	std::deque<Ev>			Events;
 	bool					Active = true;
 
@@ -196,10 +200,11 @@ namespace
 	// the size of the client area: the requested one, or the size of the view when the window is maximized
 	void ClientTarget(int* w, int* h)
 	{
-		if (Maximized && ViewW > 0 && ViewH > 0)
+		int aw = AreaW > 0 ? AreaW : ViewW, ah = AreaH > 0 ? AreaH : ViewH;
+		if (Maximized && aw > 0 && ah > 0)
 		{
 			// the display of a phone has more pixels than a program needs: the long side is at most 1600 pixels
-			int vw = ViewW, vh = ViewH;
+			int vw = aw, vh = ah;
 			int longer = vw > vh ? vw : vh;
 			if (longer > 1600) { vw = (int)((__int64)vw * 1600 / longer); vh = (int)((__int64)vh * 1600 / longer); }
 			*w = vw; *h = vh;
@@ -231,6 +236,13 @@ namespace
 		if (!Created) return;
 		Dirty = false;
 		LastPresentNs = PlatClockNs();
+
+		if (OvW > 0 && OvH > 0 && !Notified3d)
+		{
+			Notified3d = true;
+			JNIEnv* env = Env();
+			if (env && MMode3d) env->CallStaticVoidMethod(BridgeClass, MMode3d);
+		}
 
 		Frame = Screen;
 		for (int y = 0; y < OvH; y++)
@@ -395,12 +407,52 @@ namespace
 		}
 	}
 
+	// aim mode: the finger moves the pointer like a trackpad (a change of the position, in pixels of the view), no button is pressed
+	void Aim(float dx, float dy)
+	{
+		int vw = ViewW > 0 ? ViewW : WinW, vh = ViewH > 0 ? ViewH : WinH;
+		const float gain = 1.3f;
+		int x = MPosX + (int)lroundf(dx * WinW / vw * gain), y = MPosY + (int)lroundf(dy * WinH / vh * gain);
+		if (x < 0) x = 0;
+		if (y < 0) y = 0;
+		if (x >= WinW) x = WinW - 1;
+		if (y >= WinH) y = WinH - 1;
+		MouseEvent(x, y, PLAT_MOUSE_MOVE);
+	}
+
+	// a button of the mouse from the screen of the player (the fire button)
+	void MouseButton(int button, bool down)
+	{
+		if (button == 2)
+		{
+			if (down) Buttons |= 2; else Buttons &= ~2;
+			MouseEvent(MPosX, MPosY, down ? PLAT_MOUSE_RDOWN : PLAT_MOUSE_RUP);
+		}
+		else
+		{
+			if (down) Buttons |= 1; else Buttons &= ~1;
+			MouseEvent(MPosX, MPosY, down ? PLAT_MOUSE_LDOWN : PLAT_MOUSE_LUP);
+		}
+	}
+
 	void Handle(const Ev& e)
 	{
 		switch (e.type)
 		{
+		case EV_AIM:
+			Aim((float)e.a / 16.0f, (float)e.b / 16.0f);
+			Dirty = true;
+			break;
+		case EV_MBTN:
+			MouseButton(e.a, e.b != 0);
+			Dirty = true;
+			break;
 		case EV_VIEW:
 			ViewW = e.a; ViewH = e.b;
+			Dirty = true;
+			break;
+		case EV_AREA:
+			AreaW = e.a; AreaH = e.b;
 			if (Maximized)
 			{
 				int w = WinW, h = WinH;
@@ -981,6 +1033,95 @@ void PlatVibrate(int ms)
 	if (env && MVibrate) env->CallStaticVoidMethod(BridgeClass, MVibrate, ms);
 }
 
+// --- music: the MediaPlayer of Android (MIDI, MP3, WAV, OGG ...) plays a file made of the data of the music ---
+
+namespace
+{
+	// the kind of the file by its beginning, and where the music starts in the data (RIFF with a MIDI file inside = RMI)
+	const char* MusicExt(const unsigned char* d, int n, int* skip)
+	{
+		*skip = 0;
+		if (n < 12) return NULL;
+		if (!memcmp(d, "MThd", 4)) return "mid";
+		if (!memcmp(d, "RIFF", 4) && !memcmp(d + 8, "RMID", 4))
+		{
+			for (int i = 12; i + 4 <= n; i++) if (!memcmp(d + i, "MThd", 4)) { *skip = i; return "mid"; }
+			return NULL;
+		}
+		if (!memcmp(d, "RIFF", 4) && !memcmp(d + 8, "WAVE", 4)) return "wav";
+		if (!memcmp(d, "OggS", 4)) return "ogg";
+		if (!memcmp(d, "ID3", 3)) return "mp3";
+		if (d[0] == 0xff && (d[1] & 0xe0) == 0xe0) return "mp3";
+		if (!memcmp(d + 4, "ftyp", 4)) return "m4a";
+		if (!memcmp(d, "fLaC", 4)) return "flac";
+		if (!memcmp(d, "MTrk", 4) || !memcmp(d, "XMF_", 4)) return "mid";
+		return NULL;
+	}
+
+	std::string MusicFile;
+}
+
+BOOL PlatMusicOpen(const void* data, int size, int* length)
+{
+	PlatMusicClose();
+	*length = 1000;
+	JNIEnv* env = Env();
+	if (!env || !MMusicOpen || MusicDir.empty() || !data || size < 12) return FALSE;
+	int skip = 0;
+	const char* ext = MusicExt((const unsigned char*)data, size, &skip);
+	if (!ext) return FALSE;
+	std::string path = MusicDir + "/music." + ext;
+	FILE* f = fopen(path.c_str(), "wb");
+	if (!f) return FALSE;
+	size_t w = fwrite((const char*)data + skip, 1, (size_t)(size - skip), f);
+	fclose(f);
+	if (w != (size_t)(size - skip)) { remove(path.c_str()); return FALSE; }
+	MusicFile = path;
+	jstring js = env->NewStringUTF(path.c_str());
+	int len = env->CallStaticIntMethod(BridgeClass, MMusicOpen, js);
+	env->DeleteLocalRef(js);
+	if (len < 0) { remove(path.c_str()); MusicFile.clear(); return FALSE; }
+	*length = len;
+	return TRUE;
+}
+
+void PlatMusicClose()
+{
+	JNIEnv* env = Env();
+	if (env && MMusicClose && !MusicFile.empty()) env->CallStaticVoidMethod(BridgeClass, MMusicClose);
+	if (!MusicFile.empty()) { remove(MusicFile.c_str()); MusicFile.clear(); }
+}
+
+BOOL PlatMusicPlay()
+{
+	JNIEnv* env = Env();
+	return (env && MMusicPlay && !MusicFile.empty() && env->CallStaticIntMethod(BridgeClass, MMusicPlay) != 0) ? TRUE : FALSE;
+}
+
+void PlatMusicPause()
+{
+	JNIEnv* env = Env();
+	if (env && MMusicPause && !MusicFile.empty()) env->CallStaticVoidMethod(BridgeClass, MMusicPause);
+}
+
+void PlatMusicSeek(int pos)
+{
+	JNIEnv* env = Env();
+	if (env && MMusicSeek && !MusicFile.empty()) env->CallStaticVoidMethod(BridgeClass, MMusicSeek, pos);
+}
+
+int PlatMusicPos()
+{
+	JNIEnv* env = Env();
+	return (env && MMusicPos && !MusicFile.empty()) ? env->CallStaticIntMethod(BridgeClass, MMusicPos) : 0;
+}
+
+BOOL PlatMusicEnded()
+{
+	JNIEnv* env = Env();
+	return (env && MMusicEnded && !MusicFile.empty() && env->CallStaticIntMethod(BridgeClass, MMusicEnded) != 0) ? TRUE : FALSE;
+}
+
 void PlatExit(int code)
 {
 	fflush(NULL);
@@ -1008,6 +1149,15 @@ extern "C"
 		MKeyboard = env->GetStaticMethodID(c, "keyboard", "(Z)V");
 		MFinished = env->GetStaticMethodID(c, "finished", "(I)V");
 		MVibrate = env->GetStaticMethodID(c, "vibrate", "(I)V");
+		MMode3d = env->GetStaticMethodID(c, "mode3d", "()V");
+		MMusicOpen = env->GetStaticMethodID(c, "musicOpen", "(Ljava/lang/String;)I");
+		MMusicPlay = env->GetStaticMethodID(c, "musicPlay", "()I");
+		MMusicPause = env->GetStaticMethodID(c, "musicPause", "()V");
+		MMusicSeek = env->GetStaticMethodID(c, "musicSeek", "(I)V");
+		MMusicPos = env->GetStaticMethodID(c, "musicPos", "()I");
+		MMusicEnded = env->GetStaticMethodID(c, "musicEnded", "()I");
+		MMusicClose = env->GetStaticMethodID(c, "musicClose", "()V");
+		if (!MMode3d || !MMusicOpen || !MMusicPlay || !MMusicPause || !MMusicSeek || !MMusicPos || !MMusicEnded || !MMusicClose) return JNI_ERR;
 		if (!MMessageBox || !MTextDialog || !MClientSize || !MTitle || !MKeyboard || !MFinished || !MVibrate) return JNI_ERR;
 		return JNI_VERSION_1_6;
 	}
@@ -1019,6 +1169,7 @@ extern "C"
 		if (!d.empty())
 		{
 			PlatSetDataDir(d.c_str());
+			MusicDir = d;
 			size_t slash = d.rfind('/');
 			snprintf(CrashPath, sizeof(CrashPath), "%s/crash.txt", slash == std::string::npos ? d.c_str() : d.substr(0, slash).c_str());
 			InstallCrashHandler();
@@ -1056,7 +1207,25 @@ extern "C"
 
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_viewSize(JNIEnv*, jclass, jint w, jint h)
 	{
+		if (ViewW <= 0) { ViewW = w; ViewH = h; }
 		Post(EV_VIEW, w, h);
+	}
+
+	// aim mode: the change of the position of the finger in pixels of the view
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_aim(JNIEnv*, jclass, jfloat dx, jfloat dy)
+	{
+		Post(EV_AIM, (int)lroundf(dx * 16.0f), (int)lroundf(dy * 16.0f));
+	}
+
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_mouseButton(JNIEnv*, jclass, jint button, jboolean down)
+	{
+		Post(EV_MBTN, button, down ? 1 : 0);
+	}
+
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_areaSize(JNIEnv*, jclass, jint w, jint h)
+	{
+		if (AreaW <= 0) { AreaW = w; AreaH = h; }		// known before the program creates its window
+		Post(EV_AREA, w, h);
 	}
 
 	// kind 0 down, 1 move, 2 up; the position in the view in 1/16 pixels; button 1 left, 2 right

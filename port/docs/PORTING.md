@@ -152,7 +152,7 @@ Choose the renderer when running tests:
   `ANativeWindow` (`tools/androidhost/harness.cpp`) so that the backend can be tested without a phone.  The headers of the NDK
   (`jni.h`, `android/*.h`) are not in the repository (`-DPET_ANDROID_HEADERS=<dir>` with `hostcompat.h` that fakes the rest).  A script
   plays the part of the Java side: `window w h`, `touch action x y button`, `key code down|up`, `vkey`, `text`, `pause`/`resume`, `close`,
-  `dump file.ppm`, `expect finished|view|size|messages|keyboard|frames`, `answer n`, `stat`.
+  `dump file.ppm`, `resize w h` (rotation), `aim dx dy`, `mbtn b down|up`, `expect finished|view|size|messages|keyboard|frames|3d`, `answer n`, `stat`.
 
 The Android application (`port/android/`, package `io.github.comhon.peter`, minSdk 21): no AndroidX and no downloads from Maven; the Material 3
 look (tonal colors, dynamic color on Android 12+, dialogs, bottom sheets, list items, buttons, search field) is made from the widgets of
@@ -165,6 +165,15 @@ A crash of the native code or of Java writes `crash.txt`, and the library offers
 
 (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner` of the build tools; the key is never in the repository, without one a test key is made.)
 Programs of the user are never part of the application.
+
+The size of the display: the activity tells the runtime two sizes, the *area* (the whole window; a program with a maximized or full-screen
+window gets it, its long side capped at 1600 pixels) and the *view* (the picture fitted into the area; the touches are scaled by it).
+`SurfaceHolder.surfaceChanged` reports the size of the buffer, which is the client area of the program, so it is never used as the size of the view.
+The music (`PlatMusic*`) is the `MediaPlayer` of Android (MIDI, MP3, WAV, OGG, ...): the runtime writes the data into a file and `Music.java` plays it.
+Controls: the touch screen is the mouse (a tap clicks); the pad (arrows, Esc, Enter, Ctrl, Space); and `Controls3D.java`, the controls of a 3D game
+that start by themselves when a program draws 3D graphics for the first time (a floating stick = the arrows and, pushed all the way, Shift; a drag
+moves the pointer like a trackpad without a click, so the camera of a game that follows the mouse turns; Fire = the left button of the mouse;
+Ctrl, Space, R, Esc, Enter, Shift, PgUp, PgDn).  The gamepad icon of the menu cycles the three modes and remembers it for the program.
 
 Pointer sizes: the runtime was written for 32 bits.  The places where a pointer was stored in a `DWORD` are cast through `size_t` (clang
 refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into

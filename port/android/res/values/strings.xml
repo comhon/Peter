@@ -69,4 +69,5 @@
     <string name="crash_text">The program or the app stopped unexpectedly. You can send the report, it helps to find the cause.</string>
     <string name="crash_share">Share report</string>
     <string name="crash_dismiss">Dismiss</string>
+    <string name="hint_controls3d">3D controls: the stick walks, dragging looks around, Fire shoots. The gamepad icon in the menu changes them.</string>
 </resources>

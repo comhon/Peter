@@ -210,6 +210,7 @@ int PlatFileSize(void* file)
 }
 
 // --- music: no sound output yet (the SDL2/Android backends will play it); the music behaves as if it ended at once ---
+#ifndef PET_BACKEND_ANDROID
 BOOL PlatMusicOpen(const void*, int, int* length) { *length = 1000; return FALSE; }
 void PlatMusicClose() {}
 BOOL PlatMusicPlay() { return FALSE; }
@@ -217,6 +218,7 @@ void PlatMusicPause() {}
 void PlatMusicSeek(int) {}
 int PlatMusicPos() { return 0; }
 BOOL PlatMusicEnded() { return FALSE; }
+#endif
 
 
 // =====================================================================================================================

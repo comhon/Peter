@@ -47,4 +47,20 @@ final class Bridge
     PlayerActivity p = player;
     if (p != null) p.vibrate(ms);
   }
+
+  /** The program draws 3D graphics for the first time. */
+  static void mode3d()
+  {
+    PlayerActivity p = player;
+    if (p != null) p.mode3d();
+  }
+
+  // the music (Music.java)
+  static int musicOpen(String path) { return Music.open(path); }
+  static int musicPlay() { return Music.play(); }
+  static void musicPause() { Music.pause(); }
+  static void musicSeek(int ms) { Music.seek(ms); }
+  static int musicPos() { return Music.pos(); }
+  static int musicEnded() { return Music.ended(); }
+  static void musicClose() { Music.close(); }
 }

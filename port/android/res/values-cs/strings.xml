@@ -73,4 +73,5 @@
     <string name="crash_text">Program nebo aplikace se neočekávaně zastavily. Můžete poslat hlášení, pomůže to najít příčinu.</string>
     <string name="crash_share">Sdílet hlášení</string>
     <string name="crash_dismiss">Zavřít</string>
+    <string name="hint_controls3d">3D ovládání: páčka chodí, tažení prstem se rozhlíží, Fire střílí. Změna ikonou ovladače v nabídce.</string>
 </resources>

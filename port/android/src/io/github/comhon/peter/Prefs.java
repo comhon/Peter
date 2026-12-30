@@ -28,6 +28,10 @@ final class Prefs
   static boolean pad(Context c) { return p(c).getBoolean("pad", false); }
   static void setPad(Context c, boolean v) { p(c).edit().putBoolean("pad", v).apply(); }
 
+  /** The controls of a 3D game start by themselves when the program draws 3D graphics (until the user turns them off for the program). */
+  static boolean auto3d(Context c, String program) { return p(c).getBoolean("auto3d:" + program, true); }
+  static void setAuto3d(Context c, String program, boolean v) { p(c).edit().putBoolean("auto3d:" + program, v).apply(); }
+
   static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
   static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
 

@@ -56,11 +56,16 @@ public class PlayerActivity extends Activity
   private View menuButton;
   private LinearLayout menuBar;
   private LinearLayout pad;
+  private LinearLayout padButtons;
+  private Controls3D ctl;
+  private ImageView padToggle;
+  private int ctlMode = 0;					// 0 = only the touch screen, 1 = the pad with the arrows, 2 = the controls of a 3D game
   private ImageView rightButton;
   private boolean rightMode = false;
   private boolean started = false;
   private boolean programDone = false;
-  private int surfaceW, surfaceH;
+  private int surfaceW, surfaceH;				// the size of the view (not of the buffer of the surface: that is the size of the client area of the program)
+  private int areaW, areaH;					// the size of the place for the view
   private String program, name, thumbPath;
   private final Handler ui = new Handler(Looper.getMainLooper());
   private boolean thumbSaved = false;
@@ -83,6 +88,11 @@ public class PlayerActivity extends Activity
     @Override protected void onLayout(boolean changed, int l, int t, int r, int b)
     {
       int W = r - l, H = b - t;
+      if (W != areaW || H != areaH)
+      {
+        areaW = W; areaH = H;
+        if (started) Native.areaSize(W, H);
+      }
       int w = W, h = H;
       if (!full && aw > 0 && ah > 0)
       {
@@ -251,9 +261,8 @@ public class PlayerActivity extends Activity
       public void surfaceCreated(SurfaceHolder h) { if (started) Native.surface(h.getSurface()); }
       public void surfaceChanged(SurfaceHolder h, int format, int w, int hh)
       {
-        surfaceW = w; surfaceH = hh;
+        // w and hh are the size of the buffer, which is the client area of the program, not the size of the view
         if (!started) startProgram(h);
-        else Native.viewSize(w, hh);
       }
       public void surfaceDestroyed(SurfaceHolder h) { if (started) Native.surface(null); }
     });
@@ -296,7 +305,12 @@ public class PlayerActivity extends Activity
     Locale l = Locale.getDefault();
     String lang = l.getLanguage() + "_" + (l.getCountry().length() > 0 ? l.getCountry() : l.getLanguage().toUpperCase(Locale.ROOT)) + ".UTF-8";
     Native.init(data.getAbsolutePath(), lang, Prefs.graphics(this), m.widthPixels, m.heightPixels);
+    if (areaW <= 0) { areaW = fit.getWidth(); areaH = fit.getHeight(); }
+    if (surfaceW <= 0) { surfaceW = surface.getWidth(); surfaceH = surface.getHeight(); }
+    if (areaW <= 0) { areaW = m.widthPixels; areaH = m.heightPixels; }
+    if (surfaceW <= 0) { surfaceW = areaW; surfaceH = areaH; }
     Native.surface(h.getSurface());
+    Native.areaSize(areaW, areaH);
     Native.viewSize(surfaceW, surfaceH);
     File exe = new File(program);
     Native.start(exe.getAbsolutePath(), exe.getParentFile().getAbsolutePath(), "");
@@ -320,11 +334,14 @@ public class PlayerActivity extends Activity
   @Override protected void onResume()
   {
     super.onResume();
+    Music.foreground();
     if (started) Native.active(true);
   }
 
   @Override protected void onPause()
   {
+    Music.background();
+    if (ctl != null) ctl.release();
     if (started)
     {
       Native.active(false);
@@ -393,10 +410,14 @@ public class PlayerActivity extends Activity
     overlay = new FrameLayout(this);
     overlay.setClipChildren(false);
 
+    ctl = new Controls3D(this);
+    ctl.setVisibility(View.GONE);
+    overlay.addView(ctl, new FrameLayout.LayoutParams(-1, -1));
+
     // the pad: the arrows on the left, the buttons on the right
     pad = new LinearLayout(this);
     pad.setOrientation(LinearLayout.HORIZONTAL);
-    pad.setVisibility(Prefs.pad(this) ? View.VISIBLE : View.GONE);
+    pad.setVisibility(View.GONE);
     FrameLayout dpad = new FrameLayout(this);
     addPadKey(dpad, R.drawable.ic_up, 0x26, true, 1, 0);
     addPadKey(dpad, R.drawable.ic_left, 0x25, true, 0, 1);
@@ -411,7 +432,8 @@ public class PlayerActivity extends Activity
     buttons.setOrientation(LinearLayout.VERTICAL);
     buttons.setGravity(Gravity.END);
     buttons.setTag("padbuttons");
-    buttons.setVisibility(Prefs.pad(this) ? View.VISIBLE : View.GONE);
+    buttons.setVisibility(View.GONE);
+    padButtons = buttons;
     LinearLayout row1 = new LinearLayout(this);
     row1.addView(textKey("Esc", 0x1b, 0));
     row1.addView(textKey("Enter", 0x0d, 0));
@@ -456,16 +478,19 @@ public class PlayerActivity extends Activity
       }
     });
     menuBar.addView(rightButton);
-    menuBar.addView(menuItem(R.drawable.ic_gamepad, new View.OnClickListener()
+    padToggle = menuItem(R.drawable.ic_gamepad, new View.OnClickListener()
     {
       public void onClick(View v)
       {
-        boolean on = pad.getVisibility() != View.VISIBLE;
-        pad.setVisibility(on ? View.VISIBLE : View.GONE);
-        buttons.setVisibility(on ? View.VISIBLE : View.GONE);
-        Prefs.setPad(PlayerActivity.this, on);
+        // the touch screen -> the pad -> the controls of a 3D game -> ...
+        int old = ctlMode, m = (old + 1) % 3;
+        setControls(m);
+        if (m == 2) Prefs.setAuto3d(PlayerActivity.this, program, true);
+        if (old == 2) Prefs.setAuto3d(PlayerActivity.this, program, false);
+        if (m != 2) Prefs.setPad(PlayerActivity.this, m == 1);
       }
-    }));
+    });
+    menuBar.addView(padToggle);
     menuBar.addView(menuItem(R.drawable.ic_close, new View.OnClickListener()
     {
       public void onClick(View v)
@@ -478,6 +503,35 @@ public class PlayerActivity extends Activity
     bp.topMargin = Ui.dp(8); bp.rightMargin = Ui.dp(8);
     overlay.addView(menuBar, bp);
     updateRight();
+    setControls(Prefs.pad(this) ? 1 : 0);
+  }
+
+  /** 0 = the touch screen only, 1 = the pad, 2 = the controls of a 3D game. */
+  private void setControls(int m)
+  {
+    ctlMode = m;
+    pad.setVisibility(m == 1 ? View.VISIBLE : View.GONE);
+    padButtons.setVisibility(m == 1 ? View.VISIBLE : View.GONE);
+    ctl.setVisibility(m == 2 ? View.VISIBLE : View.GONE);
+    if (padToggle != null)
+    {
+      padToggle.setColorFilter(m != 0 ? Ui.c.onPrimary : Ui.c.onSurfaceVariant);
+      padToggle.setBackground(m != 0 ? Ui.shape(Ui.c.primary, 24) : Ui.ripple(Ui.c.onSurface, new ColorDrawable(Color.TRANSPARENT), 24));
+    }
+  }
+
+  /** The program draws 3D graphics: the controls of a 3D game, unless the user has turned them off for this program. */
+  void mode3d()
+  {
+    ui.post(new Runnable()
+    {
+      public void run()
+      {
+        if (ctlMode == 2 || !Prefs.auto3d(PlayerActivity.this, program)) return;
+        setControls(2);
+        android.widget.Toast.makeText(PlayerActivity.this, R.string.hint_controls3d, android.widget.Toast.LENGTH_LONG).show();
+      }
+    });
   }
 
   private ImageView menuItem(int res, View.OnClickListener l)
@@ -570,7 +624,7 @@ public class PlayerActivity extends Activity
 
   void clientSize(final int w, final int h, final boolean full)
   {
-    ui.post(new Runnable() { public void run() { fit.set(w, h, full); } });
+    ui.post(new Runnable() { public void run() { fit.set(w, h, full); surface.getHolder().setFixedSize(w, h); } });
   }
 
   void title(final String t)

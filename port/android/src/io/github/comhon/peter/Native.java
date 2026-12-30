@@ -13,10 +13,16 @@ final class Native
   static native void start(String program, String workDir, String cmdline);
   /** The surface of the view (null when it is gone). */
   static native void surface(Surface surface);
-  /** The size of the view in pixels. */
+  /** The size of the view (the picture) in pixels: the touches are scaled by it. */
   static native void viewSize(int w, int h);
+  /** The size of the place for the view in pixels (the whole window): a program with a maximized window fills it. */
+  static native void areaSize(int w, int h);
   /** kind 0 down, 1 move, 2 up; the position in the view; button 1 = left, 2 = right. */
   static native void touch(int kind, float x, float y, int button);
+  /** The finger moves the pointer by (dx, dy) pixels of the view (the aiming of the controls of a 3D game). */
+  static native void aim(float dx, float dy);
+  /** A button of the mouse from the screen: 1 = left, 2 = right. */
+  static native void mouseButton(int button, boolean down);
   static native void androidKey(int keyCode, boolean down);
   static native void windowsKey(int vk, boolean down, boolean ext);
   static native void text(String text);
