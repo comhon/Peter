@@ -33,6 +33,7 @@
 #include "PlatIcon.inc"
 
 bool WidgetWantsText();
+#include "Widget.h"
 bool WidgetsShown();
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, "Peter", __VA_ARGS__)
@@ -1248,6 +1249,24 @@ extern "C"
 	}
 
 	// a maximized window: 1 = the program keeps its size and the picture is fitted into the screen, 0 = the window fills the screen
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_skin(JNIEnv* env, jclass, jint skin, jintArray colors)
+	{
+		WidgetTheme t;
+		memset(&t, 0, sizeof(t));
+		jint v[16];
+		if (colors && env->GetArrayLength(colors) >= 16)
+		{
+			env->GetIntArrayRegion(colors, 0, 16, v);
+			t.dark = v[0];
+			DWORD* f[] = { &t.primary, &t.onPrimary, &t.primaryContainer, &t.onPrimaryContainer, &t.secondaryContainer, &t.onSecondaryContainer,
+				&t.surface, &t.onSurface, &t.onSurfaceVariant, &t.outline, &t.outlineVariant, &t.container, &t.containerHigh, &t.containerHighest, &t.error };
+			for (int i = 0; i < 15; i++) *f[i] = (DWORD)v[i + 1] & 0x00FFFFFF;
+			WidgetSetSkin(skin, &t);
+		}
+		else WidgetSetSkin(skin, NULL);
+		Dirty = true;
+	}
+
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_fitMode(JNIEnv*, jclass, jboolean fit)
 	{
 		FitMode = fit != JNI_FALSE;

@@ -109,6 +109,18 @@ public class SettingsActivity extends Activity
     }
 
     section(getString(R.string.player));
+    row(getString(R.string.skin), skinName(Prefs.skin(this)), new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        choose(getString(R.string.skin), new String[] { getString(R.string.skin_auto), getString(R.string.skin_classic), getString(R.string.skin_material) },
+          Prefs.skin(SettingsActivity.this), new Choice() { public void picked(int i) { Prefs.setSkin(SettingsActivity.this, i); fill(); } });
+      }
+    });
+    toggle(getString(R.string.skin_switches), getString(R.string.skin_switches_text), Prefs.switches(this), new CompoundButton.OnCheckedChangeListener()
+    {
+      public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setSwitches(SettingsActivity.this, on); }
+    });
     row(getString(R.string.graphics), "es".equals(Prefs.graphics(this)) ? getString(R.string.graphics_gpu) : getString(R.string.graphics_cpu), new View.OnClickListener()
     {
       public void onClick(View v)
@@ -158,6 +170,8 @@ public class SettingsActivity extends Activity
   }
 
   private String themeName(int t) { return getString(t == 1 ? R.string.theme_light : t == 2 ? R.string.theme_dark : R.string.theme_system); }
+
+  private String skinName(int s) { return getString(s == 1 ? R.string.skin_classic : s == 2 ? R.string.skin_material : R.string.skin_auto); }
 
   private String orientationName(int o) { return getString(o == 1 ? R.string.orientation_land : o == 2 ? R.string.orientation_port : R.string.orientation_auto); }
 

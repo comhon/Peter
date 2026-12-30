@@ -9,6 +9,7 @@
 #include <vector>
 #include <string.h>
 #include <math.h>
+#include <stdlib.h>
 
 extern void* MainFrame;			// the main window (not a control)
 
@@ -117,6 +118,8 @@ namespace
 		for (int j = 0; j < h; j += 2) { Pix(x, y + j, c); Pix(x + w - 1, y + j, c); }
 	}
 
+#include "WidgetSkin.inc"
+
 	// ---------------------------------------------------------------------------------------------------------------
 	// text
 
@@ -166,7 +169,8 @@ namespace
 	{
 		int ul;
 		std::string t = Label(s, &ul);
-		if (disabled) DisabledText(item, x, y, t.c_str(), -1);
+		if (disabled && Material()) Text(item, x, y, t.c_str(), -1, Dim(TH.onSurface));
+		else if (disabled) DisabledText(item, x, y, t.c_str(), -1);
 		else Text(item, x, y, t.c_str(), -1, color);
 		if (ul >= 0 && ul < (int)t.size())
 		{
@@ -273,8 +277,12 @@ namespace
 	bool IsListType(int t) { return t == WINITEM_LISTBOX || t == WINITEM_LISTEDIT; }
 	bool IsComboType(int t) { return t == WINITEM_COMBOBOX || t == WINITEM_COMBOEDIT; }
 
-	DWORD ColText(WINITEM* item) { Ctl* c = C(item); return (c && c->HasColors) ? c->ColText : Rgb(item->FontCol); }
-	DWORD ColBack(WINITEM* item) { Ctl* c = C(item); return (c && c->HasColors) ? c->ColBack : Rgb(item->FontBack); }
+	DWORD RawBack(WINITEM* item) { Ctl* c = C(item); return (c && c->HasColors) ? c->ColBack : Rgb(item->FontBack); }
+	DWORD ColText(WINITEM* item) { Ctl* c = C(item); return SkinText((c && c->HasColors) ? c->ColText : Rgb(item->FontCol), RawBack(item)); }
+	DWORD ColBack(WINITEM* item) { return SkinBack(RawBack(item)); }
+	DWORD DisCol() { return Material() ? Dim(TH.onSurface) : C_SHADOW; }		// the text of a disabled control
+	DWORD HiBack(bool list) { return Material() ? (list ? TH.secondaryContainer : TH.primaryContainer) : Rgb(StdColorHighlight); }
+	DWORD HiText(bool list) { return Material() ? (list ? TH.onSecondaryContainer : TH.onPrimaryContainer) : Rgb(StdColorHighlightText); }
 
 	void SyncText(WINITEM* item)
 	{
@@ -286,6 +294,8 @@ namespace
 	// scroll bars
 
 	const int SBW = 16;
+
+#include "WidgetMaterial.inc"
 
 	void Arrow(int cx, int cy, int dir, DWORD col)		// dir 0 up, 1 down, 2 left, 3 right
 	{
@@ -303,6 +313,7 @@ namespace
 
 	void ArrowButton(int x, int y, int w, int h, int dir, bool pressed)
 	{
+		if (Material()) { MArrowButton(x, y, w, h, dir, pressed); return; }
 		if (pressed) { Rect(x, y, w, h, C_SHADOW); Fill(x + 1, y + 1, w - 2, h - 2, C_FACE); }
 		else { Fill(x, y, w, h, C_FACE); Raised(x, y, w, h); }
 		Arrow(x + w / 2 + (pressed ? 1 : 0), y + h / 2 + (pressed ? 1 : 0), dir, 0);
@@ -311,6 +322,7 @@ namespace
 	// a scroll bar in a rectangle: pos and page as fractions 0..1 of the range (page = visible part)
 	void ScrollBar(int x, int y, int w, int h, bool vert, double pos, double page, bool enabled)
 	{
+		if (Material()) { MScrollBar(x, y, w, h, vert, pos, page, enabled); return; }
 		DWORD track = 0xE8E4DC;
 		Fill(x, y, w, h, track);
 		int len = vert ? h : w;
@@ -428,8 +440,12 @@ namespace
 	{
 		Ctl* c = C(item);
 		SyncText(item);
-		Fill(x, y, item->Width, item->Height, ColBack(item));
-		if (item->HasBorder) Sunken(x, y, item->Width, item->Height);
+		if (Material()) MField(item, x, y, item->Width, item->Height, FocusId == IndexOf(item), item->HasBorder != 0);
+		else
+		{
+			Fill(x, y, item->Width, item->Height, ColBack(item));
+			if (item->HasBorder) Sunken(x, y, item->Width, item->Height);
+		}
 		int tx, ty, tw, th;
 		TextAreaOf(item, &tx, &ty, &tw, &th);
 		SetClip(tx, ty, tx + tw, ty + th);
@@ -461,10 +477,10 @@ namespace
 				{
 					int x0 = tx - c->Left + TextW(item, s.c_str(), sa - start);
 					int x1 = tx - c->Left + TextW(item, s.c_str(), sb - start);
-					Fill(x0, ly, x1 - x0, lh, Rgb(StdColorHighlight));
-					Text(item, tx - c->Left, ly, s.c_str(), sa - start, item->Disable ? C_SHADOW : ColText(item));
-					Text(item, x0, ly, s.c_str() + (sa - start), sb - sa, Rgb(StdColorHighlightText));
-					Text(item, x1, ly, s.c_str() + (sb - start), end - sb, item->Disable ? C_SHADOW : ColText(item));
+					Fill(x0, ly, x1 - x0, lh, HiBack(false));
+					Text(item, tx - c->Left, ly, s.c_str(), sa - start, item->Disable ? DisCol() : ColText(item));
+					Text(item, x0, ly, s.c_str() + (sa - start), sb - sa, HiText(false));
+					Text(item, x1, ly, s.c_str() + (sb - start), end - sb, item->Disable ? DisCol() : ColText(item));
 					goto drawn;
 				}
 			}
@@ -501,8 +517,12 @@ namespace
 	void DrawList(WINITEM* item, int x, int y, int w, int h, bool dropdown)
 	{
 		Ctl* c = C(item);
-		Fill(x, y, w, h, ColBack(item));
-		Sunken(x, y, w, h);
+		if (Material()) MField(item, x, y, w, h, FocusId == IndexOf(item) && !dropdown, true, 8);
+		else
+		{
+			Fill(x, y, w, h, ColBack(item));
+			Sunken(x, y, w, h);
+		}
 		int lh = LineHeightOf(item) + 1;
 		int rows = (h - 4) / lh;
 		if (rows < 1) rows = 1;
@@ -513,9 +533,10 @@ namespace
 		{
 			int ly = y + 2 + (i - c->Top) * lh;
 			bool sel = (i == c->Sel);
-			if (sel) Fill(x + 2, ly, tw, lh, Rgb(StdColorHighlight));
-			Text(item, x + 4, ly, c->Lines[i].c_str(), -1, sel ? Rgb(StdColorHighlightText) : ColText(item));
-			if (sel && FocusId == IndexOf(item) && !dropdown) Dotted(x + 2, ly, tw, lh, C_LIGHT);
+			if (sel && Material()) ShapeFill(x + 3, ly, tw - 2, lh, lh * 0.5f > 8 ? 8.0f : lh * 0.5f, 0, HiBack(true));
+			else if (sel) Fill(x + 2, ly, tw, lh, Rgb(StdColorHighlight));
+			Text(item, x + 4, ly, c->Lines[i].c_str(), -1, sel ? HiText(true) : ColText(item));
+			if (sel && FocusId == IndexOf(item) && !dropdown && !Material()) Dotted(x + 2, ly, tw, lh, C_LIGHT);
 		}
 		SetClip(0, 0, CW, CH);
 		if (scroll)
@@ -525,8 +546,12 @@ namespace
 	void DrawTable(WINITEM* item, int x, int y)
 	{
 		Ctl* c = C(item);
-		Fill(x, y, item->Width, item->Height, ColBack(item));
-		Sunken(x, y, item->Width, item->Height);
+		if (Material()) MField(item, x, y, item->Width, item->Height, FocusId == IndexOf(item), true, 8);
+		else
+		{
+			Fill(x, y, item->Width, item->Height, ColBack(item));
+			Sunken(x, y, item->Width, item->Height);
+		}
 		int lh = LineHeightOf(item) + 3;
 		int hx = x + 2, hy = y + 2, hw = item->Width - 4;
 		int headh = (item->TabHead && !c->NoHead) ? lh + 2 : 0;
@@ -542,20 +567,31 @@ namespace
 			for (int col = 0; col < item->TabCols; col++)
 			{
 				int cw = col < (int)c->ColW.size() ? c->ColW[col] : 100;
-				Fill(cx, hy, cw, headh, C_FACE);
-				Raised(cx, hy, cw, headh);
 				const char* t = col < (int)c->ColTitle.size() ? c->ColTitle[col].c_str() : "";
-				Text(item, cx + 4, hy + 2, t, -1, 0);
+				if (Material())
+				{
+					Fill(cx, hy, cw, headh, TH.container);
+					Fill(cx, hy + headh - 1, cw, 1, TH.outlineVariant);
+					Text(item, cx + 4, hy + 2, t, -1, TH.onSurfaceVariant);
+				}
+				else
+				{
+					Fill(cx, hy, cw, headh, C_FACE);
+					Raised(cx, hy, cw, headh);
+					Text(item, cx + 4, hy + 2, t, -1, 0);
+				}
 				cx += cw;
 			}
-			if (cx < hx + tw) { Fill(cx, hy, hx + tw - cx, headh, C_FACE); Raised(cx, hy, hx + tw - cx, headh); }
+			if (cx < hx + tw && Material()) Fill(cx, hy, hx + tw - cx, headh, TH.container);
+			else if (cx < hx + tw) { Fill(cx, hy, hx + tw - cx, headh, C_FACE); Raised(cx, hy, hx + tw - cx, headh); }
 		}
 		for (int r = c->Top; r < item->TabRows && r < c->Top + rows; r++)
 		{
 			int ry = hy + headh + (r - c->Top) * lh;
 			bool sel = (r == item->TabRowF);
 			int cx = hx;
-			if (sel) Fill(hx, ry, tw, lh, FocusId == IndexOf(item) ? Rgb(StdColorHighlight) : C_FACE);
+			if (sel && Material()) Fill(hx, ry, tw, lh, FocusId == IndexOf(item) ? HiBack(true) : TH.container);
+			else if (sel) Fill(hx, ry, tw, lh, FocusId == IndexOf(item) ? Rgb(StdColorHighlight) : C_FACE);
 			for (int col = 0; col < item->TabCols; col++)
 			{
 				int cw = col < (int)c->ColW.size() ? c->ColW[col] : 100;
@@ -563,7 +599,7 @@ namespace
 				SetClip(cx + 1, ry, cx + cw - 1, y + item->Height - 2);
 				int tx = cx + 4;
 				if (col < (int)c->ColAlign.size() && c->ColAlign[col] == 1) tx = cx + (cw - TextW(item, s, s.Length())) / 2;
-				Text(item, tx, ry + 1, s, s.Length(), (sel && FocusId == IndexOf(item)) ? Rgb(StdColorHighlightText) : ColText(item));
+				Text(item, tx, ry + 1, s, s.Length(), (sel && FocusId == IndexOf(item)) ? HiText(true) : ColText(item));
 				cx += cw;
 			}
 			SetClip(hx, hy, hx + tw, y + item->Height - 2);
@@ -580,6 +616,7 @@ namespace
 		int w = item->Width, h = item->Height;
 		bool pressed = c->Pressed || ((item->Typ == WINITEM_BUTTONCHECK2 || item->Typ == WINITEM_BUTTONICON) && item->Check);
 		bool def = (item->Typ == WINITEM_DEFBUTTON);
+		if (Material()) { MButton(item, x, y, def); return; }
 		Fill(x, y, w, h, C_FACE);
 		if (def)
 		{
@@ -613,6 +650,7 @@ namespace
 	void DrawCheck(WINITEM* item, int x, int y)
 	{
 		bool radio = item->Typ == WINITEM_BUTTONRADIO || item->Typ == WINITEM_BUTTONRADIO2;
+		if (Material()) { MCheck(item, x, y, radio); return; }
 		int h = item->Height;
 		Fill(x, y, item->Width, h, ColBack(item));
 		int bs = 13, by = y + (h - bs) / 2;
@@ -665,7 +703,8 @@ namespace
 		Ctl* c = C(item);
 		DWORD back = ColBack(item);
 		if (!(c->ExStyle & WG_EX_TRANSPARENT)) Fill(x, y, item->Width, item->Height, back);
-		if (item->HasBorder) Sunken(x, y, item->Width, item->Height);
+		if (item->HasBorder && Material()) ShapeFill(x, y, item->Width, item->Height, 4, 1.0f, TH.outlineVariant);
+		else if (item->HasBorder) Sunken(x, y, item->Width, item->Height);
 		SetClip(x, y, x + item->Width, y + item->Height);
 		std::vector<std::string> lines;
 		SplitLines((const char*)item->Text, lines);
@@ -684,6 +723,7 @@ namespace
 
 	void DrawGroup(WINITEM* item, int x, int y)
 	{
+		if (Material()) { MGroup(item, x, y); return; }
 		int th = FontH(item);
 		Etched(x, y + th / 2, item->Width - 1, item->Height - th / 2 - 1);
 		const char* s = item->Text;
@@ -715,6 +755,7 @@ namespace
 
 	void DrawTrack(WINITEM* item, int x, int y, bool vert)
 	{
+		if (Material()) { MTrack(item, x, y, vert); return; }
 		Ctl* c = C(item);
 		Fill(x, y, item->Width, item->Height, ColBack(item));
 		int len = vert ? item->Height : item->Width;
@@ -732,6 +773,7 @@ namespace
 
 	void DrawProgress(WINITEM* item, int x, int y)
 	{
+		if (Material()) { MProgress(item, x, y); return; }
 		Ctl* c = C(item);
 		Fill(x, y, item->Width, item->Height, ColBack(item));
 		Sunken(x, y, item->Width, item->Height);
@@ -742,6 +784,7 @@ namespace
 
 	void DrawTabs(WINITEM* item, int x, int y)
 	{
+		if (Material()) { MTabs(item, x, y); return; }
 		Ctl* c = C(item);
 		Fill(x, y, item->Width, item->Height, C_FACE);
 		int th = FontH(item) + 8;
@@ -762,6 +805,7 @@ namespace
 
 	void DrawWindowFrame(WINITEM* item, int id)
 	{
+		if (Material()) { MWindowFrame(item, id); return; }
 		int b, cap;
 		FrameSizes(item, &b, &cap);
 		int x = item->Left, y = item->Top, w = item->Width, h = item->Height;
@@ -812,16 +856,20 @@ namespace
 		{
 			int h = FontH(item) + 8;
 			if (h > item->Height) h = item->Height;
-			Fill(x, y, item->Width, h, ColBack(item));
-			Sunken(x, y, item->Width, h);
-			ArrowButton(x + item->Width - SBW - 2, y + 2, SBW, h - 4, 1, c->Open);
+			if (Material()) MCombo(item, x, y, h, c->Open, FocusId == id);
+			else
+			{
+				Fill(x, y, item->Width, h, ColBack(item));
+				Sunken(x, y, item->Width, h);
+				ArrowButton(x + item->Width - SBW - 2, y + 2, SBW, h - 4, 1, c->Open);
+			}
 			SetClip(x + 3, y + 2, x + item->Width - SBW - 2, y + h - 2);
 			std::string t;
 			if (item->Typ == WINITEM_COMBOEDIT) { SyncText(item); t = c->Text; }
 			else if (c->Sel >= 0 && c->Sel < (int)c->Lines.size()) t = c->Lines[c->Sel];
 			bool focus = FocusId == id;
-			if (focus && item->Typ == WINITEM_COMBOBOX) Fill(x + 3, y + 3, item->Width - SBW - 7, h - 6, Rgb(StdColorHighlight));
-			Text(item, x + 5, y + (h - FontH(item)) / 2, t.c_str(), -1, (focus && item->Typ == WINITEM_COMBOBOX) ? Rgb(StdColorHighlightText) : ColText(item));
+			if (focus && item->Typ == WINITEM_COMBOBOX && !Material()) Fill(x + 3, y + 3, item->Width - SBW - 7, h - 6, Rgb(StdColorHighlight));
+			Text(item, x + 5, y + (h - FontH(item)) / 2, t.c_str(), -1, (focus && item->Typ == WINITEM_COMBOBOX && !Material()) ? Rgb(StdColorHighlightText) : ColText(item));
 			if (focus && item->Typ == WINITEM_COMBOEDIT)
 				VLine(x + 5 + TextW(item, t.c_str(), c->To), y + 4, h - 8, 0);
 			SetClip(0, 0, CW, CH);
@@ -1202,27 +1250,61 @@ void WidgetPress(WINITEM* item)
 // =================================================================================================================
 // the whole display of the program: the controls and the status bar over the graphics
 
+// the skin of the controls
+namespace
+{
+	// the environment variable PETER_SKIN (SDL2 and headless: there is no settings screen): classic, material, material-dark, material-switches ...
+	void SkinFromEnvironment()
+	{
+		SkinSet = true;
+		const char* e = getenv("PETER_SKIN");
+		if (!e || !*e) return;
+		std::string t = e;
+		bool material = t.find("material") != std::string::npos, dark = t.find("dark") != std::string::npos, sw = t.find("switch") != std::string::npos;
+		SkinMode = material ? WG_SKIN_MATERIAL : WG_SKIN_CLASSIC;
+		SkinSwitches = material && sw;
+		TH = MakeTheme(dark);
+	}
+}
+
+void WidgetSetSkin(int skin, const WidgetTheme* theme)
+{
+	SkinSet = true;
+	SkinMode = (skin & WG_SKIN_MATERIAL) ? WG_SKIN_MATERIAL : WG_SKIN_CLASSIC;
+	SkinSwitches = SkinMode == WG_SKIN_MATERIAL && (skin & WG_SKIN_SWITCHES) != 0;
+	TH = theme ? *theme : MakeTheme(false);
+}
+
 void WidgetCompose(DWORD* screen, int w, int h)
 {
 	CV = screen; CW = w; CH = h;
 	SetClip(0, 0, w, h);
+	if (!SkinSet) SkinFromEnvironment();
 
 // a dialog without graphics: the whole window has the color of the background (Windows paints it again when a control is hidden, moved or
 // deleted; here it is painted at every display, the controls cover it)
 	if (DialogMode && !DialogGraph && Win.Num() > 1 && Win.IsValid(0))
 	{
 		COLORREF cr = Win[0].FontBack;
-		DWORD rgb = ((cr & 0xff) << 16) | (cr & 0xff00) | ((cr >> 16) & 0xff);
+		DWORD rgb = SkinBack(((cr & 0xff) << 16) | (cr & 0xff00) | ((cr >> 16) & 0xff));
 		for (size_t i = 0, n = (size_t)w * h; i < n; i++) screen[i] = rgb;
 	}
 
 	if (StatusVisible && h > STATUSBARHEIGHT)
 	{
 		int y = h - STATUSBARHEIGHT;
-		Fill(0, y, w, STATUSBARHEIGHT, C_FACE);
-		Sunken(2, y + 2, w - 4, STATUSBARHEIGHT - 3);
+		if (Material())
+		{
+			Fill(0, y, w, STATUSBARHEIGHT, TH.container);
+			Fill(0, y, w, 1, TH.outlineVariant);
+		}
+		else
+		{
+			Fill(0, y, w, STATUSBARHEIGHT, C_FACE);
+			Sunken(2, y + 2, w - 4, STATUSBARHEIGHT - 3);
+		}
 		SetClip(4, y + 3, w - 4, h - 1);
-		FontDraw(CV, CW, CH, 6, y + 3, AktStatusText, AktStatusText.Length(), 16, 1.0, 0, 0, ClipL, ClipT, ClipR, ClipB);
+		FontDraw(CV, CW, CH, 6, y + 3, AktStatusText, AktStatusText.Length(), 16, 1.0, 0, Material() ? TH.onSurfaceVariant : 0, ClipL, ClipT, ClipR, ClipB);
 		SetClip(0, 0, w, h);
 	}
 

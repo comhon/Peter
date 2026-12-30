@@ -36,6 +36,13 @@ final class Ui
     int surface, onSurface, surfaceVariant, onSurfaceVariant, outline, outlineVariant;
     int container, containerLow, containerHigh, containerHighest;
     int error, onError;
+
+    /** The colors the runtime draws the controls of a program with (the order of the structure WidgetTheme). */
+    int[] toArray()
+    {
+      return new int[] { dark ? 1 : 0, primary, onPrimary, primaryContainer, onPrimaryContainer, secondaryContainer, onSecondaryContainer,
+        surface, onSurface, onSurfaceVariant, outline, outlineVariant, container, containerHigh, containerHighest, error };
+    }
   }
 
   static float density = 1f;

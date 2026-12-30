@@ -18,6 +18,8 @@ final class Native
   /** The size of the place for the view in pixels (the whole window): a program with a maximized window fills it. */
   static native void fitMode(boolean fit);
   static native void areaSize(int w, int h);
+  /** The look of the windows of the program: 0 classic, 1 Material, +2 switches; the colors of the theme (Ui.Scheme.toArray). May be called at any time. */
+  static native void skin(int skin, int[] colors);
   /** kind 0 down, 1 move, 2 up; the position in the view; button 1 = left, 2 = right. */
   static native void touch(int kind, float x, float y, int button);
   /** The finger moves the pointer by (dx, dy) pixels of the view (the aiming of the controls of a 3D game). */

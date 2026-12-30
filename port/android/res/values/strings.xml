@@ -71,5 +71,14 @@
     <string name="crash_dismiss">Dismiss</string>
     <string name="hint_controls3d">3D controls: the stick walks, dragging looks around, Fire shoots. The gamepad icon in the menu changes them.</string>
     <string name="screen_fit">The picture keeps the shape of the program</string>
+    <string name="skin">Windows of programs</string>
+    <string name="skin_auto">Automatic (Material 3)</string>
+    <string name="skin_classic">Classic (as in Windows)</string>
+    <string name="skin_material">Material 3</string>
+    <string name="skin_switches">Switches</string>
+    <string name="skin_switches_text">Check boxes in the windows of programs look like switches</string>
+    <string name="skin_auto_set">Windows of this program: the setting of the application</string>
+    <string name="skin_classic_set">Windows of this program: classic</string>
+    <string name="skin_material_set">Windows of this program: Material 3</string>
     <string name="screen_fill">The picture fills the screen</string>
 </resources>

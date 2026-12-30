@@ -75,5 +75,14 @@
     <string name="crash_dismiss">Zavřít</string>
     <string name="hint_controls3d">3D ovládání: páčka chodí, tažení prstem se rozhlíží, Fire střílí. Změna ikonou ovladače v nabídce.</string>
     <string name="screen_fit">Obraz zachová tvar programu</string>
+    <string name="skin">Okna programů</string>
+    <string name="skin_auto">Automaticky (Material 3)</string>
+    <string name="skin_classic">Klasický (jako ve Windows)</string>
+    <string name="skin_material">Material 3</string>
+    <string name="skin_switches">Přepínače</string>
+    <string name="skin_switches_text">Zaškrtávátka v oknech programů vypadají jako přepínače</string>
+    <string name="skin_auto_set">Okna tohoto programu: podle nastavení aplikace</string>
+    <string name="skin_classic_set">Okna tohoto programu: klasická</string>
+    <string name="skin_material_set">Okna tohoto programu: Material 3</string>
     <string name="screen_fill">Obraz vyplní celou obrazovku</string>
 </resources>

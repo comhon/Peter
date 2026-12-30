@@ -330,6 +330,7 @@ public class PlayerActivity extends Activity
     setFit(fitPref != 0);
     Native.areaSize(areaW, areaH);
     Native.viewSize(surfaceW, surfaceH);
+    applySkin();
     File exe = new File(program);
     Native.start(exe.getAbsolutePath(), exe.getParentFile().getAbsolutePath(), "");
     // a picture of the program for the library, when it has run a little
@@ -519,6 +520,18 @@ public class PlayerActivity extends Activity
       }
     });
     menuBar.addView(fitToggle);
+    menuBar.addView(menuItem(R.drawable.ic_style, new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        // automatic -> classic -> Material -> ... for this program; the controls change at once
+        int cur = Prefs.skin(PlayerActivity.this, program);
+        int next = cur < 0 ? 1 : cur == 1 ? 2 : -1;
+        Prefs.setSkin(PlayerActivity.this, program, next);
+        if (started) applySkin();
+        android.widget.Toast.makeText(PlayerActivity.this, next < 0 ? R.string.skin_auto_set : next == 1 ? R.string.skin_classic_set : R.string.skin_material_set, android.widget.Toast.LENGTH_SHORT).show();
+      }
+    }));
     menuBar.addView(menuItem(R.drawable.ic_close, new View.OnClickListener()
     {
       public void onClick(View v)
@@ -533,6 +546,16 @@ public class PlayerActivity extends Activity
     updateRight();
     setControls(Prefs.pad(this) ? 1 : 0);
   }
+
+  /** The look of the windows of the program: its own choice, or the one of the settings (automatic = Material 3). */
+  private int effectiveSkin()
+  {
+    int s = Prefs.skin(this, program);
+    if (s < 0) s = Prefs.skin(this);
+    return s == 1 ? 0 : (Prefs.switches(this) ? 3 : 1);
+  }
+
+  private void applySkin() { Native.skin(effectiveSkin(), Ui.c.toArray()); }
 
   /** A window that a program has maximized: fitted into the screen in the shape of the program, or filling the whole screen. */
   private void setFit(boolean on)

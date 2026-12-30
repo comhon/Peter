@@ -177,6 +177,19 @@ bool WidgetMouse(int x, int y, int buttons, int what);			// true = a control use
 bool WidgetKey(int vk, bool down);								// true = the focused control used the key
 bool WidgetChar(int ch);										// true = the focused control used the character
 
+// the skin: the look of the controls.  The platform chooses it (Android: the settings of the application, desktop: PETER_SKIN) and gives
+// the colors of its theme; the places and the sizes of the controls always stay the ones of the program.
+#define WG_SKIN_CLASSIC		0		// the look of the original (Windows 2000)
+#define WG_SKIN_MATERIAL	1		// Material 3
+#define WG_SKIN_SWITCHES	2		// (added to WG_SKIN_MATERIAL) check boxes are drawn as switches
+struct WidgetTheme						// 0x00RRGGBB, the names of the colors of Material 3
+{
+	int		dark;
+	DWORD	primary, onPrimary, primaryContainer, onPrimaryContainer, secondaryContainer, onSecondaryContainer;
+	DWORD	surface, onSurface, onSurfaceVariant, outline, outlineVariant, container, containerHigh, containerHighest, error;
+};
+void WidgetSetSkin(int skin, const WidgetTheme* theme);		// theme NULL = the default (light, green)
+
 bool WidgetsShown();									// there are controls (or the status bar) over the graphics
 void WidgetReadText(WINITEM* item);					// reads the current text of the control into item->Text (the text of an edit box, the selected line of a list ...)
 

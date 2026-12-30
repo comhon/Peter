@@ -36,6 +36,18 @@ final class Prefs
   static int fit(Context c, String program) { return p(c).getInt("fit:" + program, -1); }
   static void setFit(Context c, String program, int v) { p(c).edit().putInt("fit:" + program, v).apply(); }
 
+  /** The look of the windows of a program (buttons, check boxes, lists ...): 0 = automatic (Material), 1 = classic (as in Windows), 2 = Material 3. */
+  static int skin(Context c) { return p(c).getInt("skin", 0); }
+  static void setSkin(Context c, int v) { p(c).edit().putInt("skin", v).apply(); }
+
+  /** Check boxes of the Material look are drawn as switches. */
+  static boolean switches(Context c) { return p(c).getBoolean("switches", true); }
+  static void setSwitches(Context c, boolean v) { p(c).edit().putBoolean("switches", v).apply(); }
+
+  /** The look chosen for one program: -1 = the one of the settings of the application. */
+  static int skin(Context c, String program) { return p(c).getInt("skin:" + program, -1); }
+  static void setSkin(Context c, String program, int v) { p(c).edit().putInt("skin:" + program, v).apply(); }
+
   static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
   static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
 
