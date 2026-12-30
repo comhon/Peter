@@ -16,8 +16,9 @@
 
 ## Layout
 
-    Peter250src/     the original sources, never modified (reference; on main)
+    Peter250src/     what is left of the original upload (help, installer, tools); the pristine original is on main
     port/src/rt/     the runtime: git mv of Peter250src/Loader, then edited (the port)
+    port/src/ed/     the editor: git mv of the sources of Peter250src (commit 3422ccf), then edited (the port of the editor, see EDITOR.md)
     port/src/rt/Plat*.{h,cpp}   platform interface and its backends
     port/tools/      import_loader.py (one-shot import), survey.sh / errs.sh (state of the port)
     port/fonts       Liberation fonts (SIL OFL) for the text rendering
@@ -186,7 +187,7 @@ Pointer sizes: the runtime was written for 32 bits.  The places where a pointer 
 refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into
 a number of the program).  `-fsigned-char` for the runtime: `char` is unsigned on ARM.
 
-The window icon is the original one of Peter (`Peter250src/Res/Peter4.ico`, rabbit Petrik), made into `PlatIcon.inc` by `tools/mkicon.py`.
+The window icon is the original one of Peter (`src/ed/Res/Peter4.ico`, rabbit Petrik), made into `PlatIcon.inc` by `tools/mkicon.py`.
 (`peter.png` in the root of the repository is a screenshot of the editor, not an icon; it is the reference for the look of the editor.)
 
 ## Order of work

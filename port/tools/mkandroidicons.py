@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Makes the icons of the Android app from the official icon of Peter (Peter250src/Res/Peter4.ico, 64x64):
+# Makes the icons of the Android app from the official icon of Peter (src/ed/Res/Peter4.ico, 64x64):
 #   android/res/mipmap-*/ic_launcher.png (the old, not adaptive icons), android/res/drawable-nodpi/ic_launcher_foreground.png (adaptive icon),
 #   android/res/drawable-nodpi/rabbit.png (the rabbit for the screens of the app)
 # Usage: python3 tools/mkandroidicons.py [path of Peter4.ico]
@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 
 here = os.path.dirname(os.path.abspath(__file__))
 port = os.path.dirname(here)
-ico = sys.argv[1] if len(sys.argv) > 1 else os.path.join(port, '..', 'Peter250src', 'Res', 'Peter4.ico')
+ico = sys.argv[1] if len(sys.argv) > 1 else os.path.join(port, 'src', 'ed', 'Res', 'Peter4.ico')
 res = os.path.join(port, 'android', 'res')
 BACK = (221, 242, 208, 255)
 

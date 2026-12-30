@@ -1,4 +1,4 @@
-// The window icon (64x64, R,G,B,A), made by tools/mkicon.py from Peter250src/Res/Peter4.ico.  Do not edit.
+// The window icon (64x64, R,G,B,A), made by tools/mkicon.py from src/ed/Res/Peter4.ico.  Do not edit.
 static const unsigned char PlatIconRGBA[64 * 64 * 4] =
 {
 	0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
