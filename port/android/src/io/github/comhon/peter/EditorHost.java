@@ -163,6 +163,7 @@ final class EditorHost
       env.put("PETER_RUNTIMES", runtimes.getAbsolutePath());
       env.put("PETER_KEY", keyFile().getAbsolutePath());
       env.put("PETER_ED_DUMP", new File(ctx.getCacheDir(), "editor.dump").getAbsolutePath());
+      env.put("LC_ALL", editorLocale());  // the language of the editor (its menus, the names of the elements) is chosen from it
       process = pb.start();
       stdin = process.getOutputStream();
       final InputStream out = process.getInputStream();
@@ -175,6 +176,16 @@ final class EditorHost
       Log.e("PeterEditor", "cannot start the editor: " + e);
       exitCode = -1;
     }
+  }
+
+  /** The languages that the editor has texts for (and the fonts for); the others get English. */
+  static String editorLocale()
+  {
+    java.util.Locale loc = java.util.Locale.getDefault();
+    String l = loc.getLanguage();
+    String[] ok = { "cs", "sk", "de", "fr", "it", "pl", "hu", "nl", "da", "fi", "no", "nb" };
+    for (String o : ok) if (o.equals(l)) return l + "_" + (loc.getCountry().length() == 2 ? loc.getCountry() : l.toUpperCase(java.util.Locale.ROOT)) + ".UTF-8";
+    return "en_US.UTF-8";
   }
 
   File keyFile() { return new File(ctx.getFilesDir(), "peter-android.key"); }
