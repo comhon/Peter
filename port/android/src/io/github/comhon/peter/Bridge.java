@@ -48,11 +48,11 @@ final class Bridge
     if (p != null) p.vibrate(ms);
   }
 
-  /** The program draws 3D graphics for the first time. */
-  static void mode3d()
+  /** The program shows or stops showing 3D graphics; menu = controls of the program (a menu) are over them. */
+  static void mode3d(boolean on, boolean menu)
   {
     PlayerActivity p = player;
-    if (p != null) p.mode3d();
+    if (p != null) p.mode3d(on, menu);
   }
 
   // the music (Music.java)

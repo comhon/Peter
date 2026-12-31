@@ -1407,6 +1407,7 @@ void SoftGLFree()
 	G.depth.clear(); G.depth.shrink_to_fit();
 	G.stencil.clear(); G.stencil.shrink_to_fit();
 	G.W = G.H = 0;
+	PlatOverlay(0, 0, 0, 0, NULL);					// the picture is gone: the platform stops showing it (and the player stops showing the controls of a 3D game)
 }
 
 const unsigned int* SoftGLPixels() { return G.color.empty() ? NULL : G.color.data(); }

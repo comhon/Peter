@@ -46,7 +46,7 @@ namespace
 	jclass					BridgeClass = NULL;
 	jmethodID				MMessageBox = NULL, MTextDialog = NULL, MClientSize = NULL, MTitle = NULL, MKeyboard = NULL, MFinished = NULL, MVibrate = NULL;
 	jmethodID				MMusicOpen = NULL, MMusicPlay = NULL, MMusicPause = NULL, MMusicSeek = NULL, MMusicPos = NULL, MMusicEnded = NULL, MMusicClose = NULL, MMode3d = NULL;
-	bool					Notified3d = false;
+	int						Sent3dState = 0;			// what the player was told: bit 0 = a 3D picture is shown, bit 1 = controls (a menu) are over it
 	std::string				MusicDir;				// where the file of the music is written (the MediaPlayer of Android plays files)
 
 	std::mutex				Lock;					// the window of the system and the queue of the events
@@ -246,11 +246,16 @@ namespace
 		Dirty = false;
 		LastPresentNs = PlatClockNs();
 
-		if (OvW > 0 && OvH > 0 && !Notified3d)
 		{
-			Notified3d = true;
-			JNIEnv* env = Env();
-			if (env && MMode3d) env->CallStaticVoidMethod(BridgeClass, MMode3d);
+			bool on3d = OvW > 0 && OvH > 0;
+			bool menu = on3d && WidgetsShown();
+			int state = (on3d ? 1 : 0) | (menu ? 2 : 0);
+			if (state != Sent3dState)
+			{
+				Sent3dState = state;
+				JNIEnv* env = Env();
+				if (env && MMode3d) env->CallStaticVoidMethod(BridgeClass, MMode3d, (jboolean)on3d, (jboolean)menu);
+			}
 		}
 
 		Frame = Screen;
@@ -1193,7 +1198,7 @@ extern "C"
 		MKeyboard = env->GetStaticMethodID(c, "keyboard", "(Z)V");
 		MFinished = env->GetStaticMethodID(c, "finished", "(I)V");
 		MVibrate = env->GetStaticMethodID(c, "vibrate", "(I)V");
-		MMode3d = env->GetStaticMethodID(c, "mode3d", "()V");
+		MMode3d = env->GetStaticMethodID(c, "mode3d", "(ZZ)V");
 		MMusicOpen = env->GetStaticMethodID(c, "musicOpen", "(Ljava/lang/String;)I");
 		MMusicPlay = env->GetStaticMethodID(c, "musicPlay", "()I");
 		MMusicPause = env->GetStaticMethodID(c, "musicPause", "()V");

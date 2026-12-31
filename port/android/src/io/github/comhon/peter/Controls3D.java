@@ -133,7 +133,6 @@ final class Controls3D extends View
     for (Btn b : btns) b.pointer = -1;
     runOn = false; stickNx = stickNy = stickLen = 0; turnAcc = 0;
     handler.removeCallbacks(tick); ticking = false;
-    setMenuMode(false);
     invalidate();
   }
 
@@ -141,6 +140,9 @@ final class Controls3D extends View
    * The menu of a game (Esc) is drawn by the game and works with the mouse, so while it is open the touches in its area must reach the game as clicks, not
    * be taken by the controls.  The controls fade; a touch outside of the area of the menu (or the Esc button again) gives them back.
    */
+  /** The program has a menu over the 3D picture (it tells us): the controls fade and the touches in the area of the menu go to the program. */
+  void setMenu(boolean on) { setMenuMode(on); }
+
   private void setMenuMode(boolean on)
   {
     if (menuMode == on) return;
@@ -176,7 +178,6 @@ final class Controls3D extends View
       if (stickPointer >= 0) applyStick(); else setKeys(false, false, false, false, false);
       return;
     }
-    if (b.kind == KEY && b.vk == 0x1b && down) setMenuMode(!menuMode);
     if (b.kind == KEY) Native.windowsKey(b.vk, down, b.vk >= 0x21 && b.vk <= 0x28);
     else Native.mouseButton(b.kind, down);
   }
@@ -321,7 +322,6 @@ final class Controls3D extends View
       Btn eb = hit(e.getX(), e.getY());
       boolean esc = eb != null && eb.kind == KEY && eb.vk == 0x1b;
       if (!esc && inMenuArea(e.getX(), e.getY())) return false;		// a click in the menu of the game: the surface under the controls takes it
-      if (!esc) setMenuMode(false);								// a touch of the controls outside of the menu: the game goes on
     }
     switch (act)
     {

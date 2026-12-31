@@ -197,8 +197,12 @@ Controls: the touch screen is the mouse (a tap clicks); the pad (arrows, Esc, En
 that start by themselves when a program draws 3D graphics for the first time.  A floating stick walks (the Up and Down keys); its sideways push turns by
 moving the pointer (the same axis as the arrows, but analog); a drag moves the pointer like a trackpad without a click, so the camera of a game that
 follows the mouse turns.  Three buttons: Fire (the left button of the mouse; a finger that moves away from it aims, so shooting does not block the look),
-Run (held: Shift is held while the stick is pushed, and the turning is slower) and Esc (the menu of the game; while it is open the touches in the
-area of the menu go to the game as clicks).  The gamepad icon of the menu cycles the three modes and remembers it for the program.
+Run (held: Shift is held while the stick is pushed, and the turning is slower) and Esc (the menu of the game).  The controls are shown only over a
+3D picture: the runtime tells the player when a 3D picture appears and when it is gone (`Bridge.mode3d(on, menu)`, from `PlatAndroid.cpp`, where `menu`
+means that controls of the program are over the picture; the software renderer clears the overlay when it is freed), so the windows before and after
+a game, and a menu that the program shows instead of the picture, have the plain touch screen.  When the program has controls over a live 3D picture, the
+controls fade and the touches in the 4:3 area in the middle go to the program as clicks.  The gamepad icon of the menu cycles the three modes
+and remembers it for the program (the mode that the 3D picture turned on by itself is given back when the picture is gone).
 
 Pointer sizes: the runtime was written for 32 bits.  The places where a pointer was stored in a `DWORD` are cast through `size_t` (clang
 refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into

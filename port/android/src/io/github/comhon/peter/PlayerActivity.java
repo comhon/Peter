@@ -61,6 +61,8 @@ public class PlayerActivity extends Activity
   private ImageView fitToggle;
   private int scaleMode = 0;				// the scaling of a program in a window of its own shape: 0 as large as fits, 1 whole pixels, 2 stretched to the screen
   private boolean fitOn = true;				// a maximized window keeps the shape of the program (fit) instead of filling the screen
+  private boolean in3d, fit3dDone, hint3dShown;	// the program shows 3D graphics now; the first 3D picture sets the size, the hint is shown once
+  private int modeBefore3d = -1;					// the mode of the controls before they were turned on for 3D (-1 = the user chose it)
   private int ctlMode = 0;					// 0 = only the touch screen, 1 = the pad with the arrows, 2 = the controls of a 3D game
   private ImageView rightButton;
   private boolean rightMode = false;
@@ -307,6 +309,7 @@ public class PlayerActivity extends Activity
     program = getIntent().getStringExtra("path");
     int sp = Prefs.scale(this, program);
     scaleMode = sp >= 0 ? sp : Prefs.scaleDefault(this);
+    if (scaleMode > 1) scaleMode = 0;			// (the stretched mode was taken out: the picture of a program looks bad when its shape changes)
     name = getIntent().getStringExtra("name");
     thumbPath = getIntent().getStringExtra("thumb");
     if (program == null) { finish(); return; }
@@ -550,6 +553,7 @@ public class PlayerActivity extends Activity
       {
         // the touch screen -> the pad -> the controls of a 3D game -> ...
         int old = ctlMode, m = (old + 1) % 3;
+        modeBefore3d = -1;
         setControls(m);
         if (m == 2) Prefs.setAuto3d(PlayerActivity.this, program, true);
         if (old == 2) Prefs.setAuto3d(PlayerActivity.this, program, false);
@@ -571,8 +575,8 @@ public class PlayerActivity extends Activity
     {
       public void onClick(View v)
       {
-        // as large as fits -> whole pixels -> stretched, for this program
-        scaleMode = (scaleMode + 1) % 3;
+        // as large as fits -> whole pixels, for this program
+        scaleMode = (scaleMode + 1) % 2;
         Prefs.setScale(PlayerActivity.this, program, scaleMode);
         if (fit != null) fit.requestLayout();
         android.widget.Toast.makeText(PlayerActivity.this, getString(R.string.scale_toast, getString(scaleName(scaleMode))), android.widget.Toast.LENGTH_SHORT).show();
@@ -633,7 +637,7 @@ public class PlayerActivity extends Activity
     ctlMode = m;
     pad.setVisibility(m == 1 ? View.VISIBLE : View.GONE);
     padButtons.setVisibility(m == 1 ? View.VISIBLE : View.GONE);
-    ctl.setVisibility(m == 2 ? View.VISIBLE : View.GONE);
+    ctl.setVisibility(m == 2 && in3d ? View.VISIBLE : View.GONE);		// the controls of a 3D game are only over a 3D picture
     if (padToggle != null)
     {
       padToggle.setColorFilter(m != 0 ? Ui.c.onPrimary : Ui.c.onSurfaceVariant);
@@ -641,18 +645,36 @@ public class PlayerActivity extends Activity
     }
   }
 
-  /** The program draws 3D graphics: the controls of a 3D game, unless the user has turned them off for this program. */
-  void mode3d()
+  /**
+   * The program shows (or stopped showing) 3D graphics; menu = it has controls (a menu) over the picture.  The controls of a 3D game are over a
+   * 3D picture only (not over the windows of the program that come before and after the game), unless the user has turned them off for this program.
+   */
+  void mode3d(final boolean on, final boolean menu)
   {
     ui.post(new Runnable()
     {
       public void run()
       {
-        // a 3D game uses the whole screen (unless the user has chosen otherwise)
-        if (Prefs.fit(PlayerActivity.this, program) < 0 && fitOn) setFit(false);
-        if (ctlMode == 2 || !Prefs.auto3d(PlayerActivity.this, program)) return;
-        setControls(2);
-        android.widget.Toast.makeText(PlayerActivity.this, R.string.hint_controls3d, android.widget.Toast.LENGTH_LONG).show();
+        in3d = on;
+        if (on)
+        {
+          // a 3D game uses the whole screen (unless the user has chosen otherwise)
+          if (!fit3dDone) { fit3dDone = true; if (Prefs.fit(PlayerActivity.this, program) < 0 && fitOn) setFit(false); }
+          if (ctlMode != 2 && Prefs.auto3d(PlayerActivity.this, program))
+          {
+            modeBefore3d = ctlMode;
+            setControls(2);
+            if (!hint3dShown) { hint3dShown = true; android.widget.Toast.makeText(PlayerActivity.this, R.string.hint_controls3d, android.widget.Toast.LENGTH_LONG).show(); }
+          }
+          else setControls(ctlMode);
+        }
+        else
+        {
+          // the picture is gone: the controls go back to what they were
+          setControls(modeBefore3d >= 0 && ctlMode == 2 ? modeBefore3d : ctlMode);
+          modeBefore3d = -1;
+        }
+        ctl.setMenu(on && menu);
       }
     });
   }
