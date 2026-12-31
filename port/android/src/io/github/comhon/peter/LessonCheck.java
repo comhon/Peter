@@ -15,7 +15,7 @@ import java.util.List;
  * The conditions (the words are separated by spaces, a name with spaces is in quotes; FUNC is the number of the element, IDF_ in resource.h):
  *   mode                      a program is open in the editor
  *   has SCOPE FUNC [N]        the program of SCOPE contains at least N (1) elements FUNC
- *   in SCOPE OUTER INNER [N]  an element OUTER of SCOPE contains at least N (1) elements INNER (at any depth)
+ *   in SCOPE OUTER INNER [N]  an element OUTER of SCOPE contains at least N (1) elements INNER (at any depth); INNER can be @NAME = a use of the object NAME
  *   uses SCOPE NAME [N]       the program of SCOPE refers at least N (1) times to the variable or function NAME
  *   obj FUNC NAME             a global element FUNC (* = any) with the name NAME exists
  *   drawn NAME                the item (icon) NAME is not the empty square any more (8 pixels or more are different)
@@ -200,14 +200,24 @@ final class LessonCheck
       if (op.equals("in"))
       {
         List<Item> sc = scope(d, w.get(1));
-        int outer = Integer.parseInt(w.get(2)), inner = Integer.parseInt(w.get(3)), n = w.size() > 4 ? Integer.parseInt(w.get(4)) : 1;
+        int outer = Integer.parseInt(w.get(2)), n = w.size() > 4 ? Integer.parseInt(w.get(4)) : 1;
+        // the inner element is a function number, or @NAME = a reference to the object of that name
+        String in = w.get(3);
+        boolean byName = in.startsWith("@");
+        int inner = byName ? 0 : Integer.parseInt(in);
         if (sc == null) { why.append("the program " + w.get(1) + " is missing"); return false; }
         for (int p = 0; p < sc.size(); p++)
         {
           Item o = sc.get(p);
           if (o.func != outer) continue;
           int c = 0;
-          for (int q = p + 1; q < sc.size() && sc.get(q).depth > o.depth; q++) if (sc.get(q).func == inner) c++;
+          for (int q = p + 1; q < sc.size() && sc.get(q).depth > o.depth; q++)
+          {
+            Item e = sc.get(q);
+            if (!byName) { if (e.func == inner) c++; continue; }
+            Item t = d.find(e.refB, e.refI);
+            if (t != null && (e.refB == 2 || e.refB == 3) && nameIs(t.name, in.substring(1))) c++;
+          }
           if (c >= n) return true;
         }
         why.append("the element is not inside");

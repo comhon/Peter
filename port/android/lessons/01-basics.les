@@ -131,6 +131,13 @@ check: mode
 check: fn Garden
 
 step
+en: The rabbit needs the walk from the lesson **First steps**. In the editing field build: four {IDF_KROK}, then one {IDF_VLEVO}, and the {IDF_KLAV_VKEY_WAIT} last (it is in the group **controls**, subgroup **keyboard**). Copy the step with the right mouse button as before.
+cs: Králík potřebuje chůzi z lekce **První kroky**. V editačním poli sestavte: čtyři {IDF_KROK}, pak jedno {IDF_VLEVO} a nakonec {IDF_KLAV_VKEY_WAIT} (je ve skupině **ovládání**, podskupině **klávesnice**). Krok kopírujte pravým tlačítkem myši jako dříve.
+check: has main IDF_KROK 4
+check: has main IDF_VLEVO
+check: has main IDF_KLAV_VKEY_WAIT
+
+step
 en: First the flower. In {IDN_NADPISOBJ}, under the group, copy the element {IDF_NONE} (the empty green square) with the right mouse button (press and hold, then drag) and drop it below the last element of the group. A copy named "empty square 2" appears. Rename it to **Flower** (select it, tap its text, type, Enter).
 cs: Nejdřív květina. V okně {IDN_NADPISOBJ} zkopírujte pravým tlačítkem (stiskněte a držte, pak táhněte) prvek {IDF_NONE} (prázdné zelené políčko) pod poslední prvek skupiny. Objeví se kopie s názvem „prázdné políčko 2“. Přejmenujte ji na **Flower** (vyberte, klepněte na text, napište, Enter).
 check: obj * Flower
@@ -141,20 +148,20 @@ step
 en: Draw the flower. Double-tap **Flower**; the item opens enlarged in the editing field. In the toolbar choose the tool **Sphere** (a list of tools), pick red from the colors at the bottom and drag from the top of the picture towards the middle: that is the bloom. Pick dark green, choose **Line** and draw the stalk and two leaves.
 cs: Nakreslete květinu. Dvojitě klepněte na **Flower**; předmět se otevře zvětšený v editačním poli. Na panelu nástrojů zvolte nástroj **Koule** (seznam nástrojů), dole vyberte červenou a táhněte od horní části obrázku ke středu: to je květ. Vyberte tmavě zelenou, zvolte **Čára** a nakreslete stonek a dva listy.
 check: drawn Flower
-hint.en: The check sees that the picture is not one plain color any more. Draw at least something with two colors.
-hint.cs: Kontrola pozná, že obrázek už není jednobarevný. Nakreslete aspoň něco dvěma barvami.
+hint.en: The check sees that the picture is not the plain empty square any more. Draw at least a few strokes.
+hint.cs: Kontrola pozná, že obrázek už není prázdné políčko. Nakreslete aspoň několik tahů.
 
 step
-en: Back to the program: double-tap the main function (or use {IDN_HIST_PREV}). Open {IDF_PETRIK} in {IDN_NADPISSTR} and drag {IDF_PREDMET} to the **very beginning** of the program. A small equals sign appears in front of it: it needs a parameter.
-cs: Zpět k programu: dvakrát klepněte na hlavní funkci (nebo použijte {IDN_HIST_PREV}). V okně {IDN_NADPISSTR} otevřete {IDF_PETRIK} a přetáhněte {IDF_PREDMET} **úplně na začátek** programu. Před ním se objeví znaménko rovnosti: potřebuje parametr.
+en: Back to the program: double-tap the main function. Open {IDF_PETRIK} in {IDN_NADPISSTR} and drag {IDF_PREDMET} to the **very beginning** of the program. A small equals sign appears in front of it: it needs a parameter.
+cs: Zpět k programu: dvakrát klepněte na hlavní funkci. V okně {IDN_NADPISSTR} otevřete {IDF_PETRIK} a přetáhněte {IDF_PREDMET} **úplně na začátek** programu. Před ním se objeví znaménko rovnosti: potřebuje parametr.
 check: has main IDF_PREDMET
 
 step
 en: Give it the parameter: drag **Flower** from {IDN_NADPISOBJ} so that its upper left corner lands on the lower right corner of {IDF_PREDMET}. The target lights up when it will accept the drop. The equals sign disappears; the branch now means "lay a flower in front of the rabbit".
 cs: Dejte mu parametr: přetáhněte **Flower** z okna {IDN_NADPISOBJ} tak, aby jeho levý horní roh dopadl na pravý dolní roh {IDF_PREDMET}. Cíl se rozsvítí, když pustění přijme. Znaménko rovnosti zmizí; větev teď znamená „polož před králíka květinu“.
-check: uses main Flower
-hint.en: The drop target is decided by the lower left corner of what you drag. Move it a little to the right and up until the text of the target is framed.
-hint.cs: Cíl pustění určuje levý dolní roh přetahovaného prvku. Posuňte ho trochu doprava a nahoru, až se text cíle orámuje.
+check: in main IDF_PREDMET @Flower
+hint.en: What counts is a point just above the upper right part of the picture you drag. Move the picture a little down (or up) until the text of the target is framed.
+hint.cs: Rozhoduje bod těsně nad pravou horní částí přetahovaného obrázku. Posuňte obrázek trochu dolů (nebo nahoru), až se text cíle orámuje.
 
 step
 en: Copy that branch (right drag) so that every {IDF_KROK} has a flower before it: four times flower, step. Keep the key wait at the end.
@@ -177,10 +184,12 @@ en: Move **one** flower command and **one** {IDF_KROK} into the body of the loop
 cs: Do těla smyčky (části „opakuj příkazy“) přesuňte **jeden** příkaz s květinou a **jeden** {IDF_KROK}. Ostatní kopie smažte (vyberte a stiskněte Delete, nebo je přetáhněte do okna koše). {IDF_VLEVO} a čekání na klávesu nechte na místě.
 check: in main IDF_REPEAT IDF_PREDMET
 check: in main IDF_REPEAT IDF_KROK
+hint.en: A command that you drop on the part "repeat commands" lands at the beginning of the body. Move the {IDF_KROK} first and the flower command second, so that the flower comes before the step.
+hint.cs: Příkaz pustěný na část „opakuj příkazy“ se zařadí na začátek těla. Přesuňte nejdřív {IDF_KROK} a potom příkaz s květinou, aby květina byla před krokem.
 
 step
-en: The number of repetitions is a numeric constant. Open the group **calculations** and drag {IDF_NUM} into the part "for number of repetitions". Under it drag the digits: **1**, then **4**. The number is read from the top: 14.
-cs: Počet opakování je číselná konstanta. Otevřete skupinu **výpočty** a přetáhněte {IDF_NUM} do části „pro počet opakování“. Pod ni přetáhněte číslice: **1** a pak **4**. Číslo se čte shora: 14.
+en: The number of repetitions is a numeric constant. Open the group **calculations** and drag {IDF_NUM} into the part "for number of repetitions". Under it drag the digits: first **4**, then **1**. A digit that you drop on the constant lands at the top, and the number is read from the top: 14.
+cs: Počet opakování je číselná konstanta. Otevřete skupinu **výpočty** a přetáhněte {IDF_NUM} do části „pro počet opakování“. Pod ni přetáhněte číslice: nejdřív **4**, pak **1**. Číslice pustěná na konstantu se zařadí nahoru a číslo se čte shora: 14.
 check: in main IDF_REPEAT IDF_NUM
 check: in main IDF_REPEAT IDF_1
 check: in main IDF_REPEAT IDF_4
