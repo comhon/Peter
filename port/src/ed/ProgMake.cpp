@@ -1,13 +1,15 @@
 // "Make a program": the program of the game as a separate EXE (Windows), APK (Android) or ELF (Linux).
 // New file of the port; the work is done by the library of the exports (src/export, PetExportC.h).
 #include "Main.h"
+#include <string.h>
 #include "../export/PetExportC.h"
 #include <string>
 
 #ifdef __linux__
 extern "C" void PetShellShare(const char* path);			// the shim: the application around the editor (Android) hands the file over
 #endif
-namespace ProgFile { extern int MainFnc; }		// index of the main function (the icon of the program is its icon)
+int ProgMainIndex();							// ProgDump.cpp: the index of the main function (the icon and the title of the program are its)
+std::string ProgMainName();
 
 /////////////////////////////////////////////////////////////////////////////
 // texts (English, Czech; other languages show the English ones)
@@ -94,7 +96,9 @@ static std::string ExportFolder()
 static std::string DefaultFile(int target)
 {
 	static const char* ext[] = { ".exe", ".apk", ".elf" };
-	return ExportFolder() + MakeName + ext[target];
+	std::string n = MakeName;
+	for (size_t i = 0; i < n.size(); i++) if (strchr("\\/:*?\"<>|", n[i]) || (unsigned char)n[i] < 32) n[i] = '_';		// characters that a file name cannot have
+	return ExportFolder() + n + ext[target];
 }
 
 static std::string ItemText(HWND wnd, int id)
@@ -220,8 +224,9 @@ static LRESULT CALLBACK MakeProc(HWND wnd, UINT msg, WPARAM wParam, LPARAM lPara
 
 static BOOL MakeIcon(unsigned int* pixels)
 {
-	if (!Icon.IsValid(BufObj.GetIcon(ProgFile::MainFnc))) return FALSE;
-	CIcon ico = Icon.Get(BufObj.GetIcon(ProgFile::MainFnc));
+	int mainIndex = ProgMainIndex();
+	if (mainIndex < 0 || !Icon.IsValid(BufObj.GetIcon(mainIndex))) return FALSE;
+	CIcon ico = Icon.Get(BufObj.GetIcon(mainIndex));
 	if (!ico.CopyWrite() || !ico.DeComp()) return FALSE;
 	const BYTE* src = ico.DataData();
 	for (int y = 0; y < ICONHEIGHT; y++)
@@ -256,7 +261,8 @@ void ProgMakeOnMake()
 	if (Modi) return;
 
 	MakeProgram = (LPCTSTR)JmenoLoad;
-	MakeName = BaseName(MakeProgram);
+	MakeName = ProgMainName();		// the title of the application: the name of the program as the window of the program has it ...
+	if (MakeName.empty()) MakeName = BaseName(MakeProgram);		// ... or the name of the file
 	MakePackage = PetExportPackageName(MakeName.c_str());
 	if (MakeKey.empty()) MakeKey = PetExportDefaultKeyFile();
 	MakeAvail = PetExportAvailable(NULL);

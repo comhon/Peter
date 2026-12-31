@@ -14,7 +14,7 @@ This file is the guide: what is where, how to build and test every platform, how
 * the Android editor is a real modern app (Material 3 look of the app, the editor itself keeps the look of the original) and it can also build apps;
 * **a lesson mode**: the user learns Peter step by step inside the app, like in other apps with a tutorial; the lessons follow
   the topics of the help, they teach the features, and the example games are built as lesson programs that the user chooses;
-* **"Make a program"**: the editor makes a stand-alone program of the game for **Windows (EXE)**, **Android (APK)** and **Linux (ELF)**;
+* **"Make a program"**: the editor makes a stand-alone program of the game for **Windows (EXE)**, **Android (APK)** and **Linux (ELF)**; the title of the application is the name of the main function (the title of the window of the program, in the language of the editor: *Mravenci* in Czech, *Ants* in English; the name of the file when it has none) and its icon is the icon of the main function;
 * the dialogs of the programs (for example the start-up and settings windows of a game) can use a skin, Material on Android (see "Skins" in `PORTING.md`; the editor itself keeps the look of the original);
 * the diff to the original must stay readable (`git blame -C`, `git log --follow`).
 

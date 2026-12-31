@@ -193,7 +193,7 @@ static int CharsetToPage(int cs)
 {
 	switch (cs)
 	{
-	case 238: return 1250; case 204: return 1251; case 0: return 1252; case 161: return 1253; case 162: return 1254; case 177: return 1255;
+	case 238: return 1250; case 204: return 1251; case 0: case 1: return 0; /* ANSI and default: the code page of the system (its language), as in Windows */ case 161: return 1253; case 162: return 1254; case 177: return 1255;
 	case 178: return 1256; case 186: return 1257; case 163: return 1258; default: return 0;
 	}
 }

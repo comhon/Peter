@@ -47,6 +47,40 @@ static std::string NameOf(CBufProg& buf, int index)
 	return r;
 }
 
+// the index of the main function (in BufObj): the one that owns the item 0 of the local buffer.  The editor itself computes it only when it saves
+// (ProgFile::MainFnc), so it can be out of date: this is computed anew.  -1 when there is none.
+int ProgMainIndex()
+{
+	int m = BufObj.SrcDat(BufLocID, 0);
+	return BufObj.IsValid(m) ? m : -1;
+}
+
+// the title of the program: the name of its main function (the title of the window of the program); empty when it has none
+std::string ProgMainName()
+{
+	return NameOf(BufObj, ProgMainIndex());
+}
+
+// for the tests of the icons: the pixels of an icon (0xAARRGGBB, the icon is stored from the bottom)
+static void DumpIconPixels(FILE* f, int index)
+{
+	if (!Icon.IsValid(index)) { fprintf(f, "iconpix %d none\n", index); return; }
+	CIcon ico = Icon.Get(index);
+	const BYTE* src = ico.DataData();
+	fprintf(f, "iconpix %d\n", index);
+	for (int y = 0; y < ICONHEIGHT; y++)
+	{
+		for (int x = 0; x < ICONWIDTH; x++)
+		{
+			BYTE c = src[(ICONHEIGHT - 1 - y)*ICONWIDTH + x];
+			unsigned int px = 0;
+			if (c != BackCol) { const RGBQUAD& q = StdBitmapInfo->bmiColors[c]; px = 0xff000000u | ((unsigned)q.rgbRed << 16) | ((unsigned)q.rgbGreen << 8) | q.rgbBlue; }
+			fprintf(f, "%08x ", px);
+		}
+		fprintf(f, "\n");
+	}
+}
+
 static int ItemChanged(CBufProg& buf, int index)
 {
 	const PROGITEM& it = buf[index];
@@ -83,7 +117,14 @@ extern "C" int PetDumpProgram(const char* path)
 	fprintf(f, "PETERDUMP 1\nmode %d\n", ProgMode ? 1 : 0);
 	if (ProgMode)
 	{
-		fprintf(f, "main %d\nedit %d %d %d\n", ProgFile::MainFnc, EditMode, EditBuf, EditItem);
+		fprintf(f, "main %d\nedit %d %d %d\n", ProgMainIndex(), EditMode, EditBuf, EditItem);
+		if (getenv("PETER_ED_DUMP_ICONS"))
+		{
+			int mi = BufObj.GetIcon(ProgMainIndex());
+			fprintf(f, "icons count %d resolved %d own %d title %s\n", Icon.Num(), mi, (int)BufObj[ProgMainIndex()].Icon, ProgMainName().c_str());
+			DumpIconPixels(f, 0);
+			if (mi > 0) DumpIconPixels(f, mi);
+		}
 		for (int b = 0; b < PROGBUFNUM; b++) DumpTree(f, b, BufProg[b].First(), 0);
 	}
 	fprintf(f, "end\n");
