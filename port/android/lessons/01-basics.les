@@ -156,6 +156,8 @@ hint.cs: Kontrola pozná, že obrázek už není prázdné políčko. Nakreslete
 step
 en: Back to the program: double-tap the main function. Open {IDF_PETRIK} in {IDN_NADPISSTR} and drag {IDF_PREDMET} to the **very beginning** of the program. A small equals sign appears in front of it: it needs a parameter.
 cs: Zpět k programu: dvakrát klepněte na hlavní funkci. V okně {IDN_NADPISSTR} otevřete {IDF_PETRIK} a přetáhněte {IDF_PREDMET} **úplně na začátek** programu. Před ním se objeví znaménko rovnosti: potřebuje parametr.
+hint.en: To put a command in front of everything, drop it on the upper part of the first command of the program (or just above it). Dropped on the middle or lower part it lands behind that command.
+hint.cs: Chcete-li příkaz dát před všechno, pusťte ho na horní část prvního příkazu programu (nebo těsně nad něj). Pustěný doprostřed nebo dolů skončí za tímto příkazem.
 check: has main IDF_PREDMET
 
 step
@@ -179,6 +181,8 @@ event: run
 step
 en: Four copies are fine, fifteen would be silly. Use a **loop**. Drag {IDF_REPEAT} from the group **program control** to the very beginning of the program. It brings two parts that cannot be removed: the number of repetitions and the body.
 cs: Čtyři kopie jsou v pořádku, patnáct by bylo hloupé. Použijte **smyčku**. Přetáhněte {IDF_REPEAT} ze skupiny **řízení programu** na úplný začátek programu. Přinese dvě části, které nejdou odstranit: počet opakování a tělo.
+hint.en: To put a command in front of everything, drop it on the upper part of the first command of the program (or just above it). Dropped on the middle or lower part it lands behind that command.
+hint.cs: Chcete-li příkaz dát před všechno, pusťte ho na horní část prvního příkazu programu (nebo těsně nad něj). Pustěný doprostřed nebo dolů skončí za tímto příkazem.
 check: has main IDF_REPEAT
 
 step
@@ -204,6 +208,8 @@ event: run
 step
 en: Four sides need a loop around the loop. Drag a second {IDF_REPEAT} to the very beginning, put **4** in it, and move into its body the first loop and the {IDF_VLEVO}. The key wait stays last, outside both.
 cs: Čtyři strany chtějí smyčku kolem smyčky. Přetáhněte druhý {IDF_REPEAT} na úplný začátek, dejte do něj **4** a do jeho těla přesuňte první smyčku a {IDF_VLEVO}. Čekání na klávesu zůstane poslední, mimo obě smyčky.
+hint.en: To put a command in front of everything, drop it on the upper part of the first command of the program (or just above it). Dropped on the middle or lower part it lands behind that command.
+hint.cs: Chcete-li příkaz dát před všechno, pusťte ho na horní část prvního příkazu programu (nebo těsně nad něj). Pustěný doprostřed nebo dolů skončí za tímto příkazem.
 check: has main IDF_REPEAT 2
 check: in main IDF_REPEAT IDF_VLEVO
 check: in main IDF_REPEAT IDF_4
@@ -231,6 +237,8 @@ check: mode
 step
 en: Drag {IDF_WHILE} to the beginning. Its first part is the condition, the second the body. Move one flower command and one {IDF_KROK} into the body.
 cs: Přetáhněte {IDF_WHILE} na začátek. První část je podmínka, druhá tělo. Do těla přesuňte jeden příkaz s květinou a jeden {IDF_KROK}.
+hint.en: To put a command in front of everything, drop it on the upper part of the first command of the program (or just above it). Dropped on the middle or lower part it lands behind that command.
+hint.cs: Chcete-li příkaz dát před všechno, pusťte ho na horní část prvního příkazu programu (nebo těsně nad něj). Pustěný doprostřed nebo dolů skončí za tímto příkazem.
 check: has main IDF_WHILE
 check: in main IDF_WHILE IDF_KROK
 
