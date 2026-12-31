@@ -18,7 +18,7 @@ import java.util.List;
  *   in SCOPE OUTER INNER [N]  an element OUTER of SCOPE contains at least N (1) elements INNER (at any depth)
  *   uses SCOPE NAME [N]       the program of SCOPE refers at least N (1) times to the variable or function NAME
  *   obj FUNC NAME             a global element FUNC (* = any) with the name NAME exists
- *   drawn NAME                the item (icon) NAME is not a plain square any more
+ *   drawn NAME                the item (icon) NAME is not the empty square any more (8 pixels or more are different)
  *   fn NAME                   a function NAME exists
  *   size SCOPE N              the program of SCOPE has at least N elements
  * SCOPE: main (the main function), fn:NAME (a function), all (everything that is edited).  A name matches without regard to the case;
@@ -30,7 +30,7 @@ final class LessonCheck
 
   static final class Item
   {
-    int buf, idx, depth, func, param, refB, refI, datB, datI, colors;
+    int buf, idx, depth, func, param, refB, refI, datB, datI, changed;
     String name = "";
   }
 
@@ -111,7 +111,7 @@ final class LessonCheck
       if (p.length < 10) continue;
       Item i = new Item();
       i.buf = num(p[0]); i.idx = num(p[1]); i.depth = num(p[2]); i.func = num(p[3]); i.param = num(p[4]);
-      i.refB = num(p[5]); i.refI = num(p[6]); i.datB = num(p[7]); i.datI = num(p[8]); i.colors = num(p[9]);
+      i.refB = num(p[5]); i.refI = num(p[6]); i.datB = num(p[7]); i.datI = num(p[8]); i.changed = num(p[9]);
       i.name = t < 0 ? "" : l.substring(t + 1);
       d.items.add(i);
     }
@@ -243,9 +243,9 @@ final class LessonCheck
         {
           if (i.buf != 2 || !nameIs(i.name, w.get(1))) continue;
           found = true;
-          if (i.colors >= 2) return true;
+          if (i.changed >= 8) return true;
         }
-        why.append(found ? w.get(1) + " is still a plain square" : w.get(1) + " does not exist");
+        why.append(found ? w.get(1) + " is still the plain square" : w.get(1) + " does not exist");
         return false;
       }
       if (op.equals("fn"))

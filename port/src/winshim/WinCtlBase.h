@@ -54,7 +54,7 @@ struct ScrollPart
 };
 
 // the standard identifiers of the timers of the controls
-enum { PETTM_REPEAT = 0x7F01, PETTM_CARET = 0x7F02, PETTM_TIP = 0x7F03, PETTM_SCROLL = 0x7F04 };
+enum { PETTM_REPEAT = 0x7F01, PETTM_CARET = 0x7F02, PETTM_TIP = 0x7F03, PETTM_SCROLL = 0x7F04, PETTM_EDITLABEL = 0x7F05 };
 
 }
 

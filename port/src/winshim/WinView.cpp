@@ -173,10 +173,11 @@ struct Tree : Ctl
 	std::vector<Row> rows;
 	bool rowsDirty;
 	PetWnd* edit; TNode* editNode;
+	TNode* editPending;				// a click on the label of the selected item: the editing starts when it is not a double click
 	PetFont* bold;
 	bool dragging, rdrag; int downX, downY; TNode* downNode; bool pressed;
 	int lastX, lastY;
-	Tree() : sel(NULL), drop(NULL), hot(NULL), il(NULL), sl(NULL), indent(19), vs(true), top(0), rowsDirty(true), edit(NULL), editNode(NULL), bold(NULL),
+	Tree() : sel(NULL), drop(NULL), hot(NULL), il(NULL), sl(NULL), indent(19), vs(true), top(0), rowsDirty(true), edit(NULL), editNode(NULL), editPending(NULL), bold(NULL),
 		dragging(false), rdrag(false), downX(0), downY(0), downNode(NULL), pressed(false), lastX(0), lastY(0) {}
 };
 const HTREEITEM TV_ROOT_ = (HTREEITEM)(intptr_t)(int)0xFFFF0000, TV_FIRST_ = (HTREEITEM)(intptr_t)(int)0xFFFF0001, TV_LAST_ = (HTREEITEM)(intptr_t)(int)0xFFFF0002, TV_SORT_ = (HTREEITEM)(intptr_t)(int)0xFFFF0003;
@@ -520,7 +521,6 @@ void BeginEdit(PetWnd* w, Tree* t, TNode* n)
 	std::string txt = TextOf(w, t, n);
 	di.item.pszText = (char*)txt.c_str();
 	di.hdr.hwndFrom = (HWND)w; di.hdr.idFrom = w->id; di.hdr.code = TVN_BEGINLABELEDIT;
-	if (w->parent && SendMessage((HWND)w->parent, WM_NOTIFY, (WPARAM)w->id, (LPARAM)&di)) return;
 	int r = RowOf(t, n);
 	if (r >= 0) EnsureRow(w, t, r);
 	bool vis;
@@ -529,8 +529,17 @@ void BeginEdit(PetWnd* w, Tree* t, TNode* n)
 	Geo g = GeoOf(w, t);
 	if (rc.right > g.cw - 2) rc.right = g.cw - 2;
 	if (rc.right - rc.left < 60) rc.right = rc.left + 60;
+	// as in Windows the edit control exists when the owner is told (it asks for it with TVM_GETEDITCONTROL); the owner can refuse
 	t->edit = MakeLabelEdit(w, txt, rc);
 	t->editNode = n;
+	if (w->parent && SendMessage((HWND)w->parent, WM_NOTIFY, (WPARAM)w->id, (LPARAM)&di))
+	{
+		PetWnd* e = t->edit;
+		t->edit = NULL; t->editNode = NULL;
+		if (e) DestroyWindow((HWND)e);
+		SetFocus((HWND)w);
+		Redraw(w);
+	}
 }
 
 void TreePaint(PetWnd* w, Tree* t)
@@ -666,6 +675,14 @@ LRESULT CALLBACK TreeProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 	case WM_USER + 0x201: if (t->edit) EndEdit(w, t, wp != 0 || lp == 2); return 0;
 	case WM_MOUSEWHEEL: ScrollTo(w, t, t->top + ((short)HIWORD(wp) > 0 ? -3 : 3)); return 0;
 	case WM_TIMER:
+		if (wp == PETTM_EDITLABEL)
+		{
+			KillTimer(hw, PETTM_EDITLABEL);
+			TNode* n = t->editPending;
+			t->editPending = NULL;
+			if (n && t->all.count(n) && t->sel == n && !t->edit && !t->pressed) BeginEdit(w, t, n);
+			return 0;
+		}
 		if (wp == PETTM_REPEAT && t->vs.part)
 		{
 			int code;
@@ -694,6 +711,11 @@ LRESULT CALLBACK TreeProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 		else NotifyClick(w, m == WM_LBUTTONDBLCLK ? NM_DBLCLK : NM_CLICK);
 		if (!h.n) return 0;
 		if (h.part == H_BUTTON) { Expand(w, t, h.n, TVE_TOGGLE, true); return 0; }
+		// Windows: a click on the label of the item that is selected already starts the editing of the label (after the time of a double click)
+		bool again = m == WM_LBUTTONDOWN && h.part == H_LABEL && t->sel == h.n && (w->style & TVS_EDITLABELS);
+		KillTimer(hw, PETTM_EDITLABEL);
+		t->editPending = NULL;
+		if (again) { t->editPending = h.n; SetTimer(hw, PETTM_EDITLABEL, 600, NULL); }
 		if (m != WM_LBUTTONDBLCLK || true) SelectNode(w, t, h.n, true);
 		if (m == WM_LBUTTONDBLCLK && (h.part == H_ICON || h.part == H_LABEL || h.part == H_STATE) && HasChildren(h.n)) Expand(w, t, h.n, TVE_TOGGLE, true);
 		t->pressed = true; t->downX = x; t->downY = y; t->downNode = h.n; t->rdrag = m == WM_RBUTTONDOWN;
@@ -1332,13 +1354,21 @@ LRESULT CALLBACK ListViewProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 		std::string txt = LText(w, v, i);
 		di.item.pszText = (char*)txt.c_str();
 		di.hdr.hwndFrom = hw; di.hdr.idFrom = w->id; di.hdr.code = LVN_BEGINLABELEDIT;
-		if (w->parent && SendMessage((HWND)w->parent, WM_NOTIFY, (WPARAM)w->id, (LPARAM)&di)) return 0;
 		RECT r = LCell(w, v, i);
 		int ih = v->il ? v->il->cy : 32;
 		int ty = r.top + 4 + ih + 3;
 		RECT rc = { r.left + 1, ty, r.right - 1, ty + TextH(FontOf(w)) + 4 };
+		// as in Windows the edit control exists when the owner is told (LVM_GETEDITCONTROL); the owner can refuse
 		v->edit = MakeLabelEdit(w, txt, rc);
 		v->editIdx = i;
+		if (w->parent && SendMessage((HWND)w->parent, WM_NOTIFY, (WPARAM)w->id, (LPARAM)&di))
+		{
+			PetWnd* e = v->edit;
+			v->edit = NULL; v->editIdx = -1;
+			if (e) DestroyWindow((HWND)e);
+			SetFocus(hw);
+			return 0;
+		}
 		return (LRESULT)v->edit;
 	}
 	case LVM_GETEDITCONTROL: return (LRESULT)v->edit;
