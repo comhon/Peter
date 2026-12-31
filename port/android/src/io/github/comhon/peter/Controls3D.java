@@ -87,16 +87,8 @@ final class Controls3D extends View
     btns = new Btn[]
     {
       btn("Fire", MOUSE_L, 0, SHAPE_CIRCLE, true, 100, 100, 46),
-      btn("Ctrl", KEY, 0x11, SHAPE_CIRCLE, true, 214, 64, 30),
-      btn("Space", KEY, 0x20, SHAPE_CIRCLE, true, 62, 214, 30),
       btn("Run", RUN, 0, SHAPE_CIRCLE, true, 200, 132, 34),
-      btn("R", MOUSE_R, 0, SHAPE_CIRCLE, true, 130, 236, 26),
       btn("Esc", KEY, 0x1b, SHAPE_PILL, false, 12, 14, 30),
-      btn("Enter", KEY, 0x0d, SHAPE_PILL, false, 12 + 66, 14, 30),
-      btn("Shift", KEY, 0x10, SHAPE_PILL, false, 12 + 132, 14, 30),
-      btn("PgUp", KEY, 0x21, SHAPE_PILL, false, 12 + 198, 14, 30),
-      btn("PgDn", KEY, 0x22, SHAPE_PILL, false, 12 + 264, 14, 30),
-      btn("H", KEY, 0x48, SHAPE_PILL, false, 12 + 330, 14, 30),
     };
   }
 

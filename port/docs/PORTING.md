@@ -194,10 +194,11 @@ The sound: the mixer of the runtime (`SoundWriteBuf` in `ExecSnd.cpp`) interpola
 crackles when a sound is played at another rate than the mixer has; the original code is kept under `PET_WIN32_ORIGINAL`).
 The music (`PlatMusic*`) is the `MediaPlayer` of Android (MIDI, MP3, WAV, OGG, ...): the runtime writes the data into a file and `Music.java` plays it.
 Controls: the touch screen is the mouse (a tap clicks); the pad (arrows, Esc, Enter, Ctrl, Space); and `Controls3D.java`, the controls of a 3D game
-that start by themselves when a program draws 3D graphics for the first time (a floating stick = the arrows; a drag
-moves the pointer like a trackpad without a click, so the camera of a game that follows the mouse turns; Fire = the left button of the mouse;
-Run, Ctrl, Space, R, Esc, Enter, Shift, PgUp, PgDn, H).  The game knows only keys, so the turning is made analog by pressing the arrow a part of the time
-(a quarter, a half ...); running is a button that is held (Run; Shift is held while the stick is pushed) and while it lasts the turning is slower.  The gamepad icon of the menu cycles the three modes and remembers it for the program.
+that start by themselves when a program draws 3D graphics for the first time.  A floating stick walks (the Up and Down keys); its sideways push turns by
+moving the pointer (the same axis as the arrows, but analog); a drag moves the pointer like a trackpad without a click, so the camera of a game that
+follows the mouse turns.  Three buttons: Fire (the left button of the mouse; a finger that moves away from it aims, so shooting does not block the look),
+Run (held: Shift is held while the stick is pushed, and the turning is slower) and Esc (the menu of the game; while it is open the touches in the
+area of the menu go to the game as clicks).  The gamepad icon of the menu cycles the three modes and remembers it for the program.
 
 Pointer sizes: the runtime was written for 32 bits.  The places where a pointer was stored in a `DWORD` are cast through `size_t` (clang
 refuses `(DWORD)pointer` in C++), the memory blocks of `D3DMemory` use the virtual addresses of `VMem` (a real pointer does not fit into
