@@ -147,4 +147,9 @@
     <string name="touchlog_text">Writes every touch of the screen of a running program into a text file, so that a touch that does not work can be examined. Turn it off when you do not need it.</string>
     <string name="touchlog_send">Send the record of touches</string>
     <string name="touchlog_send_text">The text file, %1$d KB</string>
+    <string name="scale_title">Scaling of small programs</string>
+    <string name="scale_exact">As large as fits</string>
+    <string name="scale_integer">Whole pixels (sharp)</string>
+    <string name="scale_stretch">Stretched to the whole screen</string>
+    <string name="scale_toast">Scaling: %1$s</string>
 </resources>

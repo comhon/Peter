@@ -59,6 +59,7 @@ public class PlayerActivity extends Activity
   private Controls3D ctl;
   private ImageView padToggle;
   private ImageView fitToggle;
+  private int scaleMode = 0;				// the scaling of a program in a window of its own shape: 0 as large as fits, 1 whole pixels, 2 stretched to the screen
   private boolean fitOn = true;				// a maximized window keeps the shape of the program (fit) instead of filling the screen
   private int ctlMode = 0;					// 0 = only the touch screen, 1 = the pad with the arrows, 2 = the controls of a 3D game
   private ImageView rightButton;
@@ -95,12 +96,13 @@ public class PlayerActivity extends Activity
         if (started) Native.areaSize(W, H);
       }
       int w = W, h = H;
-      if (!full && aw > 0 && ah > 0)
+      if (!full && aw > 0 && ah > 0 && scaleMode != 2)
       {
-        // the picture keeps its shape; a small program is shown in whole pixels (2x, 3x ...) when there is room
+        // the picture keeps its shape: as large as fits, or in whole pixels (2x, 3x ...) as the user chose
         double s = Math.min((double)W / aw, (double)H / ah);
+        if (scaleMode == 1) { if (s >= 1) s = Math.floor(s); }
         // (the steps of a half pixel only when they lose almost nothing: a picture that stops 10 % short of the edge of the screen looks like a mistake)
-        if (s >= 2) { double snap = Math.floor(s * 2) / 2.0; if (snap >= s * 0.97) s = snap; }
+        else if (s >= 2) { double snap = Math.floor(s * 2) / 2.0; if (snap >= s * 0.97) s = snap; }
         w = (int)Math.round(aw * s);
         h = (int)Math.round(ah * s);
       }
@@ -303,6 +305,8 @@ public class PlayerActivity extends Activity
     Ui.init(this);
     Bridge.player = this;
     program = getIntent().getStringExtra("path");
+    int sp = Prefs.scale(this, program);
+    scaleMode = sp >= 0 ? sp : Prefs.scaleDefault(this);
     name = getIntent().getStringExtra("name");
     thumbPath = getIntent().getStringExtra("thumb");
     if (program == null) { finish(); return; }
@@ -563,6 +567,17 @@ public class PlayerActivity extends Activity
       }
     });
     menuBar.addView(fitToggle);
+    menuBar.addView(menuItem(R.drawable.ic_scale, new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        // as large as fits -> whole pixels -> stretched, for this program
+        scaleMode = (scaleMode + 1) % 3;
+        Prefs.setScale(PlayerActivity.this, program, scaleMode);
+        if (fit != null) fit.requestLayout();
+        android.widget.Toast.makeText(PlayerActivity.this, getString(R.string.scale_toast, getString(scaleName(scaleMode))), android.widget.Toast.LENGTH_SHORT).show();
+      }
+    }));
     menuBar.addView(menuItem(R.drawable.ic_style, new View.OnClickListener()
     {
       public void onClick(View v)
@@ -599,6 +614,8 @@ public class PlayerActivity extends Activity
   }
 
   private void applySkin() { Native.skin(effectiveSkin(), Ui.c.toArray()); }
+
+  static int scaleName(int mode) { return mode == 1 ? R.string.scale_integer : mode == 2 ? R.string.scale_stretch : R.string.scale_exact; }
 
   /** A window that a program has maximized: fitted into the screen in the shape of the program, or filling the whole screen. */
   private void setFit(boolean on)

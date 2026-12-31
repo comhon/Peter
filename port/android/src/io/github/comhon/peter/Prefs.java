@@ -55,6 +55,13 @@ final class Prefs
   static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
   static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
 
+  /** The scaling of a small program on the screen: 0 as large as fits (the shape stays), 1 whole pixels, 2 stretched to the whole screen. */
+  static int scaleDefault(Context c) { return p(c).getInt("scale", 0); }
+  static void setScaleDefault(Context c, int v) { p(c).edit().putInt("scale", v).apply(); }
+  /** The same for one program (-1 = as in the settings). */
+  static int scale(Context c, String program) { return p(c).getInt("scale:" + program, -1); }
+  static void setScale(Context c, String program, int v) { p(c).edit().putInt("scale:" + program, v).apply(); }
+
   /** The record of the touches for the diagnosis of a touch that does not work (TouchLog). */
   static boolean touchLog(Context c) { return p(c).getBoolean("touchlog", false); }
   static void setTouchLog(Context c, boolean v) { p(c).edit().putBoolean("touchlog", v).apply(); }

@@ -151,4 +151,9 @@
     <string name="touchlog_text">Zapisuje každý dotyk obrazovky běžícího programu do textového souboru, aby se dalo zjistit, proč dotyk nefunguje. Když ho nepotřebuješ, vypni ho.</string>
     <string name="touchlog_send">Odeslat záznam dotyků</string>
     <string name="touchlog_send_text">Textový soubor, %1$d KB</string>
+    <string name="scale_title">Zvětšení malých programů</string>
+    <string name="scale_exact">Co největší, beze změny tvaru</string>
+    <string name="scale_integer">Celé pixely (ostré)</string>
+    <string name="scale_stretch">Roztažené na celou obrazovku</string>
+    <string name="scale_toast">Zvětšení: %1$s</string>
 </resources>

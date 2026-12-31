@@ -146,6 +146,17 @@ public class SettingsActivity extends Activity
           });
       }
     });
+    row(getString(R.string.scale_title), getString(PlayerActivity.scaleName(Prefs.scaleDefault(this))), new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        choose(getString(R.string.scale_title), new String[] { getString(R.string.scale_exact), getString(R.string.scale_integer), getString(R.string.scale_stretch) },
+          Prefs.scaleDefault(SettingsActivity.this), new Choice()
+          {
+            public void picked(int i) { Prefs.setScaleDefault(SettingsActivity.this, i); fill(); }
+          });
+      }
+    });
     toggle(getString(R.string.pad), getString(R.string.pad_text), Prefs.pad(this), new CompoundButton.OnCheckedChangeListener()
     {
       public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setPad(SettingsActivity.this, on); }
