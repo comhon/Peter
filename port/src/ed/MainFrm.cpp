@@ -228,6 +228,9 @@ MENUITEM MenuSoubor2[] =
 	IDN_SAVEN0,		IDN_SAVEN,		-1,				0,
 	IDN_SAVE_AS0,	IDN_SAVE_AS,	-1,				0,
 	IDN_SAVE_REL0,	IDN_SAVE_REL,	-1,				0,
+#ifndef PET_WIN32_ORIGINAL
+	IDN_MAKEPROG0,	IDN_MAKEPROG,	-1,				0,
+#endif
 //	IDN_EXPORT0,	IDN_EXPORT,		-1,				0,
 //	IDN_IMPORT0,	IDN_IMPORT,		-1,				0,
 	0,				1,				-1,				0,
@@ -287,6 +290,9 @@ MENUITEM MenuSoubor22[] =
 	IDN_SAVEN0,		IDN_SAVEN,		-1,				0,
 	IDN_SAVE_AS0,	IDN_SAVE_AS,	-1,				0,
 	IDN_SAVE_REL0,	IDN_SAVE_REL,	-1,				0,
+#ifndef PET_WIN32_ORIGINAL
+	IDN_MAKEPROG0,	IDN_MAKEPROG,	-1,				0,
+#endif
 //	IDN_EXPORT0,	IDN_EXPORT,		-1,				0,
 //	IDN_IMPORT0,	IDN_IMPORT,		-1,				0,
 	0,				1,				-1,				0,
@@ -3628,6 +3634,12 @@ JMPCLOSE:
 				SelectOnStart();
 				ProgOnStart();
 				return 0;
+
+#ifndef PET_WIN32_ORIGINAL
+			case IDN_MAKEPROG:
+				ProgMakeOnMake();
+				return 0;
+#endif
 
 			case IDN_EXIT:
 				{

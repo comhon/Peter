@@ -2,8 +2,13 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
+#include <stdlib.h>
 #ifndef _WIN32
 #include <sys/stat.h>
+#include <unistd.h>
+#else
+#include <direct.h>
+#include <io.h>
 #endif
 
 bool PetReadFile(const std::string& file, Bytes* data)
@@ -154,4 +159,139 @@ bool PetMakeApk(const std::string& templ, const Bytes& program, const std::strin
 	if (!PetApkSign(zip, key, &out, err)) return false;
 	if (!PetWriteFile(outFile, out)) { *err = "cannot write " + outFile; return false; }
 	return true;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// the whole job
+
+bool PetFileExists(const std::string& file)
+{
+	FILE* f = fopen(file.c_str(), "rb");
+	if (!f) return false;
+	fclose(f);
+	return true;
+}
+
+bool PetMakeDirs(const std::string& dir)
+{
+	for (size_t i = 1; i <= dir.size(); i++)
+	{
+		if ((i < dir.size()) && (dir[i] != '/') && (dir[i] != '\\')) continue;
+		std::string d = dir.substr(0, i);
+#ifdef _WIN32
+		_mkdir(d.c_str());
+#else
+		mkdir(d.c_str(), 0755);
+#endif
+	}
+	return true;
+}
+
+static std::string HomeFolder()
+{
+	const char* h = getenv("HOME");
+	if (!h || !*h) h = getenv("USERPROFILE");
+	if (!h || !*h) h = getenv("TMPDIR");
+	return (h && *h) ? h : ".";
+}
+
+std::string PetDefaultKeyFile()
+{
+	const char* e = getenv("PETER_KEY");
+	if (e && *e) return e;
+	return HomeFolder() + "/.peter/android.key";
+}
+
+#ifdef _WIN32
+extern "C" __declspec(dllimport) unsigned long __stdcall GetModuleFileNameA(void*, char*, unsigned long);
+#endif
+
+// the folder of the running program (the editor or petmake), with "/" at the end
+static std::string ProgramFolder()
+{
+	char buf[4096];
+#ifdef _WIN32
+	unsigned long n = GetModuleFileNameA(NULL, buf, sizeof(buf) - 1);
+	if (n == 0) return std::string();
+#else
+	ssize_t n = readlink("/proc/self/exe", buf, sizeof(buf) - 1);
+	if (n <= 0) return std::string();
+#endif
+	buf[n] = 0;
+	std::string s = buf;
+	size_t sl = s.find_last_of("/\\");
+	return (sl == std::string::npos) ? std::string() : s.substr(0, sl + 1);
+}
+
+std::string PetDefaultRuntimes()
+{
+	const char* e = getenv("PETER_RUNTIMES");
+	if (e && *e) return e;
+	std::string d = ProgramFolder();
+	static const char* where[] = { "runtimes", "../runtimes", "../share/peter/runtimes", "../lib/peter/runtimes" };
+	for (int i = 0; i < 4; i++)
+	{
+		std::string c = d + where[i];
+		if (PetFileExists(c + "/linux-x86_64/peter") || PetFileExists(c + "/windows-x86/peter.exe") || PetFileExists(c + "/android/peter-game.apk")) return c;
+	}
+	return d + "runtimes";
+}
+
+static std::string BaseName(const std::string& path)
+{
+	size_t s = path.find_last_of("/\\");
+	std::string n = path.substr(s == std::string::npos ? 0 : s + 1);
+	size_t d = n.find_last_of('.');
+	if (d != std::string::npos && d > 0) n.resize(d);
+	return n;
+}
+
+bool PetMakeProgram(const PetExportJob& job, std::string* err)
+{
+	std::string e;
+	if (!err) err = &e;
+	if (job.out.empty()) { *err = "no output file"; return false; }
+	Bytes data;
+	if (!PetReadProgram(job.program, &data, err)) return false;
+	PetRuntimes rt;
+	rt.dir = job.runtimes.empty() ? PetDefaultRuntimes() : job.runtimes;
+	size_t sl = job.out.find_last_of("/\\");
+	if (sl != std::string::npos) PetMakeDirs(job.out.substr(0, sl));
+	if (job.target == "elf")
+	{
+		if (!PetFileExists(rt.Linux())) { *err = "the runtime for Linux is missing: " + rt.Linux(); return false; }
+		return PetAttachProgram(rt.Linux(), data, job.out, err);
+	}
+	if (job.target == "exe")
+	{
+		if (!PetFileExists(rt.Windows())) { *err = "the runtime for Windows is missing: " + rt.Windows(); return false; }
+		if (!PetAttachProgram(rt.Windows(), data, job.out, err)) return false;
+		Bytes dll;
+		if (PetReadFile(rt.WindowsDll(), &dll))
+			PetWriteFile((sl == std::string::npos ? std::string() : job.out.substr(0, sl + 1)) + "SDL2.dll", dll);
+		return true;
+	}
+	if (job.target == "apk")
+	{
+		if (!PetFileExists(rt.AndroidApk())) { *err = "the template of the application is missing: " + rt.AndroidApk(); return false; }
+		std::string keyFile = job.keyFile.empty() ? PetDefaultKeyFile() : job.keyFile;
+		Bytes kt; PetApkKey key;
+		if (!PetReadFile(keyFile, &kt))
+		{
+			if (!job.makeKey) { *err = "the key file is missing (make one with: petmake key FILE)"; return false; }
+			if (!PetApkKeyMake(job.author.empty() ? "Peter author" : job.author, &key)) { *err = "cannot make the key"; return false; }
+			std::string t = PetApkKeyToText(key);
+			kt.assign(t.begin(), t.end());
+			size_t ks = keyFile.find_last_of("/\\");
+			if (ks != std::string::npos) PetMakeDirs(keyFile.substr(0, ks));
+			if (!PetWriteFile(keyFile, kt)) { *err = "cannot write the key " + keyFile; return false; }
+		}
+		else if (!PetApkKeyFromText(std::string(kt.begin(), kt.end()), &key)) { *err = "the key file is damaged: " + keyFile; return false; }
+		std::string name = job.name.empty() ? BaseName(job.program) : job.name;
+		std::string package = job.package.empty() ? PetPackageName(name) : job.package;
+		const uint32_t* icon = job.icon.empty() ? NULL : &job.icon[0];
+		return PetMakeApk(rt.AndroidApk(), data, name, package, icon, icon ? job.iconW : 0, icon ? job.iconH : 0, key, job.out, err);
+	}
+	*err = "unknown target " + job.target;
+	return false;
 }

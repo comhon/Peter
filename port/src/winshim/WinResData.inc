@@ -215,6 +215,25 @@ static const PetDlgControl PetDlgCtl6[] =
 };
 static const PetDlgControl PetDlgCtl7[] =
 {
+	{ "BUTTON", "-", -1, IDC_MP_TARGET, WS_CHILD | WS_VISIBLE | BS_GROUPBOX, 0, 7, 4, 266, 56 },
+	{ "BUTTON", "-", -1, IDC_MP_EXE, WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON | WS_TABSTOP | WS_GROUP, 0, 16, 16, 250, 10 },
+	{ "BUTTON", "-", -1, IDC_MP_APK, WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON | WS_TABSTOP, 0, 16, 29, 250, 10 },
+	{ "BUTTON", "-", -1, IDC_MP_ELF, WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON | WS_TABSTOP, 0, 16, 42, 250, 10 },
+	{ "STATIC", "-", -1, IDC_MP_NAMEL, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 7, 68, 60, 8 },
+	{ "EDIT", "", -1, IDC_MP_NAME, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 70, 66, 203, 12 },
+	{ "STATIC", "-", -1, IDC_MP_PKGL, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 7, 84, 60, 8 },
+	{ "EDIT", "", -1, IDC_MP_PKG, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 0, 70, 82, 203, 12 },
+	{ "STATIC", "-", -1, IDC_MP_FILEL, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 7, 100, 60, 8 },
+	{ "EDIT", "", -1, IDC_MP_FILE, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 0, 70, 98, 203, 12 },
+	{ "STATIC", "-", -1, IDC_MP_KEYL, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 7, 116, 60, 8 },
+	{ "EDIT", "", -1, IDC_MP_KEY, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL, 0, 70, 114, 203, 12 },
+	{ "STATIC", "-", -1, IDC_MP_INFO, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 7, 133, 266, 24 },
+	{ "BUTTON", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP | WS_GROUP, 0, 150, 156, 60, 14 },
+	{ "BUTTON", "Cancel", -1, IDCANCEL, WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP, 0, 213, 156, 60, 14 },
+	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
+};
+static const PetDlgControl PetDlgCtl8[] =
+{
 	{ "BUTTON", "-", -1, IDN_ROZMERY, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED | WS_GROUP, 0, 21, 61, 122, 47 },
 	{ "EDIT", "", -1, IDC_SIRKA, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 71, 13, 68, 14 },
 	{ "EDIT", "", -1, IDC_VYSKA, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 71, 38, 68, 14 },
@@ -226,7 +245,7 @@ static const PetDlgControl PetDlgCtl7[] =
 	{ "STATIC", "-", -1, IDN_VYSKA, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 25, 40, 39, 8 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl8[] =
+static const PetDlgControl PetDlgCtl9[] =
 {
 	{ "Button", "", -1, IDCANCEL, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 126, 274, 50, 14 },
 	{ "BUTTON", "-", -1, IDN_PREVRACENI, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED | WS_GROUP, 0, 5, 5, 290, 35 },
@@ -273,7 +292,7 @@ static const PetDlgControl PetDlgCtl8[] =
 	{ "STATIC", "-", -1, IDN_SCOL_TXT, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 185, 246, 101, 8 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl9[] =
+static const PetDlgControl PetDlgCtl10[] =
 {
 	{ "EDIT", "", -1, IDC_SIRKA, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER | WS_GROUP, 0, 71, 13, 68, 14 },
 	{ "EDIT", "", -1, IDC_VYSKA, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | ES_NUMBER | WS_GROUP, 0, 71, 38, 68, 14 },
@@ -283,7 +302,7 @@ static const PetDlgControl PetDlgCtl9[] =
 	{ "STATIC", "-", -1, IDN_VYSKA, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 25, 40, 36, 8 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl10[] =
+static const PetDlgControl PetDlgCtl11[] =
 {
 	{ "BUTTON", "-", -1, IDN_ANIMACE, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED | WS_GROUP, 0, 6, 5, 273, 80 },
 	{ "BUTTON", "-", -1, IDN_POCET_OBRAZKU, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED | WS_GROUP, 0, 6, 90, 273, 80 },
@@ -311,12 +330,12 @@ static const PetDlgControl PetDlgCtl10[] =
 	{ "STATIC", "-", -1, IDN_BODU, WS_CHILD | WS_VISIBLE | SS_CENTER | WS_GROUP, 0, 224, 212, 45, 8 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl11[] =
+static const PetDlgControl PetDlgCtl12[] =
 {
 	{ "Button", "", -1, IDCANCEL, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 19, 48, 50, 14 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl12[] =
+static const PetDlgControl PetDlgCtl13[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 113, 90, 50, 14 },
 	{ "STATIC", "-", -1, IDN_WRITEERR1, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 53, 10, 217, 8 },
@@ -327,12 +346,12 @@ static const PetDlgControl PetDlgCtl12[] =
 	{ "Static", NULL, 349, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 18, 37, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl13[] =
+static const PetDlgControl PetDlgCtl14[] =
 {
 	{ "Button", "", -1, IDCANCEL, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 0, 179, 163, 50, 14 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl14[] =
+static const PetDlgControl PetDlgCtl15[] =
 {
 	{ "EDIT", "", -1, IDN_SELECT_EDIT, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 9, 39, 230, 12 },
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 67, 66, 50, 14 },
@@ -341,7 +360,7 @@ static const PetDlgControl PetDlgCtl14[] =
 	{ "Static", NULL, 348, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 26, 10, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl15[] =
+static const PetDlgControl PetDlgCtl16[] =
 {
 	{ "EDIT", "", -1, IDN_SELECT_EDIT, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 9, 39, 223, 12 },
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 64, 66, 50, 14 },
@@ -351,7 +370,7 @@ static const PetDlgControl PetDlgCtl15[] =
 	{ "Static", NULL, 349, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 26, 10, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl16[] =
+static const PetDlgControl PetDlgCtl17[] =
 {
 	{ "EDIT", "", -1, IDN_SELECT_EDIT, WS_CHILD | WS_VISIBLE | ES_LEFT | WS_BORDER | WS_TABSTOP | ES_AUTOHSCROLL | WS_GROUP, 0, 7, 39, 221, 12 },
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 60, 66, 50, 14 },
@@ -361,7 +380,7 @@ static const PetDlgControl PetDlgCtl16[] =
 	{ "Static", NULL, 349, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 26, 10, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl17[] =
+static const PetDlgControl PetDlgCtl18[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 91, 53, 50, 14 },
 	{ "Button", "", -1, IDCANCEL, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_TABSTOP, 0, 157, 53, 50, 14 },
@@ -369,21 +388,21 @@ static const PetDlgControl PetDlgCtl17[] =
 	{ "Static", NULL, 348, -1, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 19, 18, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl18[] =
+static const PetDlgControl PetDlgCtl19[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 148, 58, 50, 14 },
 	{ "STATIC", "-", -1, IDN_SELECT_DELERROR1, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX, 0, 52, 28, 281, 8 },
 	{ "Static", NULL, 349, -1, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 15, 23, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl19[] =
+static const PetDlgControl PetDlgCtl20[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 114, 45, 50, 14 },
 	{ "STATIC", "-", -1, IDN_SELECT_DELDIRERROR1, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP | SS_NOPREFIX, 0, 54, 21, 212, 8 },
 	{ "Static", NULL, 349, -1, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 17, 18, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl20[] =
+static const PetDlgControl PetDlgCtl21[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 119, 58, 50, 14 },
 	{ "STATIC", "-", -1, IDN_OPENERR1, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 63, 10, 220, 8 },
@@ -392,7 +411,7 @@ static const PetDlgControl PetDlgCtl20[] =
 	{ "Static", NULL, 349, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 18, 22, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl21[] =
+static const PetDlgControl PetDlgCtl22[] =
 {
 	{ "Button", "OK", -1, IDOK, WS_CHILD | WS_VISIBLE | BS_OWNERDRAW | WS_GROUP | WS_TABSTOP, 0, 129, 58, 50, 14 },
 	{ "STATIC", "-", -1, IDN_READERR1, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 63, 10, 241, 8 },
@@ -401,7 +420,7 @@ static const PetDlgControl PetDlgCtl21[] =
 	{ "Static", NULL, 349, IDC_STATIC, WS_CHILD | WS_VISIBLE | SS_BITMAP | WS_GROUP, 0, 18, 22, 21, 20 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl22[] =
+static const PetDlgControl PetDlgCtl23[] =
 {
 	{ "BUTTON", "-", -1, IDN_NOVE_ROZMERY, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED | WS_GROUP, 0, 7, 44, 286, 88 },
 	{ "Button", "-", -1, IDN_PICRESIZE_STEP, WS_CHILD | WS_VISIBLE | BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP, 0, 20, 66, 86, 10 },
@@ -427,7 +446,7 @@ static const PetDlgControl PetDlgCtl22[] =
 	{ "STATIC", "-", -1, IDN_BODU, WS_CHILD | WS_VISIBLE | SS_LEFT | WS_GROUP, 0, 202, 27, 67, 8 },
 	{ NULL, NULL, -1, 0, 0, 0, 0, 0, 0, 0 }
 };
-static const PetDlgControl PetDlgCtl23[] =
+static const PetDlgControl PetDlgCtl24[] =
 {
 	{ "BUTTON", "", -1, IDN_SETUP_RAM1, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED, 0, 7, 83, 138, 64 },
 	{ "BUTTON", "", -1, IDN_SETUP_RAM2, WS_CHILD | WS_VISIBLE | BS_GROUPBOX | WS_DISABLED, 0, 7, 151, 138, 63 },
@@ -463,23 +482,24 @@ static const PetDlgTemplate PetDialogs[] =
 	{ IDN_SELECT_DEL, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 307, 90, "", "MS Sans Serif", 8, PetDlgCtl4 },
 	{ IDN_ABOUTBOX, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 244, 130, "-", "MS Sans Serif", 8, PetDlgCtl5 },
 	{ IDN_FIND_DIALOG, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 220, 77, "", "MS Sans Serif", 8, PetDlgCtl6 },
-	{ IDN_PICDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 166, 138, "", "MS Sans Serif", 8, PetDlgCtl7 },
-	{ IDN_PICBLOK, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 302, 295, "", "MS Sans Serif", 8, PetDlgCtl8 },
-	{ IDN_MAPDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 166, 95, "", "MS Sans Serif", 8, PetDlgCtl9 },
-	{ IDN_SPRITEDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 286, 258, "", "MS Sans Serif", 8, PetDlgCtl10 },
-	{ IDN_SPRITETEST, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 96, 74, "", "MS Sans Serif", 8, PetDlgCtl11 },
-	{ IDN_WRITEERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 277, 111, "", "MS Sans Serif", 8, PetDlgCtl12 },
-	{ IDN_SELECT_COLOR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 408, 181, "", "MS Sans Serif", 8, PetDlgCtl13 },
-	{ IDN_SELECT_NEWCOPY, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 251, 87, "", "MS Sans Serif", 8, PetDlgCtl14 },
-	{ IDN_SELECT_DIREXIST, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 244, 87, "", "MS Sans Serif", 8, PetDlgCtl15 },
-	{ IDN_SELECT_DIRCREATE, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 237, 87, "", "MS Sans Serif", 8, PetDlgCtl16 },
-	{ IDN_SELECT_DELDIR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 298, 74, "", "MS Sans Serif", 8, PetDlgCtl17 },
-	{ IDN_SELECT_DELERROR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 347, 79, "", "MS Sans Serif", 8, PetDlgCtl18 },
-	{ IDN_SELECT_DELDIRERROR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 278, 66, "", "MS Sans Serif", 8, PetDlgCtl19 },
-	{ IDN_OPENERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 289, 79, "", "MS Sans Serif", 8, PetDlgCtl20 },
-	{ IDN_READERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 308, 79, "", "MS Sans Serif", 8, PetDlgCtl21 },
-	{ IDN_PICRESIZE, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 301, 215, "", "MS Sans Serif", 8, PetDlgCtl22 },
-	{ IDN_SETUP, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 373, 242, "", "MS Sans Serif", 8, PetDlgCtl23 },
+	{ IDN_MAKEPROG, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 280, 176, "-", "MS Sans Serif", 8, PetDlgCtl7 },
+	{ IDN_PICDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 166, 138, "", "MS Sans Serif", 8, PetDlgCtl8 },
+	{ IDN_PICBLOK, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 302, 295, "", "MS Sans Serif", 8, PetDlgCtl9 },
+	{ IDN_MAPDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 166, 95, "", "MS Sans Serif", 8, PetDlgCtl10 },
+	{ IDN_SPRITEDIMEN, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 286, 258, "", "MS Sans Serif", 8, PetDlgCtl11 },
+	{ IDN_SPRITETEST, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 96, 74, "", "MS Sans Serif", 8, PetDlgCtl12 },
+	{ IDN_WRITEERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 277, 111, "", "MS Sans Serif", 8, PetDlgCtl13 },
+	{ IDN_SELECT_COLOR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 408, 181, "", "MS Sans Serif", 8, PetDlgCtl14 },
+	{ IDN_SELECT_NEWCOPY, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 251, 87, "", "MS Sans Serif", 8, PetDlgCtl15 },
+	{ IDN_SELECT_DIREXIST, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 244, 87, "", "MS Sans Serif", 8, PetDlgCtl16 },
+	{ IDN_SELECT_DIRCREATE, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 237, 87, "", "MS Sans Serif", 8, PetDlgCtl17 },
+	{ IDN_SELECT_DELDIR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 298, 74, "", "MS Sans Serif", 8, PetDlgCtl18 },
+	{ IDN_SELECT_DELERROR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 347, 79, "", "MS Sans Serif", 8, PetDlgCtl19 },
+	{ IDN_SELECT_DELDIRERROR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 278, 66, "", "MS Sans Serif", 8, PetDlgCtl20 },
+	{ IDN_OPENERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 289, 79, "", "MS Sans Serif", 8, PetDlgCtl21 },
+	{ IDN_READERR, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 308, 79, "", "MS Sans Serif", 8, PetDlgCtl22 },
+	{ IDN_PICRESIZE, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 301, 215, "", "MS Sans Serif", 8, PetDlgCtl23 },
+	{ IDN_SETUP, DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU, 0, 0, 0, 373, 242, "", "MS Sans Serif", 8, PetDlgCtl24 },
 	{ 0, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, NULL }
 };
 

@@ -1660,6 +1660,40 @@
 #define IDF_UDP_MEM                     21041
 #define IDF_UDP_TEXT                    21042
 
+// "Make a program" (ProgMake.cpp)
+#define IDN_MAKEPROG                   22000
+#define IDN_MAKEPROG0                  22001
+#define IDN_MAKE_TITLE                 22002
+#define IDN_MAKE_TARGET                22003
+#define IDN_MAKE_EXE                   22004
+#define IDN_MAKE_APK                   22005
+#define IDN_MAKE_ELF                   22006
+#define IDN_MAKE_NAME                  22007
+#define IDN_MAKE_PACKAGE               22008
+#define IDN_MAKE_FILE                  22009
+#define IDN_MAKE_KEY                   22010
+#define IDN_MAKE_OK                    22011
+#define IDN_MAKE_CANCEL                22012
+#define IDN_MAKE_INFOAPK               22013
+#define IDN_MAKE_INFOEXE               22014
+#define IDN_MAKE_INFOELF               22015
+#define IDN_MAKE_DONE                  22016
+#define IDN_MAKE_FAIL                  22017
+#define IDN_MAKE_NORUNTIME             22018
+#define IDC_MP_TARGET                  22100
+#define IDC_MP_EXE                     22101
+#define IDC_MP_APK                     22102
+#define IDC_MP_ELF                     22103
+#define IDC_MP_NAMEL                   22104
+#define IDC_MP_NAME                    22105
+#define IDC_MP_PKGL                    22106
+#define IDC_MP_PKG                     22107
+#define IDC_MP_FILEL                   22108
+#define IDC_MP_FILE                    22109
+#define IDC_MP_KEYL                    22110
+#define IDC_MP_KEY                     22111
+#define IDC_MP_INFO                    22112
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED

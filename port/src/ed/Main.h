@@ -696,6 +696,9 @@ void SetFontFixedBold(HWND wnd);
 #include "ProgFile.h"					// obsluha souborù
 #include "ProgClip.h"					// obsluha clipboardu
 #include "ProgExp.h"					// export a import programu
+#ifndef PET_WIN32_ORIGINAL
+#include "ProgMake.h"					// make a separate program: EXE, APK, ELF (port)
+#endif
 #include "ProgCol.h"					// výbìr barvy
 #include "ProgHist.h"					// historie editace
 #include "ProgLib.h"					// knihovny

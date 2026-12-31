@@ -32,4 +32,24 @@ struct PetRuntimes
 	std::string AndroidApk() const { return dir + "/android/peter-game.apk"; }
 };
 
+
+// a whole job, the way the editor and petmake do it: the target "elf", "exe" or "apk"
+struct PetExportJob
+{
+	std::string target, program, out;		// the program is a file of the editor (see PetReadProgram)
+	std::string name, package;				// the title and the identification of the application (APK); empty = from the name of the file
+	std::vector<uint32_t> icon;				// the icon of the application, iconW x iconH pixels 0xAARRGGBB (APK); empty = the icon of the template
+	int iconW = 0, iconH = 0;
+	std::string runtimes;					// the folder of the runtimes (PetRuntimes); empty = PetDefaultRuntimes()
+	std::string keyFile;					// the key of the author of the applications (APK); empty = PetDefaultKeyFile()
+	std::string author;						// the name in a new key
+	bool makeKey = true;					// make the key when the file does not exist
+};
+bool PetMakeProgram(const PetExportJob& job, std::string* err);
+
+std::string PetDefaultKeyFile();			// $PETER_KEY, or .peter/android.key in the home folder of the user
+std::string PetDefaultRuntimes();			// $PETER_RUNTIMES, or "runtimes" next to the program, or ../share/peter/runtimes
+bool PetFileExists(const std::string& file);
+bool PetMakeDirs(const std::string& dir);	// the folder and its parents
+
 #endif

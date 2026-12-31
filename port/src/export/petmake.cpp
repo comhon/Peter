@@ -43,39 +43,18 @@ int main(int argc, char** argv)
 		if (argc < 4 || !PetReadProgram(argv[2], &d, &err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
 		return PetWriteFile(argv[3], d) ? 0 : 1;
 	}
-	std::string prog = argv[2], out, name, package, keyFile;
-	PetRuntimes rt; rt.dir = ".";
+	PetExportJob job;
+	job.target = cmd; job.program = argv[2]; job.makeKey = false;
+	job.runtimes = ".";
 	for (int i = 3; i + 1 < argc; i += 2)
 	{
 		std::string a = argv[i];
-		if (a == "-o") out = argv[i + 1]; else if (a == "--runtimes") rt.dir = argv[i + 1]; else if (a == "--name") name = argv[i + 1];
-		else if (a == "--package") package = argv[i + 1]; else if (a == "--key") keyFile = argv[i + 1]; else return Usage();
+		if (a == "-o") job.out = argv[i + 1]; else if (a == "--runtimes") job.runtimes = argv[i + 1]; else if (a == "--name") job.name = argv[i + 1];
+		else if (a == "--package") job.package = argv[i + 1]; else if (a == "--key") job.keyFile = argv[i + 1]; else return Usage();
 	}
-	if (out.empty()) return Usage();
-	Bytes data;
-	if (!PetReadProgram(prog, &data, &err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
-	bool ok = false;
-	if (cmd == "elf") ok = PetAttachProgram(rt.Linux(), data, out, &err);
-	else if (cmd == "exe")
-	{
-		ok = PetAttachProgram(rt.Windows(), data, out, &err);
-		Bytes dll;
-		if (ok && PetReadFile(rt.WindowsDll(), &dll))
-		{
-			size_t s = out.find_last_of("/\\");
-			PetWriteFile((s == std::string::npos ? std::string() : out.substr(0, s + 1)) + "SDL2.dll", dll);
-		}
-	}
-	else if (cmd == "apk")
-	{
-		Bytes kt; PetApkKey key;
-		if (keyFile.empty() || !PetReadFile(keyFile, &kt) || !PetApkKeyFromText(std::string(kt.begin(), kt.end()), &key)) { fprintf(stderr, "the key file is missing or damaged (make one with: petmake key FILE)\n"); return 1; }
-		if (name.empty()) { size_t s = prog.find_last_of("/\\"); name = prog.substr(s == std::string::npos ? 0 : s + 1); size_t d = name.find_last_of('.'); if (d != std::string::npos) name.resize(d); }
-		if (package.empty()) package = PetPackageName(name);
-		ok = PetMakeApk(rt.AndroidApk(), data, name, package, NULL, 0, 0, key, out, &err);
-	}
-	else return Usage();
-	if (!ok) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
-	printf("made %s\n", out.c_str());
+	if (job.out.empty() || (cmd != "elf" && cmd != "exe" && cmd != "apk")) return Usage();
+	if (cmd == "apk" && job.keyFile.empty()) { fprintf(stderr, "the key file is missing (make one with: petmake key FILE)\n"); return 1; }
+	if (!PetMakeProgram(job, &err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+	printf("made %s\n", job.out.c_str());
 	return 0;
 }

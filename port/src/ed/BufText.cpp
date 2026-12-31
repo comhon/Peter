@@ -1428,6 +1428,11 @@ bool CText::Load(const int nID)
 		}
 	}
 
+#ifndef PET_WIN32_ORIGINAL
+// the texts that were added by the port ("Make a program")
+	if (ProgMakeText(nID, this)) return true;
+#endif
+
 	Empty();
 	return false;
 

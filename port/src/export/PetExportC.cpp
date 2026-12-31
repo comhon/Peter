@@ -1,0 +1,42 @@
+#include "PetExportC.h"
+#include "PetExport.h"
+#include <string.h>
+
+static std::string Native(const char* p)
+{
+	std::string s = p ? p : "";
+#ifndef _WIN32
+	for (size_t i = 0; i < s.size(); i++) if (s[i] == '\\') s[i] = '/';
+#endif
+	return s;
+}
+
+int PetExportRun(const PetExportJobC* j, char* err, int errSize)
+{
+	PetExportJob job;
+	job.target = Native(j->target);
+	job.program = Native(j->program);
+	job.out = Native(j->out);
+	job.name = j->name ? j->name : "";
+	job.package = j->package ? j->package : "";
+	if (j->icon && j->iconW > 0 && j->iconH > 0) { job.icon.assign(j->icon, j->icon + (size_t)j->iconW * j->iconH); job.iconW = j->iconW; job.iconH = j->iconH; }
+	job.runtimes = Native(j->runtimes);
+	job.keyFile = Native(j->keyFile);
+	job.author = j->author ? j->author : "";
+	std::string e;
+	bool ok = PetMakeProgram(job, &e);
+	if (err && errSize > 0) { strncpy(err, ok ? "" : e.c_str(), errSize - 1); err[errSize - 1] = 0; }
+	return ok ? 1 : 0;
+}
+
+const char* PetExportDefaultRuntimes(void) { static std::string s; s = PetDefaultRuntimes(); return s.c_str(); }
+const char* PetExportDefaultKeyFile(void) { static std::string s; s = PetDefaultKeyFile(); return s.c_str(); }
+
+int PetExportAvailable(const char* runtimes)
+{
+	PetRuntimes rt;
+	rt.dir = (runtimes && *runtimes) ? Native(runtimes) : PetDefaultRuntimes();
+	return (PetFileExists(rt.Linux()) ? 1 : 0) | (PetFileExists(rt.Windows()) ? 2 : 0) | (PetFileExists(rt.AndroidApk()) ? 4 : 0);
+}
+
+const char* PetExportPackageName(const char* title) { static std::string s; s = PetPackageName(title ? title : ""); return s.c_str(); }

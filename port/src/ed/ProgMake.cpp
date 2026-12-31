@@ -1,0 +1,275 @@
+// "Make a program": the program of the game as a separate EXE (Windows), APK (Android) or ELF (Linux).
+// New file of the port; the work is done by the library of the exports (src/export, PetExportC.h).
+#include "Main.h"
+#include "../export/PetExportC.h"
+#include <string>
+
+namespace ProgFile { extern int MainFnc; }		// index of the main function (the icon of the program is its icon)
+
+/////////////////////////////////////////////////////////////////////////////
+// texts (English, Czech; other languages show the English ones)
+
+typedef struct MKTEXT_
+{
+	short		Id;
+	const char*	Eng;
+	const char*	Cz;
+} MKTEXT;
+
+#define MK(id, eng, cz) { id, eng, cz },
+static const MKTEXT MakeTexts[] =
+{
+#include "TextMake.inc"
+};
+#undef MK
+
+BOOL ProgMakeText(int id, CText* text)
+{
+	for (int i = 0; i < (int)(sizeof(MakeTexts)/sizeof(MakeTexts[0])); i++)
+	{
+		if (MakeTexts[i].Id == id)
+		{
+			text->Set((Jazyk == JAZYKCZ || Jazyk == JAZYKSLO) ? MakeTexts[i].Cz : MakeTexts[i].Eng);
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+static CText MakeText(int id)
+{
+	CText t;
+	if (!ProgMakeText(id, &t)) t = _T("?");
+	return t;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// the dialog
+
+enum { MK_EXE = 0, MK_APK = 1, MK_ELF = 2 };
+
+static int			MakeTarget = MK_APK;		// the last target
+static std::string	MakeProgram;				// the saved program (the file of the editor)
+static std::string	MakeName;					// title
+static std::string	MakePackage;				// package of the application
+static std::string	MakeFile;					// the file to make
+static std::string	MakeKey;					// the file with the key
+static int			MakeAvail = 7;				// the targets that have a runtime
+static BOOL			MakeFileEdited = FALSE;		// the user changed the name of the file
+static BOOL			MakeSetting = FALSE;		// the dialog sets the fields itself
+
+// the name of a file without the path and without the extension
+static std::string BaseName(const std::string& file)
+{
+	size_t s = file.find_last_of("/\\");
+	std::string n = file.substr(s == std::string::npos ? 0 : s + 1);
+	size_t d = n.find_last_of('.');
+	if ((d != std::string::npos) && (d > 0)) n.resize(d);
+	return n;
+}
+
+// the folder for the programs: "Export" next to the folder of the programs (so the files do not mix with the programs)
+static std::string ExportFolder()
+{
+	std::string p = (LPCTSTR)ProgramPath;
+	while (!p.empty() && ((p[p.size() - 1] == '\\') || (p[p.size() - 1] == '/'))) p.resize(p.size() - 1);
+	size_t s = p.find_last_of("/\\");
+	if (s == std::string::npos) return std::string("Export\\");
+	return p.substr(0, s + 1) + "Export\\";
+}
+
+static std::string DefaultFile(int target)
+{
+	static const char* ext[] = { ".exe", ".apk", ".elf" };
+	return ExportFolder() + MakeName + ext[target];
+}
+
+static std::string ItemText(HWND wnd, int id)
+{
+	char buf[2048];
+	buf[0] = 0;
+	::GetWindowText(::GetDlgItem(wnd, id), buf, sizeof(buf) - 1);
+	return buf;
+}
+
+static void SetItem(HWND wnd, int id, const std::string& text)
+{
+	::SetWindowText(::GetDlgItem(wnd, id), text.c_str());
+}
+
+static void SetItemId(HWND wnd, int id, int textid)
+{
+	CText t = MakeText(textid);
+	::SetWindowText(::GetDlgItem(wnd, id), (LPCTSTR)t);
+}
+
+// the target changed: the fields that belong to it
+static void MakeUpdate(HWND wnd)
+{
+	MakeSetting = TRUE;
+	int target = MK_APK;
+	if (::SendMessage(::GetDlgItem(wnd, IDC_MP_EXE), BM_GETCHECK, 0, 0)) target = MK_EXE;
+	if (::SendMessage(::GetDlgItem(wnd, IDC_MP_ELF), BM_GETCHECK, 0, 0)) target = MK_ELF;
+	MakeTarget = target;
+
+	BOOL apk = (target == MK_APK);
+	::EnableWindow(::GetDlgItem(wnd, IDC_MP_NAME), apk);
+	::EnableWindow(::GetDlgItem(wnd, IDC_MP_PKG), apk);
+	::EnableWindow(::GetDlgItem(wnd, IDC_MP_KEY), apk);
+
+	if (!MakeFileEdited) SetItem(wnd, IDC_MP_FILE, DefaultFile(target));
+
+	CText info = MakeText((target == MK_APK) ? IDN_MAKE_INFOAPK : ((target == MK_EXE) ? IDN_MAKE_INFOEXE : IDN_MAKE_INFOELF));
+	if (!(MakeAvail & (1 << ((target == MK_ELF) ? 0 : ((target == MK_EXE) ? 1 : 2)))))
+	{
+		info = MakeText(IDN_MAKE_NORUNTIME) + CText(_T(" ")) + CText(PetExportDefaultRuntimes());
+	}
+	::SetWindowText(::GetDlgItem(wnd, IDC_MP_INFO), (LPCTSTR)info);
+	MakeSetting = FALSE;
+}
+
+static LRESULT CALLBACK MakeProc(HWND wnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+	switch (msg)
+	{
+	case WM_INITDIALOG:
+		{
+			CText t = MakeText(IDN_MAKE_TITLE);
+			::SetWindowText(wnd, (LPCTSTR)t);
+			SetItemId(wnd, IDC_MP_TARGET, IDN_MAKE_TARGET);
+			SetItemId(wnd, IDC_MP_EXE, IDN_MAKE_EXE);
+			SetItemId(wnd, IDC_MP_APK, IDN_MAKE_APK);
+			SetItemId(wnd, IDC_MP_ELF, IDN_MAKE_ELF);
+			SetItemId(wnd, IDC_MP_NAMEL, IDN_MAKE_NAME);
+			SetItemId(wnd, IDC_MP_PKGL, IDN_MAKE_PACKAGE);
+			SetItemId(wnd, IDC_MP_FILEL, IDN_MAKE_FILE);
+			SetItemId(wnd, IDC_MP_KEYL, IDN_MAKE_KEY);
+			SetItemId(wnd, IDOK, IDN_MAKE_OK);
+			SetItemId(wnd, IDCANCEL, IDN_MAKE_CANCEL);
+			SetItem(wnd, IDC_MP_NAME, MakeName);
+			SetItem(wnd, IDC_MP_PKG, MakePackage);
+			SetItem(wnd, IDC_MP_KEY, MakeKey);
+			int id = (MakeTarget == MK_EXE) ? IDC_MP_EXE : ((MakeTarget == MK_ELF) ? IDC_MP_ELF : IDC_MP_APK);
+			::SendMessage(::GetDlgItem(wnd, id), BM_SETCHECK, 1, 0);
+			MakeFileEdited = FALSE;
+			MakeUpdate(wnd);
+			CenterWindow(wnd, MainFrame);
+		}
+		return TRUE;
+
+	case WM_COMMAND:
+		switch (LOWORD(wParam))
+		{
+		case IDC_MP_EXE:
+		case IDC_MP_APK:
+		case IDC_MP_ELF:
+			if ((HIWORD(wParam) == BN_CLICKED) || (HIWORD(wParam) == 0))
+			{
+				MakeUpdate(wnd);
+				return TRUE;
+			}
+			break;
+
+		case IDC_MP_NAME:
+			if ((HIWORD(wParam) == EN_CHANGE) && !MakeSetting)
+			{
+				std::string n = ItemText(wnd, IDC_MP_NAME);
+				MakeSetting = TRUE;
+				if (!n.empty()) SetItem(wnd, IDC_MP_PKG, std::string(PetExportPackageName(n.c_str())));
+				MakeSetting = FALSE;
+			}
+			break;
+
+		case IDC_MP_FILE:
+			if ((HIWORD(wParam) == EN_CHANGE) && !MakeSetting) MakeFileEdited = TRUE;
+			break;
+
+		case IDOK:
+			MakeName = ItemText(wnd, IDC_MP_NAME);
+			MakePackage = ItemText(wnd, IDC_MP_PKG);
+			MakeFile = ItemText(wnd, IDC_MP_FILE);
+			MakeKey = ItemText(wnd, IDC_MP_KEY);
+			MakeUpdate(wnd);
+			::EndDialog(wnd, IDOK);
+			return TRUE;
+
+		case IDCANCEL:
+			::EndDialog(wnd, IDCANCEL);
+			return TRUE;
+		}
+		break;
+	}
+	return FALSE;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// the icon of the program as pixels 0xAARRGGBB (the application gets it); FALSE = no icon
+
+static BOOL MakeIcon(unsigned int* pixels)
+{
+	if (!Icon.IsValid(BufObj.GetIcon(ProgFile::MainFnc))) return FALSE;
+	CIcon ico = Icon.Get(BufObj.GetIcon(ProgFile::MainFnc));
+	if (!ico.CopyWrite() || !ico.DeComp()) return FALSE;
+	const BYTE* src = ico.DataData();
+	for (int y = 0; y < ICONHEIGHT; y++)
+	{
+		for (int x = 0; x < ICONWIDTH; x++)
+		{
+			BYTE c = src[(ICONHEIGHT - 1 - y)*ICONWIDTH + x];		// the icon is stored from the bottom
+			unsigned int px = 0;
+			if (c != BackCol)
+			{
+				const RGBQUAD& q = StdBitmapInfo->bmiColors[c];
+				px = 0xff000000u | ((unsigned int)q.rgbRed << 16) | ((unsigned int)q.rgbGreen << 8) | q.rgbBlue;
+			}
+			pixels[y*ICONWIDTH + x] = px;
+		}
+	}
+	return TRUE;
+}
+
+/////////////////////////////////////////////////////////////////////////////
+// the command
+
+void ProgMakeOnMake()
+{
+// the editor has to be in the mode of editing of a program
+	if (!ProgMode) return;
+
+	PreviewStop();
+
+// the program has to be saved: the exported program is the saved one
+	if (Modi) ProgFile::SaveMaxi();
+	if (Modi) return;
+
+	MakeProgram = (LPCTSTR)JmenoLoad;
+	MakeName = BaseName(MakeProgram);
+	MakePackage = PetExportPackageName(MakeName.c_str());
+	if (MakeKey.empty()) MakeKey = PetExportDefaultKeyFile();
+	MakeAvail = PetExportAvailable(NULL);
+
+	if (::DialogBoxParam(hInstance, MAKEINTRESOURCE(IDN_MAKEPROG), MainFrame, (DLGPROC)MakeProc, 0) != IDOK) return;
+
+	static const char* targets[] = { "exe", "apk", "elf" };
+	unsigned int icon[ICONWIDTH*ICONHEIGHT];
+	PetExportJobC job;
+	memset(&job, 0, sizeof(job));
+	job.target = targets[MakeTarget];
+	job.program = MakeProgram.c_str();
+	job.out = MakeFile.c_str();
+	job.name = MakeName.c_str();
+	job.package = MakePackage.c_str();
+	job.keyFile = MakeKey.c_str();
+	job.author = "Peter author";
+	if (MakeIcon(icon)) { job.icon = icon; job.iconW = ICONWIDTH; job.iconH = ICONHEIGHT; }
+
+	char err[512];
+	::SetCursor(CurWait);
+	int ok = PetExportRun(&job, err, sizeof(err));
+	::SetCursor(CurArrow);
+
+	CText msg = MakeText(ok ? IDN_MAKE_DONE : IDN_MAKE_FAIL);
+	msg += _T("\n");
+	msg += ok ? MakeFile.c_str() : err;
+	::MessageBox(MainFrame, (LPCTSTR)msg, (LPCTSTR)MakeText(IDN_MAKE_TITLE), MB_OK | (ok ? MB_ICONINFORMATION : MB_ICONERROR));
+}
