@@ -2005,6 +2005,12 @@ MEMERROR:
 		static _PVFV none[1] = { NULL };
 		InitTerm(none, none);
 	}
+#elif defined(__ANDROID__)
+	{
+		// the build for Android renames the init_array of the objects of the editor to petinit_array (android/build_editor.sh)
+		extern _PVFV __start_petinit_array[], __stop_petinit_array[];
+		InitTerm(__start_petinit_array, __stop_petinit_array);
+	}
 #else
 	{
 		extern _PVFV __petinit_start[], __petinit_end[];	// the constructors of the global objects (petinit.ld)

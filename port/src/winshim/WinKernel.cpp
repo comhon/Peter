@@ -8,7 +8,6 @@
 #include <errno.h>
 #include <fnmatch.h>
 #include <pthread.h>
-#include <spawn.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -652,12 +651,27 @@ BOOL CreateProcess(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTR
 	std::vector<char*> av;
 	for (size_t i = 0; i < args.size(); i++) av.push_back((char*)args[i].c_str());
 	av.push_back(NULL);
-	pid_t pid;
-	posix_spawn_file_actions_t fa; posix_spawn_file_actions_init(&fa);
-	if (dir && *dir) { std::string d = PetWinToPosixPath(dir); posix_spawn_file_actions_addchdir_np(&fa, d.c_str()); }
-	int r = posix_spawnp(&pid, av[0], &fa, NULL, &av[0], environ);
-	posix_spawn_file_actions_destroy(&fa);
-	if (r != 0) { SetErr(r == ENOENT ? 2 : 5); return FALSE; }
+	// fork and exec (posix_spawn does not exist in the old libraries of Android); a pipe with close-on-exec tells the parent that exec failed
+	std::string wd = (dir && *dir) ? PetWinToPosixPath(dir) : std::string();
+	int ep[2];
+	if (pipe(ep) != 0) { SetErr(5); return FALSE; }
+	fcntl(ep[1], F_SETFD, FD_CLOEXEC);
+	pid_t pid = fork();
+	if (pid < 0) { close(ep[0]); close(ep[1]); SetErr(5); return FALSE; }
+	if (pid == 0)
+	{
+		close(ep[0]);
+		if (!wd.empty() && chdir(wd.c_str()) != 0) { int e = errno; (void)!write(ep[1], &e, sizeof(e)); _exit(127); }
+		execvp(av[0], &av[0]);
+		int e = errno;
+		(void)!write(ep[1], &e, sizeof(e));
+		_exit(127);
+	}
+	close(ep[1]);
+	int err = 0;
+	ssize_t got = read(ep[0], &err, sizeof(err));
+	close(ep[0]);
+	if (got == (ssize_t)sizeof(err)) { waitpid(pid, NULL, 0); SetErr(err == ENOENT ? 2 : 5); return FALSE; }
 	PetHandle* h = new PetHandle(); h->kind = 4; h->pid = pid;
 	if (pi) { memset(pi, 0, sizeof(*pi)); pi->hProcess = (HANDLE)h; pi->hThread = BADHANDLE; pi->dwProcessId = (DWORD)pid; }
 	return TRUE;
