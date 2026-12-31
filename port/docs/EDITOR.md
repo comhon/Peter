@@ -253,8 +253,8 @@ Run here: the editor on Linux (headless, SDL2 on a virtual display, remote drive
 (the Linux runtime was run; the EXE and the APK were checked by structure and signature), cross builds for Windows (compile and link).
 
 **Not run** (no machine for it): the editor and the runtime as Windows programs; the Android app on a phone or an emulator (so the Java screens, the layout of the lesson panel, the touch handling, and the arm64 and armv7
-editor binaries are untested; the x86_64 bionic editor, which is built from the same sources, was run); the text, sound, music and sprite editors in scripted tests were opened but not worked through; later lessons (after the garden)
-are checked structurally and their conditions were tried on real programs, but not every step was replayed.
+editor binaries are untested; the x86_64 bionic editor, which is built from the same sources, was run); the sound, music and sprite editors were opened on real data and drew correctly (the music editor with a track of MUSICBOX, its play button was pressed, but the sound was not listened to; the text editor took typed text and shows row and column), but they were not worked through (no notes drawn, no recording); the lessons Garden, Garden with a condition, Marks, Maze, Keyboard, Monsters, Snake and Graphics
+are checked structurally and their conditions were tried on real programs, but only First steps (the drops), Garden and Dialogs were replayed step by step.
 
 ## Milestones
 
