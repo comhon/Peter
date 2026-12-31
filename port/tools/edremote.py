@@ -4,7 +4,7 @@ src/winshim/WinUiRemote.cpp), gives it input and takes the pictures of its scree
 as the app uses it.
 
   edremote.py EDITOR WORKDIR SCRIPT        SCRIPT = lines: wait S | click X Y | rclick X Y | dblclick X Y | drag X Y X2 Y2 | rdrag X Y X2 Y2 | dump NAME | copy SRC DSTINWORK | key VK [mods] |
-                                           text STR | cmd ID | wheel X Y N | shot NAME | expect-msg PREFIX | quit
+                                           text STR | cmd ID | size W H | wheel X Y N | shot NAME | expect-msg PREFIX | quit
 """
 import shutil, os, subprocess, sys, threading, time, struct, queue
 
@@ -107,6 +107,7 @@ if __name__ == '__main__':
         elif c == 'key': r.key(int(args[0]), int(args[1]) if len(args) > 1 else 0)
         elif c == 'text': r.text(' '.join(args))
         elif c == 'cmd': r.send('x %s' % args[0])
+        elif c == 'size': r.send('r %s %s' % (args[0], args[1])); time.sleep(2)
         elif c == 'wheel': r.send('w %s %s %s' % tuple(args))
         elif c == 'shot': print('shot', r.shot(args[0]))
         elif c == 'expect-msg':

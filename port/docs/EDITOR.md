@@ -100,6 +100,7 @@ sequence number, then the pixels R,G,B,255) that the app maps into memory.
 
 The commands that exist only for the app are in `resource.h`: `IDN_MAKEPROG` 22000 (the Make a program dialog), `IDN_DUMPPROG` 22200
 (write the state, `ProgDump.cpp`), `IDN_REFRESHLIST` 22201 (read the folder of programs again, for example after the app imported a program).
+In the remote mode the main window of the editor fills the whole screen without the frame of a window (the app has its own bar), and follows every later `r` (rotation, the lesson panel opening); `PETER_ED_NOFRAME=0` brings the old window look back (the test scripts of the garden lesson were recorded that way).
 A touch is the left mouse button; "press and hold" in the app sends the right button (so the right-drag copy of Peter works on a touch screen).
 Because the shim copies Windows, a click on the label of the selected item in a tree starts renaming it (after the double click time; a
 double click opens the item instead), and F2 renames too.
@@ -232,8 +233,8 @@ of a number are dropped last digit first); the drop target is a point just above
 
 ## Tests
 
-* **Data layer**: the round trip of programs (load, save, compare bytes, run the result in the runtime); the demo programs of the original distribution were used
-  (they are test data and not in the repository).
+* **Data layer**: `tools/rtrip.py` loads every program of a folder in the editor, saves it, compares the data byte for byte (apart from the version stamp and the licence number) and plays the original and the saved
+  program on the headless runtime. Result on the 171 programs of the Peter 2.50 distribution (test data, not in the repository): all 171 data-identical, all 171 play the same pictures.
 * **Scripted screens on Linux**: `PETER_ED_HEADLESS=1 PETER_ED_SCRIPT=script petedit`.
 * **`tools/edremote.py EDITOR WORKDIR SCRIPT`** drives the editor through the remote protocol exactly as the app does and takes the pictures of its screen (`shot NAME`,
   `dump NAME` for the state dump; `click`, `dblclick`, `drag`, `rdrag`, `key VK MODS`, `text`, `cmd ID`, `wheel`, `copy SRC DST`, `wait`, `quit`). Pictures and dumps of the user's programs are

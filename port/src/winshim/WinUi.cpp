@@ -259,7 +259,9 @@ namespace
 bool PetUiFullscreenFrames()
 {
 	static int v = -1;
-	if (v < 0) { const char* e = getenv("PETER_ED_NOFRAME"); v = (e && *e && *e != '0') ? 1 : 0; }
+	// the editor in the application (the remote screen) fills the whole screen without the frame of a window (the application has its own bar);
+	// PETER_ED_NOFRAME=1 does it on a computer too, PETER_ED_NOFRAME=0 keeps the frame everywhere
+	if (v < 0) { const char* e = getenv("PETER_ED_NOFRAME"); v = (e && *e) ? (*e != '0') : (PetRemoteActive() ? 1 : 0); }
 	return v != 0;
 }
 

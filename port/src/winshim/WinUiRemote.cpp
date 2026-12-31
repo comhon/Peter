@@ -114,12 +114,14 @@ namespace
 
 	// the file grows when a bigger screen is needed and never shrinks: the application keeps it mapped, and the access to a mapped
 	// part that was cut off kills it
+	int FrameW = 0, FrameH = 0;		// the size of the picture that the header of the file says (ScrW/ScrH is the size the application asked for)
+
 	void MapFrame(int w, int h)
 	{
 		size_t size = 64 + (size_t)w * h * 4;
 		if (FrameFd < 0) FrameFd = open(FramePath.c_str(), O_RDWR | O_CREAT, 0600);
 		if (FrameFd < 0) return;
-		if (Frame && size <= FrameSize) { WriteHeader(w, h); return; }
+		if (Frame && size <= FrameSize) { WriteHeader(w, h); FrameW = w; FrameH = h; return; }
 		if (Frame) munmap(Frame, FrameSize);
 		Frame = NULL;
 		if (ftruncate(FrameFd, (off_t)size) != 0) return;
@@ -128,6 +130,7 @@ namespace
 		Frame = (uint8_t*)m;
 		FrameSize = size;
 		WriteHeader(w, h);
+		FrameW = w; FrameH = h;
 	}
 
 	void Parse(const std::string& line)
@@ -224,7 +227,8 @@ void PetRemoteScreenSize(int* w, int* h) { *w = ScrW; *h = ScrH; }
 
 void PetRemotePresent(const uint32_t* pixels, int width, int height)
 {
-	if (width != ScrW || height != ScrH || !Frame) { ScrW = width; ScrH = height; MapFrame(width, height); }
+	// the size of the picture is the one of the editor, which follows the application only after it has handled the resize event
+	if (width != FrameW || height != FrameH || !Frame) { ScrW = width; ScrH = height; MapFrame(width, height); }
 	if (!Frame) return;
 	uint32_t* dst = (uint32_t*)(Frame + 64);
 	size_t n = (size_t)width * height;

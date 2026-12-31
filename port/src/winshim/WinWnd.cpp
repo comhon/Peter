@@ -467,6 +467,9 @@ BOOL ShowWindow(HWND h, int cmd)
 	if (cmd == SW_HIDE) { if (was) { w->visible = false; SendMessage(h, WM_SHOWWINDOW, 0, 0); if (w->parent) Invalidate(w->parent, NULL, true); ScreenDirty = true;
 			if (PetActive == w) { PetActive = NULL; for (size_t i = Tops.size(); i > 0; i--) if (Tops[i - 1] != w && Tops[i - 1]->visible) { Activate(Tops[i - 1]); break; } } }
 		return was; }
+	// without the frame of a window (see PetUiFullscreenFrames) the main window of the editor always fills the screen
+	if (!w->parent && !w->zoomed && (cmd == SW_SHOW || cmd == SW_SHOWNORMAL) && (w->style & WS_MAXIMIZEBOX) && (w->style & WS_THICKFRAME) && PetUiFullscreenFrames())
+		cmd = SW_SHOWMAXIMIZED;
 	if (cmd == SW_SHOWMAXIMIZED && !w->parent)
 	{
 		w->zoomed = true;
