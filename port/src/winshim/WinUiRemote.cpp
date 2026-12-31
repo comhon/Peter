@@ -11,6 +11,8 @@
 //              c CODE             a character (Unicode)
 //              C BASE64           the clipboard of the system (the text), sent when it changes and when the application gets the focus
 //              x ID               the command of the editor (the number of resource.h, as a menu item), e.g. Save, Start
+//                                 the commands that exist only for the application: 22000 Make a program, 22200 dump the state of the program,
+//                                 22201 read the folder of the programs again
 //              q                  quit (the editor asks about unsaved work like when its window is closed)
 //   output   the standard output (the application reads); the standard output of the editor itself goes to the standard error
 //              F SEQ W H          a new picture of the screen is in the file
@@ -20,6 +22,8 @@
 //              RUN PATH           start the program (the game), F5 of the editor
 //              SHARE PATH         give the file to the user (the exported programs)
 //              CUR N              the shape of the cursor (0 arrow, 1 text, 2 wait, 3 cross, 4 sizeWE, 5 sizeNS, 6 sizeAll, 7 hand)
+//              DUMP PATH          the state of the program (the format is in src/ed/ProgDump.cpp) is in this file: the answer to the command 22200
+//                                 (IDN_DUMPPROG); the lessons of the app check the work of the learner with it
 #include "WinCore.h"
 #include <stdio.h>
 #include <stdlib.h>

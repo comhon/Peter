@@ -20,7 +20,9 @@
     port/src/rt/     the runtime: git mv of Peter250src/Loader, then edited (the port)
     port/src/ed/     the editor: git mv of the sources of Peter250src (commit 3422ccf), then edited (the port of the editor, see EDITOR.md)
     port/src/rt/Plat*.{h,cpp}   platform interface and its backends
-    port/tools/      import_loader.py (one-shot import), survey.sh / errs.sh (state of the port)
+    port/src/winshim/ the Windows-API shim for the editor, port/src/export/ the export library (see EDITOR.md)
+    port/android/    the Android application (player, library, editor, lessons)
+    port/tools/      import_loader.py (one-shot import), survey.sh / errs.sh (state of the port), the tools of the editor (see EDITOR.md)
     port/fonts       Liberation fonts (SIL OFL) for the text rendering
     port/third_party stb_truetype, dr_mp3 (public domain)
 
@@ -47,7 +49,8 @@
 ## Decisions
 
 * **Types.**  `PetBase.h` has the integer types of the original (`BYTE`, `WORD`, `DWORD`, `LONG` = 32 bits).  The original
-  assumed 32 bit pointers in a few places: `long` became `LONG`, `SIZEOF...DATA` macros that summed field sizes became
+  assumed 32 bit pointers in a few places: `long` became `LONG` (in the editor this is the one mechanical commit `d1b778a` listed in
+  `.git-blame-ignore-revs`), `SIZEOF...DATA` macros that summed field sizes became
   `sizeof(...)`.
 * **Memory.**  The original allocator (own pages over the system heap, 32 bit addresses) is replaced by `malloc`;
   `VMem.cpp` has the virtual memory blocks.
@@ -69,6 +72,14 @@
 * **Backends.**  `PlatHeadless` (no window; frames to PPM; used by tests and by the comparison with the Pascal
   interpreter `Petr`), SDL2 for Linux and Windows, a native activity (no Java, `hasCode=false`) for Android, so that
   an APK is only a zip with the runtime library, the manifest and the program, which a program on the phone can build.
+
+## Skins of the program windows (Widget.cpp)
+
+The windows that programs create (the start-up and settings windows of a game, dialogs, buttons, lists ...) are drawn by the runtime
+itself, so their look is a choice and not a property of the system: **classic** (the Windows look of the original) or **material** (flat, rounded,
+tonal colors; with `switches` the check boxes become switches). The choice is made in the settings of the Android application (automatic = Material 3),
+per program in the menu of the player (a game can keep its classic windows), by `WidgetSetSkin()` from the host, or with `PETER_SKIN=classic|material|material-dark|material-switches` on the
+desktop backends and in the headless runner. A program that sets its own colors keeps them where they are readable (`SkinText`/`SkinBack`).
 
 ## 3D
 
@@ -198,10 +209,11 @@ The window icon is the original one of Peter (`src/ed/Res/Peter4.ico`, rabbit Pe
 4. Text, controls (widgets), sound mixer, 3D (software + hardware OpenGL/ES).  *done in the headless backend*
 5. Backends with a window: SDL2 (Linux, Windows) with audio and hardware 3D *done on Linux*; the Android application *done and in testing on a phone* (display, touch, sound, music, 3D controls); the first compile and run on Windows.
 6. Original DirectX drivers compiled on Windows; Vulkan back end.
-7. Editor (`Prog*`, `Edit*`, `Select`, `Main`), then APK export and the Android editor and app (Material Design 3).
+7. Editor (`Prog*`, `Edit*`, `Select`, `Main`) on a shim of the Windows API, "Make a program" (EXE, ELF, APK), the Android editor and the lessons *done, see EDITOR.md*; what was not run on real devices is listed there.
+8. Later: a clean `universal` branch without the Windows-styled names, Vulkan, UTF-8 sources, more lessons.
 
 ## Not ported yet
 
 Console mode rendering, MIDI on the desktop backends (`PlatMusic*` are stubs there; on Android they use the system player), cursors from icons,
-the file dialog, the editor.  `Peter.dsp` and `Resource.rc` of the
+Vulkan.  The editor is ported (see EDITOR.md); not tested on real Windows and Android devices.  `Peter.dsp` and `Resource.rc` of the
 original are kept for reference.
