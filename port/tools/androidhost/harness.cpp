@@ -57,6 +57,7 @@ extern "C"
 	void Java_io_github_comhon_peter_Native_fitMode(JNIEnv*, jclass, jboolean);
 	void Java_io_github_comhon_peter_Native_mouseButton(JNIEnv*, jclass, jint, jboolean);
 	void Java_io_github_comhon_peter_Native_touch(JNIEnv*, jclass, jint, jfloat, jfloat, jint);
+	extern void (*PlatTouchTrace)(const char* text);
 	void Java_io_github_comhon_peter_Native_androidKey(JNIEnv*, jclass, jint, jboolean);
 	void Java_io_github_comhon_peter_Native_windowsKey(JNIEnv*, jclass, jint, jboolean, jboolean);
 	void Java_io_github_comhon_peter_Native_text(JNIEnv*, jclass, jstring);
@@ -381,6 +382,7 @@ int main(int argc, char** argv)
 			int code; char dir[16];
 			if (sscanf(rest, "%d %15s", &code, dir) == 2) Java_io_github_comhon_peter_Native_windowsKey(Env(), 0, code, !strcmp(dir, "down"), JNI_FALSE);
 		}
+		else if (c == "trace") PlatTouchTrace = [](const char* t) { fprintf(stderr, "trace: %s\n", t); };		// the record of the touches (as the settings of the app turn it on)
 		else if (c == "text") Java_io_github_comhon_peter_Native_text(Env(), 0, MakeStr(rest));
 		else if (c == "pause") Java_io_github_comhon_peter_Native_active(Env(), 0, JNI_FALSE);
 		else if (c == "resume") Java_io_github_comhon_peter_Native_active(Env(), 0, JNI_TRUE);

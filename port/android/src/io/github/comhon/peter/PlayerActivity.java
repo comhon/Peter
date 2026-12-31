@@ -99,7 +99,8 @@ public class PlayerActivity extends Activity
       {
         // the picture keeps its shape; a small program is shown in whole pixels (2x, 3x ...) when there is room
         double s = Math.min((double)W / aw, (double)H / ah);
-        if (s >= 2) s = Math.floor(s * 2) / 2.0;
+        // (the steps of a half pixel only when they lose almost nothing: a picture that stops 10 % short of the edge of the screen looks like a mistake)
+        if (s >= 2) { double snap = Math.floor(s * 2) / 2.0; if (snap >= s * 0.97) s = snap; }
         w = (int)Math.round(aw * s);
         h = (int)Math.round(ah * s);
       }

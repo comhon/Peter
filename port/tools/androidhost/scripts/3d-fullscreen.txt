@@ -1,0 +1,16 @@
+# A 3D program that switches to the full screen (Kota 236): the 3D picture has to fill the whole client area of the window
+# (a stale size of the screen made it a corner of 640x502 in a window of 1600x738).  Run: androidhost KOTA.EXE 3d-fullscreen.txt
+# then look at the dump (it must be the 3D scene over the whole picture).  The first seconds need time on a slow machine.
+window 2340 1080
+lang cs_CZ.UTF-8
+trace
+sleep 7000
+# the button Start of the dialog (program pixels 568,262; the view is 2x)
+touch 1 1136 524 1
+sleep 100
+touch 0 1136 524 1
+sleep 200
+touch 2 1136 524 1
+sleep 8000
+dump /tmp/3d-fullscreen.ppm
+stat

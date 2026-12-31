@@ -2030,6 +2030,7 @@ void InitClientRect(WINITEM* item)
 // souøadnice celoobrazovkového módu
 		if (FullScreen)
 		{
+			PlatClientSize(&ScreenWidth, &ScreenHeight);		// (the platform decides the real resolution, and it can change later: on Android a window that fits the screen of the phone changes its size when the program starts 3D)
 			ClientWidth = ScreenWidth;
 			ClientHeight = ScreenHeight;
 			item->ClientWidth = ClientWidth;
