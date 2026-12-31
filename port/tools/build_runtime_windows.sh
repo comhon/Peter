@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds the player of the games for Windows (32 bit, runs on every Windows from XP on) on Linux with MinGW:
-#   apt install cmake ninja-build mingw-w64 g++-mingw-w64-i686-posix python3 python3-pip
+#   apt install cmake ninja-build mingw-w64 g++-mingw-w64-i686-posix python3 python3-pip libsdl2-dev     (libsdl2-dev only for the headers)
 #   usage: build_runtime_windows.sh [out-dir]       (result: out-dir/windows-x86/peter.exe and SDL2.dll)
 # That folder is a part of the "runtimes" folder of the exporter (petmake exe/apk/elf --runtimes DIR).
 # SDL2.dll is not a part of this repository: the script takes the official 32 bit build of SDL2 from the Python package pysdl2-dll
@@ -31,6 +31,7 @@ $T-dlltool -d "$work/SDL2.def" -l "$work/libSDL2.a" -m i386
 
 # headers: the ones of the system (libsdl2-dev) with the configuration for Windows
 inc=${SDL2_INCLUDE:-/usr/include/SDL2}
+[ -f "$inc/SDL.h" ] || { echo "the headers of SDL2 are not in $inc (apt install libsdl2-dev, or set SDL2_INCLUDE=/path/to/SDL2)" >&2; exit 1; }
 rm -rf "$work/include"; mkdir -p "$work/include"
 cp -r "$inc" "$work/include/SDL2"
 cat > "$work/include/SDL2/SDL_config.h" <<'EOT'
