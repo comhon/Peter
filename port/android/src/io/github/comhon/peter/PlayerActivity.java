@@ -590,7 +590,8 @@ public class PlayerActivity extends Activity
         android.widget.Toast.makeText(PlayerActivity.this, next < 0 ? R.string.skin_auto_set : next == 1 ? R.string.skin_classic_set : R.string.skin_material_set, android.widget.Toast.LENGTH_SHORT).show();
       }
     }));
-    menuBar.addView(menuItem(R.drawable.ic_close, new View.OnClickListener()
+    // stopping the program has an icon of its own (it asks first); the cross only closes the menu
+    menuBar.addView(menuItem(R.drawable.ic_power, new View.OnClickListener()
     {
       public void onClick(View v)
       {
@@ -598,6 +599,7 @@ public class PlayerActivity extends Activity
         askStop();
       }
     }));
+    menuBar.addView(menuItem(R.drawable.ic_close, new View.OnClickListener() { public void onClick(View v) { toggleMenu(); } }));
     FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, Ui.dp(56), Gravity.TOP | Gravity.END);
     bp.topMargin = Ui.dp(8); bp.rightMargin = Ui.dp(8);
     overlay.addView(menuBar, bp);
