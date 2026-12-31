@@ -13,8 +13,21 @@
 #define PET_FONT_DIR "fonts"
 #endif
 
+// (the assembler of Windows (COFF) has no .previous, and the names of C have an underscore in front of them on 32 bit Windows)
+#if defined(_WIN32) && defined(__i386__)
+#define PET_SYM(s) "_" #s
+#else
+#define PET_SYM(s) #s
+#endif
+#ifdef _WIN32
+#define PET_SECTION ".section .rdata,\"dr\"\n"
+#define PET_PREV ".text\n"
+#else
+#define PET_SECTION ".section .rodata\n"
+#define PET_PREV ".previous\n"
+#endif
 #define INCBIN(sym, file) \
-	__asm__(".section .rodata\n.balign 16\n.global " #sym "\n" #sym ":\n.incbin \"" PET_FONT_DIR "/" file "\"\n.global " #sym "_end\n" #sym "_end:\n.byte 0\n.previous\n"); \
+	__asm__(PET_SECTION ".balign 16\n.global " PET_SYM(sym) "\n" PET_SYM(sym) ":\n.incbin \"" PET_FONT_DIR "/" file "\"\n.global " PET_SYM(sym##_end) "\n" PET_SYM(sym##_end) ":\n.byte 0\n" PET_PREV); \
 	extern "C" const unsigned char sym[]
 
 INCBIN(petfont_sans_r, "LiberationSans-Regular.ttf");

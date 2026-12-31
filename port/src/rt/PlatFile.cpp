@@ -1,5 +1,8 @@
 // Files of the platform layer (POSIX, also Android; Windows gets its own branch when the Windows build is made).
 #include "Main.h"
+#ifdef _WIN32
+#include "PlatWin.h"
+#endif
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -16,13 +19,19 @@ static std::string Resolve(const char* name, bool forWrite)
 	std::string path(name ? name : "");
 	for (size_t i = 0; i < path.size(); i++)
 		if (path[i] == '\\') path[i] = '/';
-	// "C:" and the like: the drive letter means nothing here
+	// "C:" and the like: the drive letter means nothing here (but it does on Windows)
+#ifndef _WIN32
 	if ((path.size() >= 2) && (path[1] == ':') && (((path[0] | 0x20) >= 'a') && ((path[0] | 0x20) <= 'z')))
 		path = path.substr(2);
+#endif
 	if (path.empty()) path = ".";
 	struct stat st;
 	if (stat(path.c_str(), &st) == 0) return path;
 
+#ifdef _WIN32
+	// the file system of Windows ignores the case itself
+	return path;
+#endif
 	std::string res = (path[0] == '/') ? "/" : "";
 	size_t pos = (path[0] == '/') ? 1 : 0;
 	while (pos <= path.size())
@@ -224,8 +233,10 @@ BOOL PlatMusicEnded() { return FALSE; }
 // =====================================================================================================================
 // directories, file operations, INI files, the registry, time, system information (POSIX)
 // =====================================================================================================================
+#ifndef _WIN32
 #include <sys/statvfs.h>
 #include <fnmatch.h>
+#endif
 #include <fcntl.h>
 #include <vector>
 #include <algorithm>
@@ -297,7 +308,11 @@ BOOL PlatCopyFile(const char* from, const char* to, BOOL failIfExists)
 int PlatFullPath(const char* name, char* buf, int size)
 {
 	std::string path = Resolve(name, true);
+#ifdef _WIN32
+	if (path.empty() || ((path[0] != '/') && ((path.size() < 2) || (path[1] != ':'))))
+#else
 	if (path.empty() || (path[0] != '/'))
+#endif
 	{
 		char cwd[4096];
 		if (!getcwd(cwd, sizeof(cwd))) return 0;
@@ -714,7 +729,14 @@ static long long LocalOffset(long long unixSecs)
 	time_t t = (time_t)unixSecs;
 	struct tm tmv;
 	localtime_r(&t, &tmv);
+#ifdef _WIN32
+	struct tm g;
+	gmtime_s(&g, &t);
+	g.tm_isdst = tmv.tm_isdst;
+	return (long long)(t - mktime(&g));
+#else
 	return tmv.tm_gmtoff;
+#endif
 }
 
 BOOL PlatFileTimeToLocal(const FILETIME* in, FILETIME* out)
@@ -790,7 +812,11 @@ BOOL PlatRunProgram(const char* commandLine, BOOL wait, int* exitCode)
 	return FALSE;
 #else
 	std::string cmd = commandLine ? commandLine : "";
+#ifdef _WIN32
+	if (!wait) cmd = "start /b " + cmd;
+#else
 	if (!wait) cmd += " &";
+#endif
 	int r = system(cmd.c_str());
 	if (r == -1) return FALSE;
 	if (exitCode) *exitCode = wait ? WEXITSTATUS(r) : 0;
