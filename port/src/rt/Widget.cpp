@@ -1339,6 +1339,30 @@ void WidgetCompose(DWORD* screen, int w, int h)
 
 namespace
 {
+	// a finger is not a mouse: the buttons, the check boxes and the radio buttons of a program (they are often only as large as their box) are
+	// hit also a little beside them (on Android; the slop is in the pixels of the program window)
+#ifdef __ANDROID__
+	const int TouchSlop = 12;
+#else
+	const int TouchSlop = 0;
+#endif
+	bool IsPress(WINITEM* item)
+	{
+		switch (item->Typ)
+		{
+		case WINITEM_BUTTON: case WINITEM_DEFBUTTON: case WINITEM_BUTTONICON: case WINITEM_BUTTONCHECK2: case WINITEM_BUTTONCHECK: case WINITEM_BUTTON3:
+		case WINITEM_BUTTONRADIO: case WINITEM_BUTTONRADIO2: return true;
+		}
+		return false;
+	}
+	bool InsideItem(WINITEM* item, int mx, int my)
+	{
+		int x, y;
+		Absolute(item, &x, &y);
+		int s = IsPress(item) ? TouchSlop : 0;
+		return mx >= x - s && mx < x + item->Width + s && my >= y - s && my < y + item->Height + s;
+	}
+
 	WINITEM* Hit(int mx, int my, int* id)
 	{
 		for (int i = Win.Max() - 1; i >= 0; i--)
@@ -1350,6 +1374,24 @@ namespace
 			int x, y;
 			Absolute(item, &x, &y);
 			if (mx >= x && mx < x + item->Width && my >= y && my < y + item->Height) { *id = i; return item; }
+		}
+		if (TouchSlop > 0)
+		{
+			// nothing exactly: the nearest control that is pressed (a button, a check box ...) within the slop
+			int best = -1, bestD = 0;
+			for (int i = Win.Max() - 1; i >= 0; i--)
+			{
+				if (!Win.IsValid(i) || i == 0) continue;
+				WINITEM* item = &Win[i];
+				if (IsWindowItem(item) || !C(item) || !item->Show || !Visible(item) || item->Parent != DialogParent || !IsPress(item) || !InsideItem(item, mx, my)) continue;
+				int x, y;
+				Absolute(item, &x, &y);
+				int dx = mx < x ? x - mx : (mx >= x + item->Width ? mx - (x + item->Width) + 1 : 0);
+				int dy = my < y ? y - my : (my >= y + item->Height ? my - (y + item->Height) + 1 : 0);
+				int d = dx * dx + dy * dy;
+				if (best < 0 || d < bestD) { best = i; bestD = d; }
+			}
+			if (best >= 0) { *id = best; return &Win[best]; }
 		}
 		return NULL;
 	}
@@ -1419,7 +1461,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 		if (!left || what == PLAT_MOUSE_LUP)
 		{
 			CapturedId = -1;
-			bool inside = mx >= x && mx < x + item->Width && my >= y && my < y + item->Height;
+			bool inside = InsideItem(item, mx, my);
 			if (c->Pressed)
 			{
 				c->Pressed = false;
@@ -1431,7 +1473,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 		switch (item->Typ)
 		{
 		case WINITEM_BUTTON: case WINITEM_DEFBUTTON: case WINITEM_BUTTONICON: case WINITEM_BUTTONCHECK2:
-			c->Pressed = mx >= x && mx < x + item->Width && my >= y && my < y + item->Height; break;
+			c->Pressed = InsideItem(item, mx, my); break;
 		case WINITEM_HSCROLLBAR: ScrollTrack(item, id, false, mx, my, 1); break;
 		case WINITEM_VSCROLLBAR: ScrollTrack(item, id, true, mx, my, 1); break;
 		case WINITEM_HTRACKBAR: case WINITEM_VTRACKBAR:
