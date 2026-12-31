@@ -88,8 +88,8 @@ step
 en: One step is not enough. Make **four** {IDF_KROK} commands one under another. Copy the one you have: drag it with the **right** mouse button (on a touch screen: press and hold until the phone vibrates, then drag) and drop it under the first one. Between the windows you always copy; inside a window the left button **moves**.
 cs: Jeden krok nestačí. Udělejte **čtyři** příkazy {IDF_KROK} pod sebou. Ten, který máte, zkopírujte: táhněte ho **pravým** tlačítkem myši (na dotykovém displeji: stiskněte a držte, až telefon zavibruje, a pak táhněte) a pusťte ho pod první. Mezi okny se vždy kopíruje; uvnitř okna **levé** tlačítko přesouvá.
 check: has main IDF_KROK 4
-hint.en: A command dropped onto another command becomes its child (it is moved inside it). Drop the copy on the **lower part** of the command above, or on the empty space under the list, so that the commands stay in a row.
-hint.cs: Příkaz pustěný na jiný příkaz se stane jeho potomkem. Kopii pusťte na **dolní část** příkazu nad ním nebo na prázdné místo pod seznamem, aby příkazy zůstaly v řadě.
+hint.en: Drop the copy on the empty space under the list: it is added at the end. (Dropped on a command that takes parameters, a command would become its child; {IDF_KROK} takes none, so a copy dropped on it lands right behind it, which works too.)
+hint.cs: Kopii pusťte na prázdné místo pod seznamem: přidá se na konec. (Příkaz pustěný na příkaz s parametry by se stal jeho potomkem; {IDF_KROK} žádné nemá, takže kopie pustěná na něj skončí těsně za ním, což také funguje.)
 
 step
 en: The program needs a last command, otherwise the window closes at once. In {IDN_NADPISSTR} open the group **controls**, in it the subgroup **keyboard**, and drag {IDF_KLAV_VKEY_WAIT} behind the four steps.
@@ -108,6 +108,8 @@ cs: Teď králíka naučte chodit v malém kruhu: za každý příkaz {IDF_KROK}
 check: has main IDF_KROK 4
 check: has main IDF_VLEVO 4
 check: has main IDF_KLAV_VKEY_WAIT
+hint.en: Drop {IDF_VLEVO} on a {IDF_KROK}: it lands right behind that step. Do it for each of the four steps; the key wait stays last.
+hint.cs: Pusťte {IDF_VLEVO} na {IDF_KROK}: skončí těsně za tímto krokem. Udělejte to u každého ze čtyř kroků; čekání na klávesu zůstane poslední.
 
 step
 en: Run it again and watch the rabbit.
