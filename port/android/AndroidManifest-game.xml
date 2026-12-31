@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The template of an application made by the editor: the program is added to the assets, the package and the label are replaced
+     by the editor (the strings "io.github.comhon.peter.game" and "Peter game"), the application is signed with the key of the author. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.comhon.peter.game"
+    android:versionCode="1"
+    android:versionName="1.0">
+
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="28" />
+
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:glEsVersion="0x00020000" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="Peter game"
+        android:icon="@mipmap/ic_launcher"
+        android:theme="@style/AppTheme"
+        android:allowBackup="false"
+        android:largeHeap="true"
+        android:supportsRtl="true">
+
+        <activity
+            android:name="io.github.comhon.peter.GameActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="io.github.comhon.peter.PlayerActivity"
+            android:exported="false"
+            android:process=":player"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

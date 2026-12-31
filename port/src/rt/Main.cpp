@@ -430,6 +430,24 @@ static bool PetOpenProgram(const char* name)
 	BYTE* adr = PetFile.Adr();
 	int size = PetFile.Size();
 
+// a self-contained program made by the editor (the runtime, then the data of the program, then the length (8 bytes) and "PetPrg\1\2")
+	if (size > 16 + 64)
+	{
+		static const BYTE magic[8] = { 'P', 'e', 't', 'P', 'r', 'g', 1, 2 };
+		const BYTE* tail = adr + size - 16;
+		if (memcmp(tail + 8, magic, 8) == 0)
+		{
+			unsigned long long len = 0;
+			for (int i = 7; i >= 0; i--) len = (len << 8) | tail[i];
+			if ((len >= 64) && (len <= (unsigned long long)(size - 16)))
+			{
+				PetAdr = (PETHEAD*)(adr + size - 16 - (int)len);
+				PetSize = (int)len;
+				return true;
+			}
+		}
+	}
+
 // Windows program made by the editor: the data is in the section .petprg
 	if ((size > 64) && (adr[0] == 'M') && (adr[1] == 'Z'))
 	{

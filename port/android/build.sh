@@ -66,3 +66,16 @@ export KS_PASS
 "$BT/apksigner" verify "$BUILD/peter.apk"
 ls -la "$BUILD/peter.apk"
 echo "built $BUILD/peter.apk"
+
+# --- 6. the template of the applications that the editor makes (the program, the package and the label are added by the editor; no signature) ---
+#     "$BUILD/peter-game.apk"; it has the same code and libraries, a manifest of its own and plain launcher icons only (the editor replaces them)
+rm -rf "$BUILD/game" "$BUILD/gameres"; mkdir -p "$BUILD/game"
+cp -r res "$BUILD/gameres"
+rm -rf "$BUILD/gameres/mipmap-anydpi-v26" "$BUILD/gameres/drawable-nodpi"		# an adaptive icon would hide the icon that the editor makes
+"$BT/aapt2" compile --dir "$BUILD/gameres" -o "$BUILD/game/res.zip"
+"$BT/aapt2" link -o "$BUILD/game/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest-game.xml \
+  --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"
+cp "$BUILD/game/base.apk" "$BUILD/game/unsigned.apk"
+(cd "$BUILD/apk" && zip -q -r "$BUILD/game/unsigned.apk" classes.dex lib)
+"$BT/zipalign" -f -p 4 "$BUILD/game/unsigned.apk" "$BUILD/peter-game.apk"
+ls -la "$BUILD/peter-game.apk"

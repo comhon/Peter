@@ -93,4 +93,5 @@ else()
 	target_link_libraries(peterrt petcore ${CMAKE_DL_LIBS})
 endif()
 
+include(export.cmake)
 include(editor.cmake)
