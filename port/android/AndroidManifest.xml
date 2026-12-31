@@ -16,6 +16,7 @@
         android:theme="@style/AppTheme"
         android:allowBackup="false"
         android:largeHeap="true"
+        android:extractNativeLibs="true"
         android:supportsRtl="true">
 
         <!-- the library of the programs -->
@@ -39,6 +40,26 @@
         <activity
             android:name=".SettingsActivity"
             android:exported="false" />
+
+        <!-- the editor of Peter: the screen of the editor process (libpetedit.so) -->
+        <activity
+            android:name=".EditorActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".LessonsActivity"
+            android:exported="false" />
+
+        <!-- gives the applications and programs that the editor makes to the share sheet -->
+        <provider
+            android:name=".ShareProvider"
+            android:authorities="io.github.comhon.peter.share"
+            android:exported="false"
+            android:grantUriPermissions="true" />
 
         <!-- a running program: a process of its own, because the runtime keeps its state in global variables -->
         <activity

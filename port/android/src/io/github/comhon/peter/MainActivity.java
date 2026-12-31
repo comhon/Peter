@@ -143,6 +143,10 @@ public class MainActivity extends Activity
       public void afterTextChanged(Editable e) { filter(); }
     });
     bar.addView(search, new LinearLayout.LayoutParams(0, Ui.dp(56), 1f));
+    bar.addView(Ui.iconButton(this, R.drawable.ic_style, Ui.c.onSurfaceVariant, new View.OnClickListener()
+    {
+      public void onClick(View v) { startActivity(new Intent(MainActivity.this, EditorActivity.class)); }
+    }));
     bar.addView(Ui.iconButton(this, R.drawable.ic_settings, Ui.c.onSurfaceVariant, new View.OnClickListener()
     {
       public void onClick(View v) { startActivity(new Intent(MainActivity.this, SettingsActivity.class)); }

@@ -46,9 +46,38 @@ javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/class
 (cd "$BUILD/classes" && jar cf ../classes.jar .)
 "$BT/d8" --lib "$ANDROID_JAR" --min-api 21 --output "$BUILD/apk" "$BUILD/classes.jar"
 
-# --- 4. the APK: resources + classes.dex + libraries ---
+# --- 3b. the template of the applications that the editor makes (the program, the package and the label are added by the editor; no signature) ---
+#     "$BUILD/peter-game.apk" (it is also a part of the editor of the app: assets/runtimes/android); it has the same code and the runtime, a manifest of its own and plain launcher icons only (the editor replaces them)
+rm -rf "$BUILD/game" "$BUILD/gameres"; mkdir -p "$BUILD/game"
+cp -r res "$BUILD/gameres"
+rm -rf "$BUILD/gameres/mipmap-anydpi-v26" "$BUILD/gameres/drawable-nodpi"		# an adaptive icon would hide the icon that the editor makes
+"$BT/aapt2" compile --dir "$BUILD/gameres" -o "$BUILD/game/res.zip"
+"$BT/aapt2" link -o "$BUILD/game/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest-game.xml \
+  --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"
+cp "$BUILD/game/base.apk" "$BUILD/game/unsigned.apk"
+(cd "$BUILD/apk" && zip -q -r "$BUILD/game/unsigned.apk" classes.dex lib)
+"$BT/zipalign" -f -p 4 "$BUILD/game/unsigned.apk" "$BUILD/peter-game.apk"
+ls -la "$BUILD/peter-game.apk"
+
+# --- 3c. the editor (a program of its own, libpetedit.so, see build_editor.sh) and the runtimes that it makes programs from ---
+sh "$HERE/build_editor.sh"
+mkdir -p "$BUILD/apk-editor"
+rm -rf "$BUILD/apk-editor/lib" "$BUILD/apk-editor/assets"
+for A in $ABIS; do mkdir -p "$BUILD/apk-editor/lib/$A"; cp "$BUILD/editor-$A/libpetedit.so" "$BUILD/apk-editor/lib/$A/libpetedit.so"; done
+mkdir -p "$BUILD/apk-editor/assets/runtimes/android"
+cp "$BUILD/peter-game.apk" "$BUILD/apk-editor/assets/runtimes/android/peter-game.apk"
+# the runtimes for Windows (tools/build_runtime_windows.sh) and Linux (a build of the sdl2 player): any that the folder has
+#   PETER_RUNTIMES_SRC/windows-x86/peter.exe, SDL2.dll     PETER_RUNTIMES_SRC/linux-x86_64/peter
+if [ -n "$PETER_RUNTIMES_SRC" ] && [ -d "$PETER_RUNTIMES_SRC" ]; then
+  for d in windows-x86 linux-x86_64; do [ -d "$PETER_RUNTIMES_SRC/$d" ] && cp -r "$PETER_RUNTIMES_SRC/$d" "$BUILD/apk-editor/assets/runtimes/$d"; done
+fi
+# the text of the lessons (written for the editor of the app)
+[ -d "$HERE/lessons" ] && { mkdir -p "$BUILD/apk-editor/assets/lessons"; cp "$HERE"/lessons/*.json "$BUILD/apk-editor/assets/lessons/" 2>/dev/null || true; }
+
+# --- 4. the APK: resources + classes.dex + libraries + assets ---
 cp "$BUILD/base.apk" "$BUILD/unsigned.apk"
 (cd "$BUILD/apk" && zip -q -r "$BUILD/unsigned.apk" classes.dex lib)
+(cd "$BUILD/apk-editor" && zip -q -r -0 "$BUILD/unsigned.apk" lib assets)
 "$BT/zipalign" -f -p 4 "$BUILD/unsigned.apk" "$BUILD/aligned.apk"
 
 # --- 5. signing ---
@@ -67,15 +96,3 @@ export KS_PASS
 ls -la "$BUILD/peter.apk"
 echo "built $BUILD/peter.apk"
 
-# --- 6. the template of the applications that the editor makes (the program, the package and the label are added by the editor; no signature) ---
-#     "$BUILD/peter-game.apk"; it has the same code and libraries, a manifest of its own and plain launcher icons only (the editor replaces them)
-rm -rf "$BUILD/game" "$BUILD/gameres"; mkdir -p "$BUILD/game"
-cp -r res "$BUILD/gameres"
-rm -rf "$BUILD/gameres/mipmap-anydpi-v26" "$BUILD/gameres/drawable-nodpi"		# an adaptive icon would hide the icon that the editor makes
-"$BT/aapt2" compile --dir "$BUILD/gameres" -o "$BUILD/game/res.zip"
-"$BT/aapt2" link -o "$BUILD/game/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest-game.xml \
-  --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"
-cp "$BUILD/game/base.apk" "$BUILD/game/unsigned.apk"
-(cd "$BUILD/apk" && zip -q -r "$BUILD/game/unsigned.apk" classes.dex lib)
-"$BT/zipalign" -f -p 4 "$BUILD/game/unsigned.apk" "$BUILD/peter-game.apk"
-ls -la "$BUILD/peter-game.apk"

@@ -101,21 +101,29 @@ namespace
 		}
 	}
 
+	void WriteHeader(int w, int h)
+	{
+		memcpy(Frame, "PETF", 4);
+		uint32_t* h32 = (uint32_t*)(Frame + 4);
+		h32[0] = 1; h32[1] = (uint32_t)w; h32[2] = (uint32_t)h; h32[3] = (uint32_t)w * 4; h32[4] = Seq;
+	}
+
+	// the file grows when a bigger screen is needed and never shrinks: the application keeps it mapped, and the access to a mapped
+	// part that was cut off kills it
 	void MapFrame(int w, int h)
 	{
 		size_t size = 64 + (size_t)w * h * 4;
-		if (Frame) munmap(Frame, FrameSize);
-		Frame = NULL;
 		if (FrameFd < 0) FrameFd = open(FramePath.c_str(), O_RDWR | O_CREAT, 0600);
 		if (FrameFd < 0) return;
+		if (Frame && size <= FrameSize) { WriteHeader(w, h); return; }
+		if (Frame) munmap(Frame, FrameSize);
+		Frame = NULL;
 		if (ftruncate(FrameFd, (off_t)size) != 0) return;
 		void* m = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, FrameFd, 0);
 		if (m == MAP_FAILED) return;
 		Frame = (uint8_t*)m;
 		FrameSize = size;
-		memcpy(Frame, "PETF", 4);
-		uint32_t* h32 = (uint32_t*)(Frame + 4);
-		h32[0] = 1; h32[1] = (uint32_t)w; h32[2] = (uint32_t)h; h32[3] = (uint32_t)w * 4; h32[4] = Seq;
+		WriteHeader(w, h);
 	}
 
 	void Parse(const std::string& line)
@@ -249,4 +257,9 @@ void PetRemoteSetClipboard(const std::string& text) { Clip = text; Send("B " + E
 void PetRemoteKeyboard(bool wanted) { static int last = -1; if ((int)wanted != last) { last = wanted; Send(wanted ? "K 1" : "K 0"); } }
 
 // for the code of the editor that is written for the old compiler and does not include the shim (ProgMake.cpp): give the file to the user
-extern "C" void PetShellShare(const char* path) { if (PetRemoteActive()) PetRemoteSend("SHARE", path ? path : ""); }
+extern "C" void PetShellShare(const char* path)
+{
+	std::string p = path ? path : "";
+	for (size_t i = 0; i < p.size(); i++) if (p[i] == '\\') p[i] = '/';
+	if (PetRemoteActive()) PetRemoteSend("SHARE", p);
+}

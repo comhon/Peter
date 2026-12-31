@@ -53,4 +53,13 @@ final class Prefs
 
   static boolean keepOn(Context c) { return p(c).getBoolean("keepon", true); }
   static void setKeepOn(Context c, boolean v) { p(c).edit().putBoolean("keepon", v).apply(); }
+
+  /** The size of a pixel of the editor on the screen (the editor is made for a computer): 0 = the application chooses by the density of the screen. */
+  static float editorScale(Context c, float density)
+  {
+    float v = p(c).getFloat("editor_scale", 0f);
+    if (v >= 1f) return v;
+    return Math.max(1f, Math.round(density * 0.8f * 2f) / 2f);
+  }
+  static void setEditorScale(Context c, float v) { p(c).edit().putFloat("editor_scale", v).apply(); }
 }

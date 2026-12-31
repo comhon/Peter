@@ -76,9 +76,14 @@ static std::string ExportFolder()
 {
 	std::string p = (LPCTSTR)ProgramPath;
 	while (!p.empty() && ((p[p.size() - 1] == '\\') || (p[p.size() - 1] == '/'))) p.resize(p.size() - 1);
+#ifdef _WIN32
+	const char* sep = "\\";
+#else
+	const char* sep = "/";
+#endif
 	size_t s = p.find_last_of("/\\");
-	if (s == std::string::npos) return std::string("Export\\");
-	return p.substr(0, s + 1) + "Export\\";
+	if (s == std::string::npos) return std::string("Export") + sep;
+	return p.substr(0, s + 1) + "Export" + sep;
 }
 
 static std::string DefaultFile(int target)

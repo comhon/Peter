@@ -81,4 +81,37 @@
     <string name="skin_classic_set">Windows of this program: classic</string>
     <string name="skin_material_set">Windows of this program: Material 3</string>
     <string name="screen_fill">The picture fills the screen</string>
+
+    <!-- the editor -->
+    <string name="editor">Editor</string>
+    <string name="editor_save">Save</string>
+    <string name="editor_make">Make an app, EXE or ELF…</string>
+    <string name="editor_lessons">Lessons</string>
+    <string name="editor_import">Import programs</string>
+    <string name="editor_zoom_in">Bigger editor</string>
+    <string name="editor_zoom_out">Smaller editor</string>
+    <string name="editor_key">Signing key of my apps</string>
+    <string name="editor_key_text">The apps you make are signed with your own key, made the first time you make an app. An update of an app has to be signed with the same key, so keep a copy of it.</string>
+    <string name="editor_key_save">Save a copy of the key</string>
+    <string name="editor_key_load">Use a key from a file</string>
+    <string name="editor_key_saved">The key was saved</string>
+    <string name="editor_key_loaded">The key was loaded</string>
+    <string name="editor_share">Give %1$s to…</string>
+    <string name="editor_unavailable">The editor cannot run on this device</string>
+    <string name="editor_ended_title">The editor stopped</string>
+    <string name="editor_ended_text">The program of the editor ended (code %1$d). Your work was saved when you last left the editor or saved.</string>
+    <string name="lessons_title">Lessons</string>
+    <string name="lessons_intro">Learn Peter step by step. Every lesson builds a small game; the editor is next to the text, and the lesson checks your work.</string>
+    <string name="lesson_start">Start the lesson</string>
+    <string name="lesson_continue">Continue</string>
+    <string name="lesson_restart">Start again</string>
+    <string name="lesson_check">Check</string>
+    <string name="lesson_next">Next step</string>
+    <string name="lesson_prev">Back</string>
+    <string name="lesson_done">Lesson finished</string>
+    <string name="lesson_step">Step %1$d of %2$d</string>
+    <string name="lesson_ok">That is right.</string>
+    <string name="lesson_notyet">Not yet: %1$s</string>
+    <string name="lesson_open_editor">Open the editor</string>
+    <string name="lesson_progress">%1$d of %2$d steps</string>
 </resources>

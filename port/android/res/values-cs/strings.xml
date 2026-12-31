@@ -85,4 +85,37 @@
     <string name="skin_classic_set">Okna tohoto programu: klasická</string>
     <string name="skin_material_set">Okna tohoto programu: Material 3</string>
     <string name="screen_fill">Obraz vyplní celou obrazovku</string>
+
+    <!-- editor -->
+    <string name="editor">Editor</string>
+    <string name="editor_save">Uložit</string>
+    <string name="editor_make">Vytvořit aplikaci, EXE nebo ELF…</string>
+    <string name="editor_lessons">Lekce</string>
+    <string name="editor_import">Přidat programy</string>
+    <string name="editor_zoom_in">Větší editor</string>
+    <string name="editor_zoom_out">Menší editor</string>
+    <string name="editor_key">Podpisový klíč mých aplikací</string>
+    <string name="editor_key_text">Aplikace, které vytvoříte, se podepisují vaším vlastním klíčem, který se vytvoří při první aplikaci. Aktualizace aplikace musí být podepsána stejným klíčem, proto si jeho kopii uschovejte.</string>
+    <string name="editor_key_save">Uložit kopii klíče</string>
+    <string name="editor_key_load">Použít klíč ze souboru</string>
+    <string name="editor_key_saved">Klíč byl uložen</string>
+    <string name="editor_key_loaded">Klíč byl načten</string>
+    <string name="editor_share">Předat %1$s do…</string>
+    <string name="editor_unavailable">Editor na tomto zařízení nemůže běžet</string>
+    <string name="editor_ended_title">Editor se zastavil</string>
+    <string name="editor_ended_text">Program editoru skončil (kód %1$d). Vaše práce se uložila při posledním uložení nebo opuštění editoru.</string>
+    <string name="lessons_title">Lekce</string>
+    <string name="lessons_intro">Naučte se Petra krok za krokem. Každá lekce vytvoří malou hru; editor je vedle textu a lekce kontroluje vaši práci.</string>
+    <string name="lesson_start">Začít lekci</string>
+    <string name="lesson_continue">Pokračovat</string>
+    <string name="lesson_restart">Začít znovu</string>
+    <string name="lesson_check">Zkontrolovat</string>
+    <string name="lesson_next">Další krok</string>
+    <string name="lesson_prev">Zpět</string>
+    <string name="lesson_done">Lekce je hotová</string>
+    <string name="lesson_step">Krok %1$d z %2$d</string>
+    <string name="lesson_ok">To je správně.</string>
+    <string name="lesson_notyet">Ještě ne: %1$s</string>
+    <string name="lesson_open_editor">Otevřít editor</string>
+    <string name="lesson_progress">%1$d z %2$d kroků</string>
 </resources>
