@@ -38,7 +38,7 @@ done
 # --- 2. resources (aapt2) and R.java ---
 "$BT/aapt2" compile --dir res -o "$BUILD/res.zip"
 "$BT/aapt2" link -o "$BUILD/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest.xml --java "$BUILD/gen" \
-  --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/res.zip"
+  --emit-ids "$BUILD/res-ids.txt" --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/res.zip"
 
 # --- 3. Java -> classes.dex ---
 javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/classes" src/io/github/comhon/peter/*.java $(find "$BUILD/gen" -name '*.java') 2>&1 | grep -v "^Note:\|warning: \[options\]" || true
@@ -59,8 +59,12 @@ grep -v '^#' "$HERE/game-locales.txt" | while read L; do
   printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_label">@@LABEL:%s@@</string>\n</resources>\n' "$L" > "$BUILD/gameres/values-$L/game_label.xml"
 done
 "$BT/aapt2" compile --dir "$BUILD/gameres" -o "$BUILD/game/res.zip"
+# the code (classes.dex) was compiled against the ids of the main application (R.java); this link leaves out some resources and adds others (game_label), so without the
+# ids of the main link every resource after such a change would get another id and the exported application would show the neighbours of the texts and icons
+# (the names in the file carry the package, which is another one in the template)
+sed 's/^io\.github\.comhon\.peter:/io.github.comhon.peter.game:/' "$BUILD/res-ids.txt" > "$BUILD/game/res-ids.txt"
 "$BT/aapt2" link -o "$BUILD/game/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest-game.xml \
-  --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"
+  --stable-ids "$BUILD/game/res-ids.txt" --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"
 cp "$BUILD/game/base.apk" "$BUILD/game/unsigned.apk"
 (cd "$BUILD/apk" && zip -q -r "$BUILD/game/unsigned.apk" classes.dex lib)
 "$BT/zipalign" -f -p 4 "$BUILD/game/unsigned.apk" "$BUILD/peter-game.apk"
