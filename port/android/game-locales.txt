@@ -1,0 +1,30 @@
+# the languages (as the folders of resources name them) that the label of an application made by the editor (peter-game.apk) can have its own title in;
+# build.sh makes a placeholder string "@@LABEL:<language>@@" of each, the editor (ProgMake.cpp) puts the titles of the program in them
+ar
+bg
+cs
+da
+de
+el
+es
+fi
+fr
+he
+iw
+hu
+is
+it
+nl
+nb
+no
+pl
+pt
+ro
+ru
+sr
+hr
+sk
+sq
+sv
+tr
+vi

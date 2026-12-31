@@ -37,29 +37,35 @@ static std::vector<uint16_t> ToUtf16(const std::string& s)
 	return u;
 }
 
-bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::string> >& repl, std::string* err)
+// the string pool that follows the header of a binary XML file (0x0003) or of a table of resources (resources.arsc, 0x0002): the strings that are equal to
+// one of the old ones are replaced (and every one that begins with "unmatchedPrefix" and has no replacement gets "unmatchedValue": the labels of the
+// languages that the editor does not know); the styles of the strings, if there are any, are kept as they are, the rest of the file is moved
+static bool PoolReplace(Bytes* axml, const std::vector<std::pair<std::string, std::string> >& repl, const std::string& unmatchedPrefix, const std::string& unmatchedValue,
+						bool needChange, std::string* err)
 {
 	Bytes& b = *axml;
-	if (b.size() < 8 || R16(b, 0) != 0x0003) { *err = "not a binary manifest"; return false; }
+	if (b.size() < 12 || (R16(b, 0) != 0x0003 && R16(b, 0) != 0x0002)) { *err = "not a binary manifest or a table of resources"; return false; }
 	size_t p = R16(b, 2);
-	if (p + 28 > b.size() || R16(b, p) != 0x0001) { *err = "the manifest has no string pool"; return false; }
+	if (p + 28 > b.size() || R16(b, p) != 0x0001) { *err = "the file has no string pool"; return false; }
 	size_t poolStart = p, poolSize = R32(b, p + 4), count = R32(b, p + 8), styles = R32(b, p + 12), flags = R32(b, p + 16), strStart = R32(b, p + 20), styleStart = R32(b, p + 24);
+	if (poolStart + poolSize > b.size() || strStart > poolSize || (styles != 0 && styleStart > poolSize)) { *err = "the string pool is damaged"; return false; }
 	bool utf8 = (flags & 0x100) != 0;
-	if (styles != 0) { *err = "the string pool of the manifest has styles"; return false; }
-	(void)styleStart;
 	std::vector<std::string> strs(count);
 	for (size_t i = 0; i < count; i++)
 	{
 		size_t o = poolStart + strStart + R32(b, poolStart + 28 + 4 * i);
+		if (o + 2 > b.size()) { *err = "the string pool is damaged"; return false; }
 		if (utf8)
 		{
 			size_t l = b[o++]; if (l & 0x80) { l = ((l & 0x7f) << 8) | b[o++]; }
 			size_t bl = b[o++]; if (bl & 0x80) { bl = ((bl & 0x7f) << 8) | b[o++]; }
+			if (o + bl > b.size()) { *err = "the string pool is damaged"; return false; }
 			strs[i].assign((const char*)&b[o], bl);
 		}
 		else
 		{
 			size_t l = R16(b, o); o += 2; if (l & 0x8000) { l = ((l & 0x7fff) << 16) | R16(b, o); o += 2; }
+			if (o + 2 * l > b.size()) { *err = "the string pool is damaged"; return false; }
 			std::vector<uint16_t> u(l);
 			for (size_t k = 0; k < l; k++) u[k] = R16(b, o + 2 * k);
 			strs[i] = ToUtf8(u);
@@ -67,9 +73,13 @@ bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::s
 	}
 	int changed = 0;
 	for (size_t i = 0; i < count; i++)
+	{
+		bool done = false;
 		for (size_t r = 0; r < repl.size(); r++)
-			if (strs[i] == repl[r].first) { strs[i] = repl[r].second; changed++; break; }
-	if (!changed) { *err = "none of the strings is in the manifest"; return false; }
+			if (strs[i] == repl[r].first) { strs[i] = repl[r].second; changed++; done = true; break; }
+		if (!done && !unmatchedPrefix.empty() && strs[i].compare(0, unmatchedPrefix.size(), unmatchedPrefix) == 0) { strs[i] = unmatchedValue; changed++; }
+	}
+	if (!changed) { if (needChange) { *err = "none of the strings is in the file"; return false; } return true; }
 	// the new pool
 	Bytes offsets, data;
 	for (size_t i = 0; i < count; i++)
@@ -95,11 +105,16 @@ bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::s
 	}
 	while (data.size() % 4) data.push_back(0);
 	Bytes pool;
-	size_t newStrStart = 28 + 4 * count;
-	W16(pool, 0x0001); W16(pool, 28); W32(pool, (uint32_t)(newStrStart + data.size())); W32(pool, (uint32_t)count); W32(pool, 0); W32(pool, (uint32_t)flags);
-	W32(pool, (uint32_t)newStrStart); W32(pool, 0);
+	size_t newStrStart = 28 + 4 * count + 4 * styles;
+	size_t newStyleStart = styles ? newStrStart + data.size() : 0;
+	size_t styleBytes = styles ? poolSize - styleStart : 0;
+	flags &= ~(size_t)1;		// (no longer sorted)
+	W16(pool, 0x0001); W16(pool, 28); W32(pool, (uint32_t)(newStrStart + data.size() + styleBytes)); W32(pool, (uint32_t)count); W32(pool, (uint32_t)styles); W32(pool, (uint32_t)flags);
+	W32(pool, (uint32_t)newStrStart); W32(pool, (uint32_t)newStyleStart);
 	pool.insert(pool.end(), offsets.begin(), offsets.end());
+	pool.insert(pool.end(), b.begin() + poolStart + 28 + 4 * count, b.begin() + poolStart + 28 + 4 * count + 4 * styles);		// the offsets of the styles
 	pool.insert(pool.end(), data.begin(), data.end());
+	if (styles) pool.insert(pool.end(), b.begin() + poolStart + styleStart, b.begin() + poolStart + poolSize);
 	Bytes out(b.begin(), b.begin() + poolStart);
 	out.insert(out.end(), pool.begin(), pool.end());
 	out.insert(out.end(), b.begin() + poolStart + poolSize, b.end());
@@ -107,6 +122,18 @@ bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::s
 	for (int i = 0; i < 4; i++) out[4 + i] = (uint8_t)(total >> (8 * i));
 	b = out;
 	return true;
+}
+
+bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::string> >& repl, std::string* err)
+{
+	if (axml->size() < 8 || R16(*axml, 0) != 0x0003) { *err = "not a binary manifest"; return false; }
+	return PoolReplace(axml, repl, std::string(), std::string(), true, err);
+}
+
+bool PetArscReplace(Bytes* arsc, const std::vector<std::pair<std::string, std::string> >& repl, const std::string& unmatchedPrefix, const std::string& unmatchedValue, std::string* err)
+{
+	if (arsc->size() < 12 || R16(*arsc, 0) != 0x0002) { *err = "not a table of resources"; return false; }
+	return PoolReplace(arsc, repl, unmatchedPrefix, unmatchedValue, false, err);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- PNG

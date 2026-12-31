@@ -13,8 +13,10 @@ bool PetReadProgram(const std::string& file, Bytes* data, std::string* err);
 bool PetAttachProgram(const std::string& playerFile, const Bytes& program, const std::string& outFile, std::string* err);
 
 // an APK from the template of the game: name = the label under the icon, package = the identification of the application ("io.example.mygame"),
-// icon = 32x32 pixels 0xAARRGGBB or NULL (the icon of the template stays)
+// icon = 32x32 pixels 0xAARRGGBB or NULL (the icon of the template stays); labels = the label in the languages of the phone (see PetExportJob), the others
+// get name
 bool PetMakeApk(const std::string& templateApk, const Bytes& program, const std::string& name, const std::string& package,
+				const std::vector<std::pair<std::string, std::string> >& labels,
 				const uint32_t* icon, int iconW, int iconH, const PetApkKey& key, const std::string& outFile, std::string* err);
 
 std::string PetPackageName(const std::string& programName);		// "io.github.peter.games.<name>" from any name
@@ -38,6 +40,7 @@ struct PetExportJob
 {
 	std::string target, program, out;		// the program is a file of the editor (see PetReadProgram)
 	std::string name, package;				// the title and the identification of the application (APK); empty = from the name of the file
+	std::vector<std::pair<std::string, std::string> > labels;	// the title in other languages (APK): the language of the phone as the folders of resources have it ("cs", "de"...) and the title
 	std::vector<uint32_t> icon;				// the icon of the application, iconW x iconH pixels 0xAARRGGBB (APK); empty = the icon of the template
 	int iconW = 0, iconH = 0;
 	std::string runtimes;					// the folder of the runtimes (PetRuntimes); empty = PetDefaultRuntimes()

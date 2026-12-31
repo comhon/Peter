@@ -51,6 +51,13 @@ javac -nowarn -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$BUILD/class
 rm -rf "$BUILD/game" "$BUILD/gameres"; mkdir -p "$BUILD/game"
 cp -r res "$BUILD/gameres"
 rm -rf "$BUILD/gameres/mipmap-anydpi-v26" "$BUILD/gameres/drawable-nodpi"		# an adaptive icon would hide the icon that the editor makes
+# the label of the application: "Peter game" (the editor puts the title there) and a placeholder for every language of game-locales.txt (the editor puts the title in that language there)
+printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_label">Peter game</string>\n</resources>\n' > "$BUILD/gameres/values/game_label.xml"
+grep -v '^#' "$HERE/game-locales.txt" | while read L; do
+  [ -n "$L" ] || continue
+  mkdir -p "$BUILD/gameres/values-$L"
+  printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="game_label">@@LABEL:%s@@</string>\n</resources>\n' "$L" > "$BUILD/gameres/values-$L/game_label.xml"
+done
 "$BT/aapt2" compile --dir "$BUILD/gameres" -o "$BUILD/game/res.zip"
 "$BT/aapt2" link -o "$BUILD/game/base.apk" -I "$ANDROID_JAR" --manifest AndroidManifest-game.xml \
   --min-sdk-version 21 --target-sdk-version 28 --auto-add-overlay "$BUILD/game/res.zip"

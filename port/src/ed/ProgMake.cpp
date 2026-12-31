@@ -10,6 +10,16 @@ extern "C" void PetShellShare(const char* path);			// the shim: the application 
 #endif
 int ProgMainIndex();							// ProgDump.cpp: the index of the main function (the icon and the title of the program are its)
 std::string ProgMainName();
+std::string ProgMainNameIn(int lang);			// ... its name in a language of the program (UTF-8, empty = none)
+
+// the languages of the program and the languages of the phone (the folders of resources of an APK: values-cs...; the same list as android/game-locales.txt)
+static const struct { int Lang; const char* Locale; } MakeLocales[] =
+{
+	{ JAZYKARA, "ar" }, { JAZYKBUL, "bg" }, { JAZYKCZ, "cs" }, { JAZYKDAN, "da" }, { JAZYKGER, "de" }, { JAZYKREC, "el" }, { JAZYKSPA, "es" }, { JAZYKFIN, "fi" },
+	{ JAZYKFRA, "fr" }, { JAZYKHEB, "he" }, { JAZYKHEB, "iw" }, { JAZYKMAD, "hu" }, { JAZYKISL, "is" }, { JAZYKITA, "it" }, { JAZYKHOL, "nl" }, { JAZYKNOR, "nb" },
+	{ JAZYKNOR, "no" }, { JAZYKPOL, "pl" }, { JAZYKPOR, "pt" }, { JAZYKRUM, "ro" }, { JAZYKRUS, "ru" }, { JAZYKSRB, "sr" }, { JAZYKSRB, "hr" }, { JAZYKSLO, "sk" },
+	{ JAZYKALB, "sq" }, { JAZYKSWE, "sv" }, { JAZYKTUR, "tr" }, { JAZYKVIE, "vi" },
+};
 
 /////////////////////////////////////////////////////////////////////////////
 // texts (English, Czech; other languages show the English ones)
@@ -263,7 +273,11 @@ void ProgMakeOnMake()
 	MakeProgram = (LPCTSTR)JmenoLoad;
 	MakeName = ProgMainName();		// the title of the application: the name of the program as the window of the program has it ...
 	if (MakeName.empty()) MakeName = BaseName(MakeProgram);		// ... or the name of the file
-	MakePackage = PetExportPackageName(MakeName.c_str());
+	std::string proposedName = MakeName;
+	{	// the identification does not depend on the language of the editor: it is made of the English name of the program when it has one
+		std::string en = ProgMainNameIn(JAZYKENG);
+		MakePackage = PetExportPackageName(en.empty() ? MakeName.c_str() : en.c_str());
+	}
 	if (MakeKey.empty()) MakeKey = PetExportDefaultKeyFile();
 	MakeAvail = PetExportAvailable(NULL);
 
@@ -277,6 +291,20 @@ void ProgMakeOnMake()
 	job.program = MakeProgram.c_str();
 	job.out = MakeFile.c_str();
 	job.name = MakeName.c_str();
+	// the title of the application in the language of the phone: when the title was not changed in the dialog, every language that the name of the program
+	// has a text in gives its own (an English phone shows "Ants", a Czech one "Mravenci"), the others show the English one
+	std::string labels;
+	if (MakeName == proposedName)
+	{
+		std::string en = ProgMainNameIn(JAZYKENG);
+		if (!en.empty()) job.name = en.c_str();
+		for (size_t i = 0; i < sizeof(MakeLocales) / sizeof(MakeLocales[0]); i++)
+		{
+			std::string n = ProgMainNameIn(MakeLocales[i].Lang);
+			if (!n.empty()) { labels += MakeLocales[i].Locale; labels += '='; labels += n; labels += '\n'; }
+		}
+		if (!labels.empty()) job.labels = labels.c_str();
+	}
 	job.package = MakePackage.c_str();
 	job.keyFile = MakeKey.c_str();
 	job.author = "Peter author";

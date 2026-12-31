@@ -23,6 +23,10 @@ bool PetApkSign(ZipFile zip, const PetApkKey& key, Bytes* signedApk, std::string
 // changes strings of the binary manifest (the package, the label...): every string equal to one of the old ones is replaced
 bool PetAxmlReplace(Bytes* axml, const std::vector<std::pair<std::string, std::string> >& replacements, std::string* err);
 
+// the same for the strings of the values in resources.arsc (the labels of the application in the languages of the phone are there); a string that begins
+// with unmatchedPrefix and is not among the old ones gets unmatchedValue (empty prefix = none); no match at all is not an error
+bool PetArscReplace(Bytes* arsc, const std::vector<std::pair<std::string, std::string> >& replacements, const std::string& unmatchedPrefix, const std::string& unmatchedValue, std::string* err);
+
 // a PNG file of RGBA pixels (0xAARRGGBB), no compression
 Bytes PetPng(const uint32_t* px, int w, int h);
 

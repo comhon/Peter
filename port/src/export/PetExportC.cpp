@@ -24,6 +24,14 @@ int PetExportRun(const PetExportJobC* j, char* err, int errSize)
 	job.runtimes = Native(j->runtimes);
 	job.keyFile = Native(j->keyFile);
 	job.author = j->author ? j->author : "";
+	for (const char* p = j->labels; p && *p;)		// lines "language=title"
+	{
+		const char* e = strchr(p, '\n');
+		std::string line(p, e ? (size_t)(e - p) : strlen(p));
+		size_t eq = line.find('=');
+		if (eq != std::string::npos && eq > 0) job.labels.push_back(std::make_pair(line.substr(0, eq), line.substr(eq + 1)));
+		p = e ? e + 1 : p + line.size();
+	}
 	std::string e;
 	bool ok = PetMakeProgram(job, &e);
 	if (err && errSize > 0) { strncpy(err, ok ? "" : e.c_str(), errSize - 1); err[errSize - 1] = 0; }

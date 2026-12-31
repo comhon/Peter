@@ -18,6 +18,7 @@ typedef struct PetExportJobC
 	const char* runtimes;		// the folder of the runtimes, NULL = the default one
 	const char* keyFile;		// the key of the author (APK), NULL = the default one; a missing file is made
 	const char* author;			// name in a new key, NULL = "Peter author"
+	const char* labels;			// the title in other languages (APK), UTF-8, lines "cs=Mravenci" (the language as the folders of resources have it); NULL = none
 } PetExportJobC;
 
 // 1 = made, 0 = failed (err = the reason)

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The template of an application made by the editor: the program is added to the assets, the package and the label are replaced
-     by the editor (the strings "io.github.comhon.peter.game" and "Peter game"), the application is signed with the key of the author. -->
+<!-- The template of an application made by the editor: the program is added to the assets, the package is replaced by the editor (the string
+     "io.github.comhon.peter.game"), the application is signed with the key of the author.  The label is the string resource game_label: the editor
+     replaces the strings in resources.arsc ("Peter game" = the title, "@@LABEL:cs@@" = the title for the phones in Czech, see game-locales.txt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.comhon.peter.game"
     android:versionCode="1"
@@ -13,7 +14,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application
-        android:label="Peter game"
+        android:label="@string/game_label"
         android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme"
         android:allowBackup="false"

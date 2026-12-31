@@ -14,7 +14,7 @@ This file is the guide: what is where, how to build and test every platform, how
 * the Android editor is a real modern app (Material 3 look of the app, the editor itself keeps the look of the original) and it can also build apps;
 * **a lesson mode**: the user learns Peter step by step inside the app, like in other apps with a tutorial; the lessons follow
   the topics of the help, they teach the features, and the example games are built as lesson programs that the user chooses;
-* **"Make a program"**: the editor makes a stand-alone program of the game for **Windows (EXE)**, **Android (APK)** and **Linux (ELF)**; the title of the application is the name of the main function (the title of the window of the program, in the language of the editor: *Mravenci* in Czech, *Ants* in English; the name of the file when it has none) and its icon is the icon of the main function;
+* **"Make a program"**: the editor makes a stand-alone program of the game for **Windows (EXE)**, **Android (APK)** and **Linux (ELF)**; the title of the application is the name of the main function (the title of the window of the program; the name of the file when it has none) and its icon is the icon of the main function; an APK shows the title in the language of the phone (*Ants* on an English phone, *Mravenci* on a Czech one: every language that the name has a text in gives its own, the others show the English one) unless the title is changed in the dialog;
 * the dialogs of the programs (for example the start-up and settings windows of a game) can use a skin, Material on Android (see "Skins" in `PORTING.md`; the editor itself keeps the look of the original);
 * the diff to the original must stay readable (`git blame -C`, `git log --follow`).
 
@@ -158,7 +158,7 @@ resource of the editor, in a full and a small variant, chosen from the functions
 appends the compressed program. The port keeps that and adds two more targets. The dialog is **Program -> Make a program** (`ProgMake.cpp`,
 `IDN_MAKEPROG`); the work is done by the library `src/export` (`PetExportRun`, C interface for the old-style sources), which `petmake` uses too:
 
-    petmake exe|elf|apk PROGRAM.exe -o OUT [--runtimes DIR] [--name TITLE] [--package ID] [--key FILE]
+    petmake exe|elf|apk PROGRAM.exe -o OUT [--runtimes DIR] [--name TITLE] [--label LANG=TITLE]... [--package ID] [--key FILE]
     petmake key FILE [AUTHOR]          # makes the key of the author for APKs
     petmake sign in.apk out.apk KEY    # signs an APK (v1 JAR + v2 scheme)
     petmake extract PROGRAM.exe OUT    # the data of the program alone
@@ -167,7 +167,7 @@ appends the compressed program. The port keeps that and adds two more targets. T
 |--------|----------------|---------|-------|
 | Windows EXE | `runtimes/windows-x86/peter.exe` (+ `SDL2.dll` next to it) | appended to the exe: data + length + `PetPrg\1\2` | |
 | Linux ELF | `runtimes/linux-x86_64/peter` | appended the same way, read back from `/proc/self/exe` | |
-| Android APK | template `runtimes/android/peter-game.apk` | an asset of the APK | the library changes the package name and the label, puts the icon in, and signs (v1 + v2 scheme; checked with apksigner, it verifies) with the user's key |
+| Android APK | template `runtimes/android/peter-game.apk` | an asset of the APK | the library changes the package name, puts the titles in the string resource `game_label` (one for each language of `android/game-locales.txt`, in `resources.arsc`), puts the icon in, and signs (v1 + v2 scheme; checked with apksigner, it verifies) with the user's key |
 
 The runtime finds its program at the end of its own file (EXE, ELF) or in the assets (APK). **Keys:** the key is made by the editor the first time (a text file
 `PeterApkKey 1 ...`), kept in the private folder of the user (`~/.peter/android.key`, on Android in the private files of the app) and never

@@ -116,6 +116,7 @@ static Bytes ScaleIcon(const uint32_t* px, int w, int h, int size)
 }
 
 bool PetMakeApk(const std::string& templ, const Bytes& program, const std::string& name, const std::string& package,
+				const std::vector<std::pair<std::string, std::string> >& labels,
 				const uint32_t* icon, int iw, int ih, const PetApkKey& key, const std::string& outFile, std::string* err)
 {
 	Bytes t;
@@ -138,9 +139,28 @@ bool PetMakeApk(const std::string& templ, const Bytes& program, const std::strin
 	}
 	std::vector<std::pair<std::string, std::string> > repl;
 	repl.push_back(std::make_pair(std::string("io.github.comhon.peter.game"), package));
-	repl.push_back(std::make_pair(std::string("Peter game"), name));
 	if (!PetAxmlReplace(&axml, repl, err)) return false;
 	zip.Set("AndroidManifest.xml", axml);
+	// the label of the application is a string resource (the manifest has @string/game_label): the one of the default language, and one for each language
+	// that the template knows ("@@LABEL:cs@@" is in the folder values-cs...); a language that the program has no title for gets the default one
+	int r = zip.Find("resources.arsc");
+	if (r >= 0)
+	{
+		Bytes arsc = zip.entries[r].data;
+		if (zip.entries[r].method != 0)
+		{
+			extern bool PetInflate(const Bytes& in, size_t usize, Bytes* out);
+			Bytes plain;
+			if (zip.entries[r].method != 8 || !PetInflate(arsc, zip.entries[r].usize, &plain)) { *err = "cannot read the resources of the template"; return false; }
+			arsc = plain;
+		}
+		std::vector<std::pair<std::string, std::string> > lr;
+		lr.push_back(std::make_pair(std::string("Peter game"), name));
+		for (size_t i = 0; i < labels.size(); i++)
+			if (!labels[i].second.empty()) lr.push_back(std::make_pair("@@LABEL:" + labels[i].first + "@@", labels[i].second));
+		if (!PetArscReplace(&arsc, lr, "@@LABEL:", name, err)) return false;
+		zip.Set("resources.arsc", arsc);
+	}
 	zip.Set("assets/program.petprg", program);
 	if (icon)
 	{
@@ -292,7 +312,7 @@ bool PetMakeProgram(const PetExportJob& job, std::string* err)
 		std::string name = job.name.empty() ? BaseName(job.program) : job.name;
 		std::string package = job.package.empty() ? PetPackageName(name) : job.package;
 		const uint32_t* icon = job.icon.empty() ? NULL : &job.icon[0];
-		return PetMakeApk(rt.AndroidApk(), data, name, package, icon, icon ? job.iconW : 0, icon ? job.iconH : 0, key, job.out, err);
+		return PetMakeApk(rt.AndroidApk(), data, name, package, job.labels, icon, icon ? job.iconW : 0, icon ? job.iconH : 0, key, job.out, err);
 	}
 	*err = "unknown target " + job.target;
 	return false;

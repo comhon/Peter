@@ -13,6 +13,7 @@
 // <changed> the number of the pixels of an item (an icon) that differ from the empty square (the icon 0): 0 = nothing drawn; -1 when the element is not an icon.
 #include "Main.h"
 #include <string>
+#include <vector>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -59,6 +60,24 @@ int ProgMainIndex()
 std::string ProgMainName()
 {
 	return NameOf(BufObj, ProgMainIndex());
+}
+
+// the name of the main function in one language of the program (the texts of a language are in the code page of that language), UTF-8; empty when the
+// program has no name in this language (there is no fall back to another language: the label of an exported application has its own default)
+std::string ProgMainNameIn(int lang)
+{
+	std::string r;
+	int mi = ProgMainIndex();
+	if (mi < 0 || lang < 0 || lang >= JAZYKNUM) return r;
+	int ti = BufObj.GetText(mi);
+	if (!Text.IsValid(ti)) return r;
+	const CText& t = Text.Get(ti).MultiText(lang);
+	int n = t.Length();
+	if (n <= 0) return r;
+	std::vector<WCHAR> w(n + 1);
+	int m = ::MultiByteToWideChar(JazykInfo[lang].CodePage, 0, (LPCTSTR)t, n, &w[0], n);
+	for (int i = 0; i < m; i++) PutUtf8(r, w[i] < 32 ? ' ' : w[i]);
+	return r;
 }
 
 // for the tests of the icons: the pixels of an icon (0xAARRGGBB, the icon is stored from the bottom)
@@ -122,6 +141,7 @@ extern "C" int PetDumpProgram(const char* path)
 		{
 			int mi = BufObj.GetIcon(ProgMainIndex());
 			fprintf(f, "icons count %d resolved %d own %d title %s\n", Icon.Num(), mi, (int)BufObj[ProgMainIndex()].Icon, ProgMainName().c_str());
+			for (int l = 0; l < JAZYKNUM; l++) if (!ProgMainNameIn(l).empty()) fprintf(f, "label %s %s\n", JazykInfo[l].Name, ProgMainNameIn(l).c_str());
 			DumpIconPixels(f, 0);
 			if (mi > 0) DumpIconPixels(f, mi);
 		}
