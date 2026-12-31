@@ -181,13 +181,34 @@ final class Ui
 
   static final int TITLE_LARGE = 22, TITLE_MEDIUM = 16, BODY_LARGE = 16, BODY_MEDIUM = 14, BODY_SMALL = 12, LABEL_LARGE = 14, LABEL_MEDIUM = 12, HEADLINE_SMALL = 24;
 
+  private static Typeface fontRegular, fontMedium;
+
+  /** The face of the application (Roboto, from the assets): the phone may have a decorative face as its system font. */
+  static Typeface face(Context ctx, boolean medium)
+  {
+    if (fontRegular == null)
+    {
+      try
+      {
+        fontRegular = Typeface.createFromAsset(ctx.getAssets(), "fonts/Roboto-Regular.ttf");
+        fontMedium = Typeface.createFromAsset(ctx.getAssets(), "fonts/Roboto-Medium.ttf");
+      }
+      catch (Throwable e)
+      {
+        fontRegular = Typeface.create("sans-serif", Typeface.NORMAL);
+        fontMedium = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+      }
+    }
+    return medium ? fontMedium : fontRegular;
+  }
+
   static TextView text(Context ctx, CharSequence s, int sp, int color, boolean medium)
   {
     TextView t = new TextView(ctx);
     t.setText(s);
     t.setTextSize(sp);
     t.setTextColor(color);
-    t.setTypeface(medium ? Typeface.create("sans-serif-medium", Typeface.NORMAL) : Typeface.create("sans-serif", Typeface.NORMAL));
+    t.setTypeface(face(ctx, medium));
     t.setIncludeFontPadding(false);
     return t;
   }

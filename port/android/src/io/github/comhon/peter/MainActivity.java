@@ -132,6 +132,7 @@ public class MainActivity extends Activity
     search.setHintTextColor(Ui.c.onSurfaceVariant);
     search.setTextColor(Ui.c.onSurface);
     search.setTextSize(16);
+    search.setTypeface(Ui.face(this, false));
     search.setSingleLine(true);
     search.setBackground(null);
     search.setPadding(Ui.dp(16), 0, Ui.dp(8), 0);

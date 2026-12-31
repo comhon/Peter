@@ -64,6 +64,8 @@ sh "$HERE/build_editor.sh"
 mkdir -p "$BUILD/apk-editor"
 rm -rf "$BUILD/apk-editor/lib" "$BUILD/apk-editor/assets"
 for A in $ABIS; do mkdir -p "$BUILD/apk-editor/lib/$A"; cp "$BUILD/editor-$A/libpetedit.so" "$BUILD/apk-editor/lib/$A/libpetedit.so"; done
+mkdir -p "$BUILD/apk-editor/assets/fonts"
+cp "$PORT/fonts/Roboto-Regular.ttf" "$PORT/fonts/Roboto-Medium.ttf" "$BUILD/apk-editor/assets/fonts/"
 mkdir -p "$BUILD/apk-editor/assets/runtimes/android"
 cp "$BUILD/peter-game.apk" "$BUILD/apk-editor/assets/runtimes/android/peter-game.apk"
 # the runtimes for Windows (tools/build_runtime_windows.sh) and Linux (a build of the sdl2 player): any that the folder has

@@ -68,7 +68,7 @@ final class Controls3D extends View
     stroke.setStyle(Paint.Style.STROKE);
     stroke.setStrokeWidth(Ui.dp(2));
     text.setTextAlign(Paint.Align.CENTER);
-    text.setTypeface(Typeface.DEFAULT_BOLD);
+    text.setTypeface(Ui.face(c, true));
     text.setTextSize(Ui.dp(14));
 
     btns = new Btn[]

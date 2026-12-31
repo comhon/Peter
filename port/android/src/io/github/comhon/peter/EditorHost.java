@@ -163,6 +163,7 @@ final class EditorHost
       env.put("PETER_RUNTIMES", runtimes.getAbsolutePath());
       env.put("PETER_KEY", keyFile().getAbsolutePath());
       env.put("PETER_ED_DUMP", new File(ctx.getCacheDir(), "editor.dump").getAbsolutePath());
+      env.put("PETER_ED_SKIN", Ui.isNight(ctx) ? "material" : "material-light");  // the look of the editor follows the theme of the application
       env.put("LC_ALL", editorLocale());  // the language of the editor (its menus, the names of the elements) is chosen from it
       process = pb.start();
       stdin = process.getOutputStream();

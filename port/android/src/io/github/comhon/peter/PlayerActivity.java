@@ -808,6 +808,7 @@ public class PlayerActivity extends Activity
         et.setText(initial == null ? "" : initial);
         et.setTextColor(Ui.c.onSurface);
         et.setTextSize(16);
+        et.setTypeface(Ui.face(PlayerActivity.this, false));
         et.setSingleLine(true);
         et.setPadding(Ui.dp(16), Ui.dp(12), Ui.dp(16), Ui.dp(12));
         android.graphics.drawable.GradientDrawable bg = Ui.shape(Color.TRANSPARENT, 4);
