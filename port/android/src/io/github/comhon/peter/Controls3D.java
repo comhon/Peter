@@ -7,9 +7,12 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+
+import java.util.Locale;
 
 /**
  * The controls of a 3D game, like the ones of the games for phones: a stick on the left (the arrows), the rest of the screen looks around
@@ -42,7 +45,10 @@ final class Controls3D extends View
   private boolean kUp, kDown, kLeft, kRight, kRun;
   private float stickNx, stickNy, stickLen;			// the position of the knob: -1 .. 1 of the radius
   private boolean runOn;						// the Run button is held
-  private int phase;
+  private float turnAcc;						// the part of a pixel of the turning that is not sent yet
+  private long lastTickLog, lastMoveLog;		// the record of the touches (see TouchLog): the stick every 100 ms, the moves of the fingers every 50 ms
+  /** The turning of the stick at the full push: pixels of the view of the mouse every 20 ms (about 1000 px a second). */
+  private static final float TURN_FULL = 22f;
   private final Handler handler = new Handler(Looper.getMainLooper());
   private boolean ticking;
   private final Runnable tick = new Runnable()
@@ -52,6 +58,8 @@ final class Controls3D extends View
       ticking = false;
       if (stickPointer < 0) return;
       applyStick();
+      turnStick();
+      logStick();
       ticking = true;
       handler.postDelayed(this, 20);
     }
@@ -119,13 +127,14 @@ final class Controls3D extends View
   /** Lets all keys and buttons go (the controls are hidden, the activity stops ...). */
   void release()
   {
+    log("release");
     for (Btn b : btns) if (b.down) press(b, false);
     setKeys(false, false, false, false, false);
     stickPointer = -1;
     baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
     for (int i = 0; i < looking.length; i++) looking[i] = false;
     for (Btn b : btns) b.pointer = -1;
-    runOn = false; stickNx = stickNy = stickLen = 0;
+    runOn = false; stickNx = stickNy = stickLen = 0; turnAcc = 0;
     handler.removeCallbacks(tick); ticking = false;
     invalidate();
   }
@@ -140,6 +149,7 @@ final class Controls3D extends View
   {
     if (b.down == down) return;
     b.down = down;
+    log("btn " + b.label + (down ? " down" : " up"));
     if (b.kind == RUN)
     {
       // not a key of its own: Shift is held while the stick is pushed (a Shift alone would change the camera keys)
@@ -153,11 +163,33 @@ final class Controls3D extends View
 
   private void setKeys(boolean up, boolean down, boolean left, boolean right, boolean run)
   {
-    if (up != kUp) { kUp = up; Native.windowsKey(0x26, up, true); }
-    if (down != kDown) { kDown = down; Native.windowsKey(0x28, down, true); }
-    if (left != kLeft) { kLeft = left; Native.windowsKey(0x25, left, true); }
-    if (right != kRight) { kRight = right; Native.windowsKey(0x27, right, true); }
-    if (run != kRun) { kRun = run; Native.windowsKey(0x10, run, false); }
+    if (up != kUp) { kUp = up; Native.windowsKey(0x26, up, true); log("key Up " + (up ? "down" : "up")); }
+    if (down != kDown) { kDown = down; Native.windowsKey(0x28, down, true); log("key Down " + (down ? "down" : "up")); }
+    if (left != kLeft) { kLeft = left; Native.windowsKey(0x25, left, true); log("key Left " + (left ? "down" : "up")); }
+    if (right != kRight) { kRight = right; Native.windowsKey(0x27, right, true); log("key Right " + (right ? "down" : "up")); }
+    if (run != kRun) { kRun = run; Native.windowsKey(0x10, run, false); log("key Shift " + (run ? "down" : "up")); }
+  }
+
+  /** A line of the record of the touches (when it is on): what the controls do with the fingers (the keys, the buttons, the stick, the look). */
+  private static void log(String s)
+  {
+    if (TouchLog.on) TouchLog.line("K " + s);
+  }
+
+  private void logStick()
+  {
+    if (!TouchLog.on) return;
+    long now = SystemClock.uptimeMillis();
+    if (now - lastTickLog < 100) return;
+    lastTickLog = now;
+    log(String.format(Locale.US, "stick nx=%.2f ny=%.2f look=%d up=%d down=%d shift=%d", stickNx, stickNy, lookActive() ? 1 : 0,
+      kUp ? 1 : 0, kDown ? 1 : 0, kRun ? 1 : 0));
+  }
+
+  private boolean lookActive()
+  {
+    for (boolean b : looking) if (b) return true;
+    return false;
   }
 
   private Btn hit(float x, float y)
@@ -192,31 +224,55 @@ final class Controls3D extends View
   }
 
   /**
-   * The keys that the stick gives now.  The game knows only the keys, so the turning is made analog by pressing the arrow a part of the
-   * time (4 steps of 20 ms): half way is half the speed.  While the ant runs (the Run switch is on and the stick is pushed) the turning is
-   * slower still, so that it does not swing from side to side.
+   * The keys that the stick gives now: up and down walk, Run is Shift while the ant walks.  The turning is not made of keys: see turnStick.
    */
   private void applyStick()
   {
-    phase = (phase + 1) & 3;
     boolean up = stickNy < (kUp ? -0.15f : -0.25f);
     boolean down = stickNy > (kDown ? 0.15f : 0.25f);
-    float ax = Math.abs(stickNx);
-    float duty = (ax - 0.18f) / 0.72f;
-    if (duty < 0) duty = 0;
-    if (duty > 1) duty = 1;
-    boolean moving = up || down || stickLen > 0.2f;
-    boolean run = runOn && moving;
-    if (run && duty > 0.5f) duty = 0.5f;
-    int steps = (int)Math.ceil(duty * 4 - 0.001f);			// 0 .. 4
-    boolean turn = phase < steps;
-    setKeys(up, down, turn && stickNx < 0, turn && stickNx > 0, run);
+    setKeys(up, down, false, false, runOn && (up || down));
+  }
+
+  /**
+   * The turning of the stick, every 20 ms: a movement of the mouse sideways, the same way as the finger that looks around, so that there is only one
+   * kind of turning (the arrows made it in pulses and added to the turning of the look).  While a finger looks around the stick does not turn,
+   * the look has the turning.  A push less than a fifth of the radius does nothing; the turning grows faster than the push; while running it is slower.
+   */
+  private void turnStick()
+  {
+    if (lookActive()) { turnAcc = 0; return; }
+    float t = (Math.abs(stickNx) - 0.18f) / 0.72f;
+    if (t <= 0) { turnAcc = 0; return; }
+    if (t > 1) t = 1;
+    float dx = (float)Math.pow(t, 1.5) * TURN_FULL * (stickNx < 0 ? -1 : 1);
+    if (runOn) dx *= 0.6f;
+    turnAcc += dx;
+    int whole = (int)turnAcc;
+    if (whole != 0) { turnAcc -= whole; Native.aim(whole, 0); }
+  }
+
+  private static String actionName(int act)
+  {
+    switch (act)
+    {
+    case MotionEvent.ACTION_DOWN: return "down";
+    case MotionEvent.ACTION_UP: return "up";
+    case MotionEvent.ACTION_POINTER_DOWN: return "pointer-down";
+    case MotionEvent.ACTION_POINTER_UP: return "pointer-up";
+    case MotionEvent.ACTION_CANCEL: return "cancel";
+    default: return "action" + act;
+    }
   }
 
   @Override public boolean onTouchEvent(MotionEvent e)
   {
     int act = e.getActionMasked();
     int idx = e.getActionIndex();
+    if (TouchLog.on)
+    {
+      if (act != MotionEvent.ACTION_MOVE) TouchLog.event(e, "3d-" + actionName(act));
+      else if (SystemClock.uptimeMillis() - lastMoveLog >= 50) { lastMoveLog = SystemClock.uptimeMillis(); TouchLog.event(e, "3d-move"); }
+    }
     switch (act)
     {
     case MotionEvent.ACTION_DOWN:
@@ -228,12 +284,14 @@ final class Controls3D extends View
       Btn b = hit(x, y);
       if (b != null && b.pointer < 0)
       {
+        log("finger " + id + " button " + b.label);
         b.pointer = id;
         haptic();
         press(b, true);
       }
       else if (x < getWidth() * 0.4f && y > getHeight() * 0.25f && stickPointer < 0)
       {
+        log("finger " + id + " stick");
         stickPointer = id;
         baseX = x; baseY = y;
         haptic();
@@ -241,6 +299,7 @@ final class Controls3D extends View
       }
       else
       {
+        log("finger " + id + " look");
         looking[id] = true;
         lastX[id] = x; lastY[id] = y;
       }
@@ -270,9 +329,11 @@ final class Controls3D extends View
       if (act == MotionEvent.ACTION_CANCEL) { release(); break; }
       int id = e.getPointerId(idx);
       if (id >= looking.length) break;
+      if (looking[id]) log("finger " + id + " look ends");
       looking[id] = false;
       if (id == stickPointer)
       {
+        log("finger " + id + " stick ends");
         stickPointer = -1;
         stickNx = stickNy = stickLen = 0;
         handler.removeCallbacks(tick); ticking = false;
