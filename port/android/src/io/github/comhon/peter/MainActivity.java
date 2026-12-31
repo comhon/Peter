@@ -232,11 +232,32 @@ public class MainActivity extends Activity
     setContentView(root);
   }
 
+  private int reloadSeq;
+
+  /**
+   * The list of the programs is read in the background (it walks the folders of all programs and measures them, which took a while on the screen thread when the
+   * player had just been closed); the list that is shown stays until the new one is ready.
+   */
   private void reload()
   {
-    all.clear();
-    all.addAll(lib.list());
-    filter();
+    final int seq = ++reloadSeq;
+    new Thread(new Runnable()
+    {
+      public void run()
+      {
+        final java.util.List<Library.Item> list = lib.list();
+        runOnUiThread(new Runnable()
+        {
+          public void run()
+          {
+            if (seq != reloadSeq || isFinishing() || isDestroyed()) return;
+            all.clear();
+            all.addAll(list);
+            filter();
+          }
+        });
+      }
+    }).start();
   }
 
   private void filter()
