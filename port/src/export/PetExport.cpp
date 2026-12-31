@@ -147,7 +147,9 @@ bool PetMakeApk(const std::string& templ, const Bytes& program, const std::strin
 		for (size_t i = 0; i < zip.entries.size(); i++)
 		{
 			const std::string& n = zip.entries[i].name;
-			if (n.compare(0, 11, "res/mipmap-") != 0 || n.size() < 15 || n.compare(n.size() - 15, 15, "/ic_launcher.png") != 0) continue;
+			static const char suffix[] = "/ic_launcher.png";		// (aapt2 names the folders res/mipmap-hdpi-v4 and so on)
+			const size_t sl = sizeof(suffix) - 1;
+			if (n.compare(0, 11, "res/mipmap-") != 0 || n.size() < sl || n.compare(n.size() - sl, sl, suffix) != 0) continue;
 			int size = n.find("xxxhdpi") != std::string::npos ? 192 : n.find("xxhdpi") != std::string::npos ? 144 : n.find("xhdpi") != std::string::npos ? 96 :
 					   n.find("hdpi") != std::string::npos ? 72 : 48;
 			Bytes png = ScaleIcon(icon, iw, ih, size);

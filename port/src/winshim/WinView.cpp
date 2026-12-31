@@ -610,9 +610,15 @@ void TreePaint(PetWnd* w, Tree* t)
 			}
 		}
 		// the pictures
+		bool isSel = n == t->sel;
+		if (skin && (isSel || n == t->drop) && !(t->editNode == n))
+		{
+			// the Material look: the whole row of the chosen item is a rounded patch (under the pictures and the text)
+			if (focus || n == t->drop) PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_SECCONT));
+			else if (w->style & TVS_SHOWSELALWAYS) PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_HIGH));
+		}
 		int si = StateIdx(n);
 		if (t->sl && si > 0) DrawImage(dc, t->sl, si, l.stateX, cy - t->sl->cy / 2, false);
-		bool isSel = n == t->sel;
 		if (t->il)
 		{
 			int img, simg;
@@ -631,10 +637,9 @@ void TreePaint(PetWnd* w, Tree* t)
 		{
 			if (skin)
 			{
-				// the Material look: the whole row is a rounded patch
-				if (focus || n == t->drop) { PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_SECCONT)); fg = PetSkinColor(SK_ONSECCONT); }
-				else if (w->style & TVS_SHOWSELALWAYS) PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_HIGH));
-				else hi = false;
+				// (the patch was drawn before the pictures)
+				if (focus || n == t->drop) fg = PetSkinColor(SK_ONSECCONT);
+				else if (!(w->style & TVS_SHOWSELALWAYS)) hi = false;
 			}
 			else
 			if (focus || n == t->drop) { Rect(dc, tr, PetSysColor(13)); fg = PetSysColor(14); }
