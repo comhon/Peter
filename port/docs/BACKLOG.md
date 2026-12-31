@@ -22,7 +22,7 @@ A ladder, each step an experiment with a demo program in Peter and a chapter "Ho
 better textures (mipmaps, anisotropic filter, MSAA, a texture pack that overrides the embedded textures by name) -> per pixel light, shadow maps, fog, post effects ->
 material properties (normal maps, specular; the objects of Peter must learn them) -> import of glTF/OBJ models into the editor, later skeletal animation ->
 particles, sky, terrain with levels of detail. The modern look is chosen per program; the original look stays the default.
-New HD models and textures for an existing game such as Kota would be a new game (a remake), not a mod of the old one; it needs the consent of the author.
+New HD models and textures for an existing game such as Kota would be a new game (a remake), not a mod of the old one.
 
 ## Interface and apps
 
@@ -34,6 +34,5 @@ New HD models and textures for an existing game such as Kota would be a new game
 
 ## Later, only when asked
 
-* A letter to the author of the programs (Ing. Miroslav Nemecek): after stage 2 and before Google Play or before modified copies of his programs are shared.
 * Google Play, UTF-8 (brainstorm only), the `universal` branch (brainstorm only, after everything else), Vulkan (last).
 * Tests on real devices: Windows (native and the cross-built exe), macOS, more Android versions and tablets; CI for the scripted tests.
