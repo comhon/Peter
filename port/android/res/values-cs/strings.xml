@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Peter</string>
+    <string name="app_name">Petr</string>
     <string name="search_hint">Hledat programy</string>
     <string name="empty_title">Zatím žádné programy</string>
-    <string name="empty_text">Přidejte programy vytvořené v Peterovi (soubory exe) ze svého zařízení. Zkopírují se do aplikace a poběží tady.</string>
+    <string name="empty_text">Přidejte programy vytvořené v Petrovi (soubory exe) ze svého zařízení. Zkopírují se do aplikace a poběží tady.</string>
     <string name="add_programs">Přidat programy</string>
     <string name="add">Přidat</string>
     <string name="add_files">Soubory programů</string>
@@ -67,7 +67,7 @@
     <string name="haptics_text">Krátké zavibrování při každém dotyku obrazovky</string>
     <string name="keepon">Nevypínat obrazovku</string>
     <string name="about">O aplikaci</string>
-    <string name="about_text">Peter je programovací jazyk a nástroj na tvorbu her od Miroslava Němečka. Tohle je jeho běhové prostředí přenesené na Android.</string>
+    <string name="about_text">Petr je programovací jazyk a nástroj na tvorbu her od Miroslava Němečka. Tohle je jeho běhové prostředí přenesené na Android.</string>
     <string name="source">Zdrojový kód</string>
     <string name="crash_title">Poslední spuštění skončilo chybou</string>
     <string name="crash_text">Program nebo aplikace se neočekávaně zastavily. Můžete poslat hlášení, pomůže to najít příčinu.</string>

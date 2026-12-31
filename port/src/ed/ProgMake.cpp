@@ -293,10 +293,10 @@ void ProgMakeOnMake()
 	job.name = MakeName.c_str();
 	// the title of the application in the language of the phone: when the title was not changed in the dialog, every language that the name of the program
 	// has a text in gives its own (an English phone shows "Ants", a Czech one "Mravenci"), the others show the English one
-	std::string labels;
+	std::string labels, en;			// (the job points into them: they live until the export is done)
 	if (MakeName == proposedName)
 	{
-		std::string en = ProgMainNameIn(JAZYKENG);
+		en = ProgMainNameIn(JAZYKENG);
 		if (!en.empty()) job.name = en.c_str();
 		for (size_t i = 0; i < sizeof(MakeLocales) / sizeof(MakeLocales[0]); i++)
 		{

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the name of the application as the original program (Miroslav Němeček's Peter) has it in this language: IDN_MAINFRAME of its texts -->
+<resources>
+    <string name="app_name">Piotr</string>
+</resources>
