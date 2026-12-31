@@ -282,10 +282,10 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
     LinearLayout box = new LinearLayout(this);
     box.setOrientation(LinearLayout.VERTICAL);
     final Dialog[] dd = new Dialog[1];
+    addItem(box, dd, R.drawable.ic_add, R.string.editor_import, new Runnable() { public void run() { importPrograms(); } });
     addItem(box, dd, R.drawable.ic_file, R.string.editor_save, new Runnable() { public void run() { host.command(EditorHost.CMD_SAVE); } });
     addItem(box, dd, R.drawable.ic_gamepad, R.string.editor_make, new Runnable() { public void run() { host.command(EditorHost.CMD_MAKE); } });
     addItem(box, dd, R.drawable.ic_style, R.string.editor_lessons, new Runnable() { public void run() { startActivity(new Intent(EditorActivity.this, LessonsActivity.class)); } });
-    addItem(box, dd, R.drawable.ic_add, R.string.editor_import, new Runnable() { public void run() { importPrograms(); } });
     addItem(box, dd, R.drawable.ic_search, R.string.editor_zoom_in, new Runnable() { public void run() { zoom(0.5f); } });
     addItem(box, dd, R.drawable.ic_fit, R.string.editor_zoom_out, new Runnable() { public void run() { zoom(-0.5f); } });
     addItem(box, dd, R.drawable.ic_info, R.string.editor_key, new Runnable() { public void run() { keyMenu(); } });

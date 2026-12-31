@@ -91,7 +91,7 @@
     <string name="editor_save">Uložit</string>
     <string name="editor_make">Vytvořit aplikaci, EXE nebo ELF…</string>
     <string name="editor_lessons">Lekce</string>
-    <string name="editor_import">Přidat programy</string>
+    <string name="editor_import">Přidat programy z telefonu (EXE nebo ZIP)</string>
     <string name="editor_zoom_in">Větší editor</string>
     <string name="editor_zoom_out">Menší editor</string>
     <string name="editor_key">Podpisový klíč mých aplikací</string>

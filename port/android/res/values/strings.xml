@@ -87,7 +87,7 @@
     <string name="editor_save">Save</string>
     <string name="editor_make">Make an app, EXE or ELF…</string>
     <string name="editor_lessons">Lessons</string>
-    <string name="editor_import">Import programs</string>
+    <string name="editor_import">Import programs from the phone (EXE or ZIP)</string>
     <string name="editor_zoom_in">Bigger editor</string>
     <string name="editor_zoom_out">Smaller editor</string>
     <string name="editor_key">Signing key of my apps</string>

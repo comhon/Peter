@@ -346,7 +346,10 @@ final class Ui
     hp.gravity = Gravity.CENTER_HORIZONTAL;
     hp.bottomMargin = dp(12);
     box.addView(handle, hp);
-    box.addView(content, new LinearLayout.LayoutParams(-1, -2));
+    // a long list must scroll: on a phone in landscape it is taller than the screen (the items at the end, as Import in the menu of the editor, were cut off)
+    android.widget.ScrollView scroll = new android.widget.ScrollView(a);
+    scroll.addView(content, new FrameLayout.LayoutParams(-1, -2));
+    box.addView(scroll, new LinearLayout.LayoutParams(-1, -2));
     d.setContentView(box);
     Window w = d.getWindow();
     w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
