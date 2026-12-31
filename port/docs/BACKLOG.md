@@ -26,7 +26,8 @@ New HD models and textures for an existing game such as Kota would be a new game
 
 ## Interface and apps
 
-* UI redesign stage 2 (adaptive layout of the phone, portrait and rotation, soft keyboard, visible Import button, open-with for EXE) and stage 3 (dialogs, 0.6.0): waiting for the owner's go-ahead.
+* **Next (agreed 31 Dec, to start Monday 4 Jan after the weekly limit resets):** UI redesign stage 2 (adaptive layout for phones and tablets, portrait and rotation, soft keyboard, visible Import button, open-with for EXE). It comes before the hardware renderer, because Kota is playable now. Test first on a Nexus 7 (the lessons and the editor on 32-bit ARM included).
+* UI redesign stage 3 (dialogs, 0.6.0): waiting for the owner's go-ahead.
 * Lessons in the desktop editor (they are Android-only now): one portable lesson module in the editor.
 * Hybrid native dialogs (system dialogs instead of the dialogs of the program): undecided.
 * Scaling of a small program: the stretched mode was taken out (it flashed and looked bad); find out why it flashed if it is wanted again.
