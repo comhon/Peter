@@ -69,6 +69,10 @@ final class Controls3D extends View
   // the look
   private final float[] lastX = new float[16], lastY = new float[16];
   private final boolean[] looking = new boolean[16];
+  // the finger on Fire: a tap is a shot, and a finger that moves away from the place of the touch aims (the button stays pressed), so that shooting does not block the look
+  private final float[] fireX0 = new float[16], fireY0 = new float[16];
+  private final boolean[] fireDrag = new boolean[16];
+  private final float fireSlop = Ui.dp(8);
 
   Controls3D(Context c)
   {
@@ -133,7 +137,7 @@ final class Controls3D extends View
     setKeys(false, false, false, false, false);
     stickPointer = -1;
     baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
-    for (int i = 0; i < looking.length; i++) looking[i] = false;
+    for (int i = 0; i < looking.length; i++) { looking[i] = false; fireDrag[i] = false; }
     for (Btn b : btns) b.pointer = -1;
     runOn = false; stickNx = stickNy = stickLen = 0; turnAcc = 0;
     handler.removeCallbacks(tick); ticking = false;
@@ -213,6 +217,29 @@ final class Controls3D extends View
   private boolean lookActive()
   {
     for (boolean b : looking) if (b) return true;
+    for (boolean b : fireDrag) if (b) return true;
+    return false;
+  }
+
+  /** The finger that holds Fire moved: after the slop it turns the view like the look does (from the place where it left the slop). */
+  private void dragFire(int id, float x, float y)
+  {
+    if (!fireDrag[id])
+    {
+      if (Math.hypot(x - fireX0[id], y - fireY0[id]) < fireSlop) return;
+      fireDrag[id] = true;
+      lastX[id] = x; lastY[id] = y;
+      log("finger " + id + " fire drags");
+      return;
+    }
+    float dx = x - lastX[id], dy = y - lastY[id];
+    lastX[id] = x; lastY[id] = y;
+    if (dx != 0 || dy != 0) Native.aim(dx, dy);
+  }
+
+  private boolean holdsFire(int id)
+  {
+    for (Btn b : btns) if (b.pointer == id && b.kind == MOUSE_L) return true;
     return false;
   }
 
@@ -317,6 +344,7 @@ final class Controls3D extends View
       {
         log("finger " + id + " button " + b.label);
         b.pointer = id;
+        fireX0[id] = x; fireY0[id] = y; fireDrag[id] = false;
         haptic();
         press(b, true);
       }
@@ -344,6 +372,7 @@ final class Controls3D extends View
         if (id >= looking.length) continue;
         float x = e.getX(i), y = e.getY(i);
         if (id == stickPointer) stickMove(x, y);
+        else if (holdsFire(id)) dragFire(id, x, y);
         else if (looking[id])
         {
           float dx = x - lastX[id], dy = y - lastY[id];
@@ -371,6 +400,8 @@ final class Controls3D extends View
         setKeys(false, false, false, false, false);
         baseX = homeX; baseY = homeY; knobX = baseX; knobY = baseY;
       }
+      if (fireDrag[id]) log("finger " + id + " fire drag ends");
+      fireDrag[id] = false;
       for (Btn b : btns) if (b.pointer == id) { b.pointer = -1; press(b, false); }
       invalidate();
       break;
