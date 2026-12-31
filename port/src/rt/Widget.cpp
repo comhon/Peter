@@ -54,6 +54,14 @@ namespace
 
 	int FocusId = -1;
 
+	// the mark of the focus of a button, a switch or a radio: on a touch screen the finger does not need it (it only draws the eye to the last control that
+	// was touched), so it appears there only when a key is pressed (a keyboard, a pad); on a computer it is always there
+#ifdef __ANDROID__
+	bool FocusRing = false;
+#else
+	bool FocusRing = true;
+#endif
+
 	// ---------------------------------------------------------------------------------------------------------------
 	// drawing primitives (the canvas is the display of the program)
 
@@ -649,7 +657,7 @@ namespace
 			DrawLabel(item, tx, ty, s, Rgb(item->FontCol), item->Disable);
 		}
 		SetClip(0, 0, CW, CH);
-		if (FocusId == IndexOf(item) && !item->Disable) Dotted(x + 4, y + 4, w - 8, h - 8, 0);
+		if (FocusRing && FocusId == IndexOf(item) && !item->Disable) Dotted(x + 4, y + 4, w - 8, h - 8, 0);
 	}
 
 	void DrawCheck(WINITEM* item, int x, int y)
@@ -700,7 +708,7 @@ namespace
 		int th = FontH(item), ty = y + (h - th) / 2;
 		DrawLabel(item, x + bs + 5, ty, s, ColText(item), item->Disable);
 		SetClip(0, 0, CW, CH);
-		if (FocusId == IndexOf(item) && !item->Disable) Dotted(x + bs + 3, y + 1, LabelW(item, s) + 4, h - 2, 0);
+		if (FocusRing && FocusId == IndexOf(item) && !item->Disable) Dotted(x + bs + 3, y + 1, LabelW(item, s) + 4, h - 2, 0);
 	}
 
 	void DrawStatic(WINITEM* item, int x, int y)
@@ -1589,6 +1597,9 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 		FocusId = id;
 		OnWidgetFocus(id);
 	}
+#ifdef __ANDROID__
+	FocusRing = false;			// a touch: no mark of the focus until a key is pressed
+#endif
 
 	switch (item->Typ)
 	{
@@ -1710,6 +1721,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 bool WidgetKey(int vk, bool down)
 {
 	if (!down || FocusId < 0 || Win.IsNotValid(FocusId)) return false;
+	FocusRing = true;
 	WINITEM* item = &Win[FocusId];
 	Ctl* c = C(item);
 	if (!c || !Active(item)) return false;

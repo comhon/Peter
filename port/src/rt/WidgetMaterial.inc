@@ -80,7 +80,7 @@ void MButton(WINITEM* item, int x, int y, bool def)
 		DrawLabel(item, x + (w - LabelW(item, s)) / 2, y + (h - FontH(item)) / 2, s, fg, false);
 	}
 	SetClip(0, 0, CW, CH);
-	if (FocusId == IndexOf(item) && !dis) ShapeFill(x - 1, y - 1, w + 2, h + 2, r + 1, 2.0f, def ? TH.onSurface : TH.primary);
+	if (FocusRing && FocusId == IndexOf(item) && !dis) ShapeFill(x - 1, y - 1, w + 2, h + 2, r + 1, 2.0f, def ? TH.onSurface : TH.primary);
 }
 
 // a check box (a rounded square), a radio button (a circle) or a switch
@@ -145,7 +145,7 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 	const char* s = item->Text;
 	DrawLabel(item, tx, y + (h - FontH(item)) / 2, s, dis ? Dim(TH.onSurface) : ColText(item), false);
 	SetClip(0, 0, CW, CH);
-	if (FocusId == IndexOf(item) && !dis)
+	if (FocusRing && FocusId == IndexOf(item) && !dis)
 	{
 		int fw = tx - x + LabelW(item, s) + 6;
 		ShapeFill(x, y, fw > w ? w : fw, h, 6, 2.0f, TH.primary);
