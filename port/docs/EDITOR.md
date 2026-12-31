@@ -156,14 +156,14 @@ appends the compressed program. The port keeps that and adds two more targets. T
 
     petmake exe|elf|apk PROGRAM.exe -o OUT [--runtimes DIR] [--name TITLE] [--package ID] [--key FILE]
     petmake key FILE [AUTHOR]          # makes the key of the author for APKs
-    petmake sign in.apk out.apk KEY    # signs an APK (v1 + v2 + v3)
+    petmake sign in.apk out.apk KEY    # signs an APK (v1 JAR + v2 scheme)
     petmake extract PROGRAM.exe OUT    # the data of the program alone
 
 | Target | Runtime inside | Program | Notes |
 |--------|----------------|---------|-------|
 | Windows EXE | `runtimes/windows-x86/peter.exe` (+ `SDL2.dll` next to it) | appended to the exe: data + length + `PetPrg\1\2` | |
 | Linux ELF | `runtimes/linux-x86_64/peter` | appended the same way, read back from `/proc/self/exe` | |
-| Android APK | template `runtimes/android/peter-game.apk` | an asset of the APK | the library changes the package name and the label, puts the icon in, and signs (v1+v2+v3) with the user's key |
+| Android APK | template `runtimes/android/peter-game.apk` | an asset of the APK | the library changes the package name and the label, puts the icon in, and signs (v1 + v2 scheme; checked with apksigner, it verifies) with the user's key |
 
 The runtime finds its program at the end of its own file (EXE, ELF) or in the assets (APK). **Keys:** the key is made by the editor the first time (a text file
 `PeterApkKey 1 ...`), kept in the private folder of the user (`~/.peter/android.key`, on Android in the private files of the app) and never

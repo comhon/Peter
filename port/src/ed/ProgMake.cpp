@@ -83,7 +83,12 @@ static std::string ExportFolder()
 #endif
 	size_t s = p.find_last_of("/\\");
 	if (s == std::string::npos) return std::string("Export") + sep;
-	return p.substr(0, s + 1) + "Export" + sep;
+	std::string r = p.substr(0, s + 1) + "Export" + sep;
+#ifndef _WIN32
+	// the path of the programs is made by the original code with the Windows separator after the folder of the editor
+	for (size_t i = 0; i < r.size(); i++) if (r[i] == '\\') r[i] = '/';
+#endif
+	return r;
 }
 
 static std::string DefaultFile(int target)
