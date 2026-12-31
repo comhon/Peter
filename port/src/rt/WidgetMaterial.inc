@@ -47,6 +47,20 @@ void Ripple(Ctl* c, int x, int y, int w, int h, float r, DWORD color)
 		}
 }
 
+// the corners of a control are over the background of a window (the colour of the theme), not over a picture or a panel of the program
+bool OnPlainBack(int x, int y, int w, int h)
+{
+	int xs[2] = { x + 1, x + w - 2 }, ys[2] = { y + 1, y + h - 2 };
+	for (int i = 0; i < 2; i++)
+		for (int j = 0; j < 2; j++)
+		{
+			if (xs[i] < 0 || xs[i] >= CW || ys[j] < 0 || ys[j] >= CH) continue;
+			DWORD p = CV[(size_t)ys[j] * CW + xs[i]] & 0xffffff;
+			if (p != TH.surface && p != TH.container && p != TH.containerHigh && p != TH.containerHighest) return false;
+		}
+	return true;
+}
+
 // a button: Start (the default button) is filled, the others are tonal, a toggle button is outlined until it is on
 void MButton(WINITEM* item, int x, int y, bool def)
 {
@@ -67,6 +81,7 @@ void MButton(WINITEM* item, int x, int y, bool def)
 	DWORD own = Rgb(item->FontCol);
 	if (own != 0 && !dis) fg = own;
 	float r = (float)RadiusFor(h);
+	if (!OnPlainBack(x, y, w, h)) r = 3.0f;		// over a picture of the program (a menu on a scene): a pill would show the corners of the rectangle behind it
 	if (!none) ShapeFill(x, y, w, h, r, 0, fillc);
 	else if (down) ShapeFill(x, y, w, h, (w < h ? w : h) * 0.5f, 0, StateLayer(TH.surface, TH.onSurface));
 	if (outline) ShapeFill(x, y, w, h, r, 1.0f, dis ? MixCol(TH.surface, TH.onSurface, 31) : TH.outline);
