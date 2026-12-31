@@ -75,6 +75,12 @@
     <string name="crash_dismiss">Zavřít</string>
     <string name="hint_controls3d">3D ovládání: páčka chodí, tažení prstem se rozhlíží, Fire střílí. Změna ikonou ovladače v nabídce.</string>
     <string name="screen_fit">Obraz zachová tvar programu</string>
+    <string name="editor_section">Editor</string>
+    <string name="editor_icons">Ikony editoru</string>
+    <string name="icons_mono">Material, jednobarevné</string>
+    <string name="icons_colour">Material, barevné</string>
+    <string name="icons_classic">Původní (pixelart Petra)</string>
+    <string name="editor_icons_restart">Ikony se změní po dalším spuštění editoru.</string>
     <string name="skin">Okna programů</string>
     <string name="skin_auto">Automaticky (Material 3)</string>
     <string name="skin_classic">Klasický (jako ve Windows)</string>

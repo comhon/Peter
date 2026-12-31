@@ -116,6 +116,7 @@ double click opens the item instead), and F2 renames too.
 | `PETER_RUNTIMES` | the folder of the runtimes for Make a program (default `runtimes` next to the program) |
 | `PETER_KEY` | the key file of the author for APKs (default `~/.peter/android.key`) |
 | `PETER_ED_SKIN` | the look of the windows of the shim: `material` (dark, the default), `material-light`, `classic` (the old Windows look). The metrics are the same in all of them (the scripted lessons and tests click at the same places); the app sets it from its theme |
+| `PETER_ED_ICONS` | the icons of the tool bar in the Material look: `mono` (one colour, the default), `material` (coloured), `classic` (the original pixel pictures of Peter). The Material icons are vectors drawn at any size (`src/winshim/WinIcons.cpp`, data `WinIconData.inc` made by `tools/genicons.py` from the glyphs of Material Icons, Apache-2.0, see `fonts/LICENSE-MaterialIcons.txt`); the pictures of the elements, the painting tools and the flags stay as they were drawn. The Android app sets it from Settings, Editor, Icons of the editor |
 | `libpetedit --make-key FILE [NAME]` | not a variable: makes a new key of the author (what the settings of the Android app use) and ends |
 | `HOME`, `TMPDIR` | where the editor keeps its settings, programs (`Program/`) and temporary files |
 

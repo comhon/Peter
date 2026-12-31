@@ -1,5 +1,6 @@
 // The toolbar, the status bar and the tooltips of the Windows API.
 #include "WinCtlBase.h"
+#include "WinIcons.h"
 #include <string.h>
 #include <algorithm>
 
@@ -175,6 +176,16 @@ LRESULT CALLBACK ToolbarProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 			bool enabled = (b.state & TBSTATE_ENABLED) != 0;
 			bool checked = (b.state & TBSTATE_CHECKED) != 0;
 			bool down = (t->pressed == (int)i && t->inside && enabled);
+			bool vec = skin && b.bitmap >= 0 && PetIconHas(b.bitmap);			// a vector icon (the Material set) instead of the pixel picture
+			if (vec)
+			{
+				// the vector icon has no tile: a pressed button and a button that is on have a patch of their own
+				int tw = r.right - r.left, th = r.bottom - r.top;
+				if (checked) PetRoundFill(dc, r.left + 1, r.top + 1, tw - 2, th - 2, 8, PetSkinColor(SK_SECCONT));
+				if (down) PetRoundFill(dc, r.left + 1, r.top + 1, tw - 2, th - 2, 8, PetSkinColor(SK_HIGHEST));
+				PetIconDraw(dc, b.bitmap, x + (t->bw - 18) / 2, 2 + (t->bh - 18) / 2, 18, enabled ? 255 : 90);
+				continue;
+			}
 			if (skin)
 			{
 				// the pictures are drawn for a light face: a light tile (rounded) under each of them; a pressed button is darker, a button that is on has a ring

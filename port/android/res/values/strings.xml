@@ -71,6 +71,12 @@
     <string name="crash_dismiss">Dismiss</string>
     <string name="hint_controls3d">3D controls: the stick walks, dragging looks around, Fire shoots. The gamepad icon in the menu changes them.</string>
     <string name="screen_fit">The picture keeps the shape of the program</string>
+    <string name="editor_section">Editor</string>
+    <string name="editor_icons">Icons of the editor</string>
+    <string name="icons_mono">Material, one colour</string>
+    <string name="icons_colour">Material, in colours</string>
+    <string name="icons_classic">Original (pixel pictures of Peter)</string>
+    <string name="editor_icons_restart">The icons change when the editor starts again.</string>
     <string name="skin">Windows of programs</string>
     <string name="skin_auto">Automatic (Material 3)</string>
     <string name="skin_classic">Classic (as in Windows)</string>

@@ -40,6 +40,10 @@ final class Prefs
   static int skin(Context c) { return p(c).getInt("skin", 0); }
   static void setSkin(Context c, int v) { p(c).edit().putInt("skin", v).apply(); }
 
+  /** The icons of the editor: 0 = Material in one colour (the default), 1 = Material in colours, 2 = the original pixel pictures of Peter. */
+  static int editorIcons(Context c) { return p(c).getInt("editor_icons", 0); }
+  static void setEditorIcons(Context c, int v) { p(c).edit().putInt("editor_icons", v).apply(); }
+
   /** Check boxes of the Material look are drawn as switches. */
   static boolean switches(Context c) { return p(c).getBoolean("switches", true); }
   static void setSwitches(Context c, boolean v) { p(c).edit().putBoolean("switches", v).apply(); }

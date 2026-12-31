@@ -159,6 +159,23 @@ public class SettingsActivity extends Activity
       public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setKeepOn(SettingsActivity.this, on); }
     });
 
+    section(getString(R.string.editor_section));
+    row(getString(R.string.editor_icons), editorIconsName(Prefs.editorIcons(this)), new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        choose(getString(R.string.editor_icons), new String[] { getString(R.string.icons_mono), getString(R.string.icons_colour), getString(R.string.icons_classic) },
+          Prefs.editorIcons(SettingsActivity.this), new Choice()
+          {
+            public void picked(int i)
+            {
+              Prefs.setEditorIcons(SettingsActivity.this, i);
+              Toast.makeText(SettingsActivity.this, R.string.editor_icons_restart, Toast.LENGTH_LONG).show();
+              fill();
+            }
+          });
+      }
+    });
     keySection();
 
     section(getString(R.string.about));
@@ -263,6 +280,7 @@ public class SettingsActivity extends Activity
 
   private String themeName(int t) { return getString(t == 1 ? R.string.theme_light : t == 2 ? R.string.theme_dark : R.string.theme_system); }
 
+  private String editorIconsName(int s) { return getString(s == 1 ? R.string.icons_colour : s == 2 ? R.string.icons_classic : R.string.icons_mono); }
   private String skinName(int s) { return getString(s == 1 ? R.string.skin_classic : s == 2 ? R.string.skin_material : R.string.skin_auto); }
 
   private String orientationName(int o) { return getString(o == 1 ? R.string.orientation_land : o == 2 ? R.string.orientation_port : R.string.orientation_auto); }
