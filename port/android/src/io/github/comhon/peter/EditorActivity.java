@@ -40,7 +40,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
   private EditorHost host;
   private EditorView view;
   private TextView titleView;
-  private boolean keyboardWanted, keyboardOn;
+  private boolean keyboardWanted;
   private LinearLayout content;
   private LessonPanel panel;
   private View lessonButton;
@@ -174,18 +174,33 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
 
   @Override public void keyboard(boolean wanted)
   {
+    // the editor asks for the keyboard when a field of text gets the focus and lets it go when it is not needed.  What the keyboard really does is not
+    // remembered: the user can hide it with the button of the system, and a remembered state then did the opposite of the request (the keyboard stayed
+    // hidden when a dialog asked for it and came back when it did not).  Showing and hiding the keyboard is repeatable, so every request is carried out.
     keyboardWanted = wanted;
-    if (wanted != keyboardOn) toggleKeyboard();
+    setKeyboard(wanted);
   }
 
-  private void toggleKeyboard()
+  /** Is the keyboard of the screen shown now (it takes a part of the window)? */
+  private boolean keyboardVisible()
+  {
+    View d = getWindow().getDecorView();
+    android.graphics.Rect r = new android.graphics.Rect();
+    d.getWindowVisibleDisplayFrame(r);
+    int full = d.getRootView().getHeight();
+    return full > 0 && full - r.bottom > full * 15 / 100;
+  }
+
+  private void setKeyboard(boolean show)
   {
     InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-    if (imm == null) return;
-    if (keyboardOn) imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-    else { view.requestFocus(); imm.showSoftInput(view, InputMethodManager.SHOW_FORCED); }
-    keyboardOn = !keyboardOn;
+    if (imm == null || view == null) return;
+    if (show) { view.requestFocus(); imm.showSoftInput(view, 0); }
+    else imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
   }
+
+  /** The button of the app bar: shows the keyboard when it is hidden and hides it when it is shown (whatever the editor asked for before). */
+  private void toggleKeyboard() { setKeyboard(!keyboardVisible()); }
 
   // ---- the lesson ----
 

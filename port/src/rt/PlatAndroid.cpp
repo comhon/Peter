@@ -21,6 +21,7 @@
 #include <ucontext.h>
 #include <errno.h>
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 #include <string.h>
 #include <string>
@@ -382,6 +383,17 @@ namespace
 		}
 	}
 
+	// the record of the touches (TouchLog.java writes the same file): the time is the one of SystemClock.uptimeMillis
+	FILE* TouchLogFile = NULL;
+	void TouchLogText(const char* text)
+	{
+		if (!TouchLogFile) return;
+		struct timespec ts;
+		clock_gettime(CLOCK_MONOTONIC, &ts);
+		fprintf(TouchLogFile, "%lld N %s\n", (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000, text);
+		fflush(TouchLogFile);
+	}
+
 	void MouseEvent(int x, int y, int what)
 	{
 		MPosX = x; MPosY = y;
@@ -397,6 +409,12 @@ namespace
 		if (x >= WinW) x = WinW - 1;
 		if (y >= WinH) y = WinH - 1;
 		__int64 now = PlatClockNs();
+		if (PlatTouchTrace && kind != 1)
+		{
+			char t[100];
+			snprintf(t, sizeof(t), "touch %s view=%.0f,%.0f program=%d,%d button=%d", kind == 0 ? "down" : "up", fx, fy, x, y, button);
+			PlatTouchTrace(t);
+		}
 		if (kind == 0)											// down
 		{
 			bool dbl = (button == LastUpBtn) && (now - LastUpNs < 400000000LL) && (abs(x - LastUpX) < 24) && (abs(y - LastUpY) < 24);
@@ -1283,6 +1301,16 @@ extern "C"
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_touch(JNIEnv*, jclass, jint kind, jfloat x, jfloat y, jint button)
 	{
 		Post(EV_TOUCH, kind, (int)(x * 16), (int)(y * 16), button);
+	}
+
+	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_touchLog(JNIEnv* env, jclass, jstring path)
+	{
+		if (TouchLogFile) { PlatTouchTrace = NULL; fclose(TouchLogFile); TouchLogFile = NULL; }
+		if (!path) return;
+		const char* p = env->GetStringUTFChars(path, NULL);
+		TouchLogFile = fopen(p, "a");
+		env->ReleaseStringUTFChars(path, p);
+		if (TouchLogFile) PlatTouchTrace = TouchLogText;
 	}
 
 	JNIEXPORT void JNICALL Java_io_github_comhon_peter_Native_androidKey(JNIEnv*, jclass, jint keyCode, jboolean down)

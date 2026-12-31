@@ -22,6 +22,8 @@ final class Native
   static native void skin(int skin, int[] colors);
   /** kind 0 down, 1 move, 2 up; the position in the view; button 1 = left, 2 = right. */
   static native void touch(int kind, float x, float y, int button);
+  /** Turns on the record of the touches that the runtime makes (the file that TouchLog writes as well), null turns it off. */
+  static native void touchLog(String path);
   /** The finger moves the pointer by (dx, dy) pixels of the view (the aiming of the controls of a 3D game). */
   static native void aim(float dx, float dy);
   /** A button of the mouse from the screen: 1 = left, 2 = right. */

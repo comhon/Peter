@@ -143,4 +143,8 @@
     <string name="key_make_failed">The key could not be made</string>
     <string name="key_not_a_key">This file is not a key of Peter</string>
     <string name="key_author">Peter author</string>
+    <string name="touchlog">Record touches (diagnostics)</string>
+    <string name="touchlog_text">Writes every touch of the screen of a running program into a text file, so that a touch that does not work can be examined. Turn it off when you do not need it.</string>
+    <string name="touchlog_send">Send the record of touches</string>
+    <string name="touchlog_send_text">The text file, %1$d KB</string>
 </resources>

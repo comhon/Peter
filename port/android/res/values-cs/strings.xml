@@ -147,4 +147,8 @@
     <string name="key_make_failed">Klíč se nepodařilo vytvořit</string>
     <string name="key_not_a_key">Tento soubor není klíč Petra</string>
     <string name="key_author">Autor Petra</string>
+    <string name="touchlog">Záznam dotyků (diagnostika)</string>
+    <string name="touchlog_text">Zapisuje každý dotyk obrazovky běžícího programu do textového souboru, aby se dalo zjistit, proč dotyk nefunguje. Když ho nepotřebuješ, vypni ho.</string>
+    <string name="touchlog_send">Odeslat záznam dotyků</string>
+    <string name="touchlog_send_text">Textový soubor, %1$d KB</string>
 </resources>

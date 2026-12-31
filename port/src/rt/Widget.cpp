@@ -11,6 +11,8 @@ void PlatFontMaterial(bool on);		// PlatFont.cpp: Roboto for the sans serif face
 #include <string.h>
 #include <math.h>
 #include <stdlib.h>
+#include <stdio.h>
+#include <stdarg.h>
 
 extern void* MainFrame;			// the main window (not a control)
 
@@ -1452,6 +1454,19 @@ namespace
 	int CapturedId = -1;
 }
 
+void (*PlatTouchTrace)(const char* text) = NULL;
+
+static void TouchTrace(const char* fmt, ...)
+{
+	if (!PlatTouchTrace) return;
+	char b[240];
+	va_list a;
+	va_start(a, fmt);
+	vsnprintf(b, sizeof(b), fmt, a);
+	va_end(a);
+	PlatTouchTrace(b);
+}
+
 bool WidgetMouse(int mx, int my, int buttons, int what)
 {
 	if (Win.Num() <= 1) return false;
@@ -1469,6 +1484,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 		{
 			CapturedId = -1;
 			bool inside = InsideItem(item, mx, my);
+			TouchTrace("release x=%d y=%d control=%d type=%d inside=%d pressed=%d", mx, my, id, (int)item->Typ, (int)inside, (int)c->Pressed);
 			if (c->Pressed)
 			{
 				c->Pressed = false;
@@ -1481,7 +1497,12 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 		switch (item->Typ)
 		{
 		case WINITEM_BUTTON: case WINITEM_DEFBUTTON: case WINITEM_BUTTONICON: case WINITEM_BUTTONCHECK2:
-			c->Pressed = InsideItem(item, mx, my); break;
+		{
+			bool was = c->Pressed;
+			c->Pressed = InsideItem(item, mx, my);
+			if (was != c->Pressed) TouchTrace("move x=%d y=%d control=%d pressed=%d", mx, my, id, (int)c->Pressed);
+			break;
+		}
 		case WINITEM_HSCROLLBAR: ScrollTrack(item, id, false, mx, my, 1); break;
 		case WINITEM_VSCROLLBAR: ScrollTrack(item, id, true, mx, my, 1); break;
 		case WINITEM_HTRACKBAR: case WINITEM_VTRACKBAR:
@@ -1529,6 +1550,16 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 
 	int id;
 	WINITEM* item = Hit(mx, my, &id);
+	if (PlatTouchTrace)
+	{
+		if (item)
+		{
+			int ax, ay;
+			Absolute(item, &ax, &ay);
+			TouchTrace("press x=%d y=%d control=%d type=%d rect=%d,%d,%d,%d active=%d focus=%d", mx, my, id, (int)item->Typ, ax, ay, (int)item->Width, (int)item->Height, (int)Active(item), FocusId);
+		}
+		else TouchTrace("press x=%d y=%d no control (dialog=%d)", mx, my, DialogParent);
+	}
 	if (!item)
 	{
 		if (DialogParent != 0 && Win.IsValid(DialogParent))

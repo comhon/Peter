@@ -4,6 +4,7 @@
 #include <string.h>
 #include "../export/PetExportC.h"
 #include <string>
+#include <vector>
 
 #ifdef __linux__
 extern "C" void PetShellShare(const char* path);			// the shim: the application around the editor (Android) hands the file over
@@ -72,6 +73,7 @@ static std::string	MakeKey;					// the file with the key
 static int			MakeAvail = 7;				// the targets that have a runtime
 static BOOL			MakeFileEdited = FALSE;		// the user changed the name of the file
 static BOOL			MakeSetting = FALSE;		// the dialog sets the fields itself
+static std::string	MakeFileProposed;			// the file that the dialog proposed last
 
 // the name of a file without the path and without the extension
 static std::string BaseName(const std::string& file)
@@ -111,17 +113,47 @@ static std::string DefaultFile(int target)
 	return ExportFolder() + n + ext[target];
 }
 
+// the fields of the dialog have the code page of the editor (its language), the name, the package and the paths of this file are UTF-8 (the application and
+// the file system): the texts are converted at the border (without it a letter with an accent was shown as two wrong letters)
+static std::string Utf8ToDialog(const std::string& u)
+{
+	if (u.empty()) return u;
+	std::vector<WCHAR> w(u.size() + 1);
+	int n = ::MultiByteToWideChar(65001, 0, u.c_str(), (int)u.size(), &w[0], (int)w.size());
+	if (n <= 0) return std::string();
+	std::vector<char> b((size_t)n * 4 + 1);
+	int m = ::WideCharToMultiByte(0, 0, &w[0], n, &b[0], (int)b.size() - 1, NULL, NULL);
+	return std::string(&b[0], m > 0 ? (size_t)m : 0);
+}
+
+static std::string DialogToUtf8(const std::string& a)
+{
+	if (a.empty()) return a;
+	std::vector<WCHAR> w(a.size() + 1);
+	int n = ::MultiByteToWideChar(0, 0, a.c_str(), (int)a.size(), &w[0], (int)w.size());
+	if (n <= 0) return std::string();
+	std::vector<char> b((size_t)n * 4 + 1);
+	int m = ::WideCharToMultiByte(65001, 0, &w[0], n, &b[0], (int)b.size() - 1, NULL, NULL);
+	return std::string(&b[0], m > 0 ? (size_t)m : 0);
+}
+
+// the text of a field that was not changed by the user keeps the original (characters that the code page of the dialog does not have were shown as ?)
+static std::string Unchanged(const std::string& shown, const std::string& original)
+{
+	return (shown == DialogToUtf8(Utf8ToDialog(original))) ? original : shown;
+}
+
 static std::string ItemText(HWND wnd, int id)
 {
 	char buf[2048];
 	buf[0] = 0;
 	::GetWindowText(::GetDlgItem(wnd, id), buf, sizeof(buf) - 1);
-	return buf;
+	return DialogToUtf8(buf);
 }
 
 static void SetItem(HWND wnd, int id, const std::string& text)
 {
-	::SetWindowText(::GetDlgItem(wnd, id), text.c_str());
+	::SetWindowText(::GetDlgItem(wnd, id), Utf8ToDialog(text).c_str());
 }
 
 static void SetItemId(HWND wnd, int id, int textid)
@@ -144,7 +176,7 @@ static void MakeUpdate(HWND wnd)
 	::EnableWindow(::GetDlgItem(wnd, IDC_MP_PKG), apk);
 	::EnableWindow(::GetDlgItem(wnd, IDC_MP_KEY), apk);
 
-	if (!MakeFileEdited) SetItem(wnd, IDC_MP_FILE, DefaultFile(target));
+	if (!MakeFileEdited) { MakeFileProposed = DefaultFile(target); SetItem(wnd, IDC_MP_FILE, MakeFileProposed); }
 
 	CText info = MakeText((target == MK_APK) ? IDN_MAKE_INFOAPK : ((target == MK_EXE) ? IDN_MAKE_INFOEXE : IDN_MAKE_INFOELF));
 	if (!(MakeAvail & (1 << ((target == MK_ELF) ? 0 : ((target == MK_EXE) ? 1 : 2)))))
@@ -212,9 +244,9 @@ static LRESULT CALLBACK MakeProc(HWND wnd, UINT msg, WPARAM wParam, LPARAM lPara
 			break;
 
 		case IDOK:
-			MakeName = ItemText(wnd, IDC_MP_NAME);
+			MakeName = Unchanged(ItemText(wnd, IDC_MP_NAME), MakeName);
 			MakePackage = ItemText(wnd, IDC_MP_PKG);
-			MakeFile = ItemText(wnd, IDC_MP_FILE);
+			MakeFile = Unchanged(ItemText(wnd, IDC_MP_FILE), MakeFileProposed);
 			MakeKey = ItemText(wnd, IDC_MP_KEY);
 			MakeUpdate(wnd);
 			::EndDialog(wnd, IDOK);

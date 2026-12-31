@@ -55,6 +55,10 @@ final class Prefs
   static boolean haptics(Context c) { return p(c).getBoolean("haptics", true); }
   static void setHaptics(Context c, boolean v) { p(c).edit().putBoolean("haptics", v).apply(); }
 
+  /** The record of the touches for the diagnosis of a touch that does not work (TouchLog). */
+  static boolean touchLog(Context c) { return p(c).getBoolean("touchlog", false); }
+  static void setTouchLog(Context c, boolean v) { p(c).edit().putBoolean("touchlog", v).apply(); }
+
   static boolean keepOn(Context c) { return p(c).getBoolean("keepon", true); }
   static void setKeepOn(Context c, boolean v) { p(c).edit().putBoolean("keepon", v).apply(); }
 

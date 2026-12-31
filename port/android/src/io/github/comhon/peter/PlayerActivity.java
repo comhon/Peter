@@ -123,7 +123,7 @@ public class PlayerActivity extends Activity
   private class PeterSurface extends TextureView implements TextureView.SurfaceTextureListener
   {
     private Surface surf;
-    private int button = 0;
+    private int button = 0, activeId = -1;
     private float downX, downY;
     private long downTime;
     private boolean moved;
@@ -164,15 +164,22 @@ public class PlayerActivity extends Activity
 
     @Override public boolean onTouchEvent(MotionEvent e)
     {
+      // One finger moves the pointer of the program.  A finger that only taps stays where it began (a finger moves a little when it touches and lifts, and
+      // a control under the pointer would be left, so that it did not take the touch), and only a finger that went farther than the slop drags.  When
+      // another finger comes while the first one rests on the screen (the hand that holds the phone), the new finger is the one that counts.
+      float slop = 10 * Ui.density;
       switch (e.getActionMasked())
       {
       case MotionEvent.ACTION_DOWN:
+        TouchLog.event(e, "down");
+        activeId = e.getPointerId(0);
         button = rightMode ? 2 : 1;
         downX = e.getX(); downY = e.getY(); downTime = e.getEventTime(); moved = false;
         if (Prefs.haptics(getContext())) performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
-        Native.touch(0, e.getX(), e.getY(), button);
+        Native.touch(0, downX, downY, button);
         break;
       case MotionEvent.ACTION_POINTER_DOWN:
+        TouchLog.event(e, "pointer-down");
         // a second finger soon after the first, which has not moved, is the right button
         if (e.getPointerCount() == 2 && button == 1 && !moved && e.getEventTime() - downTime < 400)
         {
@@ -180,19 +187,53 @@ public class PlayerActivity extends Activity
           button = 2;
           Native.touch(0, downX, downY, 2);
         }
+        else if (button != 0)
+        {
+          // what the resting finger did is cancelled (a release outside of everything), and the new finger begins
+          int i = e.getActionIndex();
+          Native.touch(2, -1, -1, button);
+          activeId = e.getPointerId(i);
+          button = rightMode ? 2 : 1;
+          downX = e.getX(i); downY = e.getY(i); downTime = e.getEventTime(); moved = false;
+          Native.touch(0, downX, downY, button);
+        }
         break;
       case MotionEvent.ACTION_MOVE:
         if (button != 0)
         {
-          float x = e.getX(0), y = e.getY(0);
-          if (Math.abs(x - downX) > 12 * Ui.density || Math.abs(y - downY) > 12 * Ui.density) moved = true;
+          int i = e.findPointerIndex(activeId);
+          if (i < 0) break;
+          float x = e.getX(i), y = e.getY(i);
+          if (!moved)
+          {
+            if (Math.abs(x - downX) <= slop && Math.abs(y - downY) <= slop) { TouchLog.event(e, "move-in-slop"); break; }
+            moved = true;
+          }
+          TouchLog.event(e, "move");
           Native.touch(1, x, y, button);
+        }
+        break;
+      case MotionEvent.ACTION_POINTER_UP:
+        TouchLog.event(e, "pointer-up");
+        if (button != 0 && e.getPointerId(e.getActionIndex()) == activeId)
+        {
+          int i = e.getActionIndex();
+          Native.touch(2, moved ? e.getX(i) : downX, moved ? e.getY(i) : downY, button);
+          button = 0;
+          activeId = -1;
         }
         break;
       case MotionEvent.ACTION_UP:
       case MotionEvent.ACTION_CANCEL:
-        if (button != 0) Native.touch(2, e.getX(0), e.getY(0), button);
+        TouchLog.event(e, e.getActionMasked() == MotionEvent.ACTION_UP ? "up" : "cancel");
+        if (button != 0)
+        {
+          int i = e.findPointerIndex(activeId);
+          if (i < 0) i = 0;
+          Native.touch(2, moved ? e.getX(i) : downX, moved ? e.getY(i) : downY, button);
+        }
         button = 0;
+        activeId = -1;
         break;
       }
       return true;
@@ -321,6 +362,7 @@ public class PlayerActivity extends Activity
     Locale l = Locale.getDefault();
     String lang = l.getLanguage() + "_" + (l.getCountry().length() > 0 ? l.getCountry() : l.getLanguage().toUpperCase(Locale.ROOT)) + ".UTF-8";
     Native.init(data.getAbsolutePath(), lang, Prefs.graphics(this), m.widthPixels, m.heightPixels);
+    TouchLog.open(this);
     if (areaW <= 0) { areaW = fit.getWidth(); areaH = fit.getHeight(); }
     if (surfaceW <= 0) { surfaceW = surface.getWidth(); surfaceH = surface.getHeight(); }
     if (areaW <= 0) { areaW = m.widthPixels; areaH = m.heightPixels; }

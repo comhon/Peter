@@ -154,6 +154,24 @@ public class SettingsActivity extends Activity
     {
       public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setHaptics(SettingsActivity.this, on); }
     });
+    toggle(getString(R.string.touchlog), getString(R.string.touchlog_text), Prefs.touchLog(this), new CompoundButton.OnCheckedChangeListener()
+    {
+      public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setTouchLog(SettingsActivity.this, on); }
+    });
+    if (TouchLog.file(this).isFile())
+    {
+      row(getString(R.string.touchlog_send), getString(R.string.touchlog_send_text, TouchLog.file(this).length() / 1024), new View.OnClickListener()
+      {
+        public void onClick(View v)
+        {
+          Intent send = new Intent(Intent.ACTION_SEND);
+          send.putExtra(Intent.EXTRA_STREAM, ShareProvider.uri(TouchLog.file(SettingsActivity.this)));
+          send.setType("text/plain");
+          send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+          startActivity(Intent.createChooser(send, getString(R.string.touchlog)));
+        }
+      });
+    }
     toggle(getString(R.string.keepon), null, Prefs.keepOn(this), new CompoundButton.OnCheckedChangeListener()
     {
       public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setKeepOn(SettingsActivity.this, on); }

@@ -174,6 +174,7 @@ void OnWidgetTabChange(int id);
 // the controls drawn over the graphics of the program (the platform calls it when it shows the display) and the input
 void WidgetCompose(DWORD* screen, int width, int height);		// screen = 0x00RRGGBB with the graphics of the program
 bool WidgetMouse(int x, int y, int buttons, int what);			// true = a control used the event (what = PLAT_MOUSE_*)
+extern void (*PlatTouchTrace)(const char* text);			// the record of the touches (a diagnostic of the Android player); NULL = off
 bool WidgetKey(int vk, bool down);								// true = the focused control used the key
 bool WidgetChar(int ch);										// true = the focused control used the character
 
