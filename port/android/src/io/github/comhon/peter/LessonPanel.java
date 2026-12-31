@@ -2,6 +2,7 @@ package io.github.comhon.peter;
 
 import android.content.Context;
 import android.graphics.Typeface;
+import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.style.StyleSpan;
@@ -38,6 +39,7 @@ final class LessonPanel extends LinearLayout
   private LinearLayout checkButton, nextButton;
   private TextView hintButton, backButton;
   private boolean hintShown;
+  private boolean manualCheck;  // the dump that arrives is the answer to the button (otherwise it is the quiet check that runs by itself)
   private int fails;
 
   LessonPanel(Context ctx, Lessons.Lesson l, Owner o)
@@ -68,8 +70,7 @@ final class LessonPanel extends LinearLayout
     addView(status, Ui.lp(-1, -2, 0, 8, 0, 4));
 
     buttons = new LinearLayout(ctx);
-    buttons.setOrientation(HORIZONTAL);
-    buttons.setGravity(Gravity.CENTER_VERTICAL);
+    buttons.setOrientation(VERTICAL);
     addView(buttons, Ui.lp(-1, -2, 0, 4, 0, 0));
     show(Math.min(Prefs.lessonStep(ctx, l.id), l.steps.size() - 1));
   }
@@ -88,6 +89,9 @@ final class LessonPanel extends LinearLayout
     checkOk = !hasChecks;
     eventOk = !hasEvent;
     hintShown = false;
+    manualCheck = false;
+    removeCallbacks(autoRun);
+    autoPending = false;
     fails = 0;
     head.setText(getContext().getString(R.string.lesson_step, index + 1, lesson.steps.size()));
     body.setText(rich(s.text));
@@ -101,38 +105,48 @@ final class LessonPanel extends LinearLayout
     }
     buildButtons();
     refresh();
+    if (hasChecks) { autoPending = true; postDelayed(autoRun, 500); }  // the step may be fulfilled already
   }
 
   private void buildButtons()
   {
     final Context ctx = getContext();
     buttons.removeAllViews();
+    // two rows, so that nothing is cut off on a narrow panel or with a big system font: Back and Hint above, Check and Next below
+    LinearLayout upper = new LinearLayout(ctx);
+    upper.setOrientation(HORIZONTAL);
+    upper.setGravity(Gravity.CENTER_VERTICAL);
     backButton = Ui.textButton(ctx, ctx.getString(R.string.lesson_prev), Ui.c.primary, new OnClickListener()
     {
       public void onClick(View v) { if (index > 0) show(index - 1); }
     });
-    buttons.addView(backButton);
+    upper.addView(backButton);
     hintButton = Ui.textButton(ctx, ctx.getString(R.string.lesson_hint), Ui.c.primary, new OnClickListener()
     {
       public void onClick(View v) { showHint(); }
     });
-    buttons.addView(hintButton);
-    View filler = new View(ctx);
-    buttons.addView(filler, new LayoutParams(0, 1, 1f));
+    upper.addView(hintButton);
+    buttons.addView(upper, new LayoutParams(-1, -2));
+    LinearLayout lower = new LinearLayout(ctx);
+    lower.setOrientation(HORIZONTAL);
+    lower.setGravity(Gravity.CENTER_VERTICAL);
     if (hasChecks)
     {
       checkButton = Ui.button(ctx, ctx.getString(R.string.lesson_check), 0, Ui.c.secondaryContainer, Ui.c.onSecondaryContainer, new OnClickListener()
       {
-        public void onClick(View v) { owner.requestDump(); }
+        public void onClick(View v) { manualCheck = true; owner.requestDump(); }
       });
-      buttons.addView(checkButton, Ui.lp(-2, -2, 0, 0, 8, 0));
+      LayoutParams cp = new LayoutParams(0, -2, 1f);
+      cp.rightMargin = Ui.dp(8);
+      lower.addView(checkButton, cp);
     }
     boolean last = index == lesson.steps.size() - 1;
     nextButton = Ui.button(ctx, ctx.getString(last ? R.string.lesson_done : R.string.lesson_next), 0, Ui.c.primary, Ui.c.onPrimary, new OnClickListener()
     {
       public void onClick(View v) { next(); }
     });
-    buttons.addView(nextButton);
+    lower.addView(nextButton, new LayoutParams(0, -2, 1f));
+    buttons.addView(lower, new LayoutParams(-1, -2));
   }
 
   private void refresh()
@@ -168,17 +182,20 @@ final class LessonPanel extends LinearLayout
 
   // ---- the editor tells ----
 
-  /** The state of the program is in the file (the answer to Check). */
+  /** The state of the program is in the file (the answer to Check, or to the quiet check that runs by itself after changes in the editor). */
   void onDump(File f)
   {
     if (!hasChecks) return;
+    boolean manual = manualCheck;
+    manualCheck = false;
     StringBuilder why = new StringBuilder();
-    boolean ok;
+    boolean ok, failed = false;
     try { ok = LessonCheck.evalAll(LessonCheck.read(f), step().checks, why); }
-    catch (Exception e) { ok = false; why.append(e.toString()); }
+    catch (Exception e) { ok = false; failed = true; why.append(e.toString()); }
     Context ctx = getContext();
     if (ok)
     {
+      if (checkOk) return;
       checkOk = true;
       status.setText(R.string.lesson_ok);
       status.setTextColor(Ui.c.primary);
@@ -186,6 +203,7 @@ final class LessonPanel extends LinearLayout
     }
     else
     {
+      if (!manual) return;		// the quiet check says nothing until the step is right
       fails++;
       String w = why.toString();
       String msg;
@@ -195,7 +213,7 @@ final class LessonPanel extends LinearLayout
         msg = ctx.getString(R.string.lesson_notyet_plain);
         if (step().hint.length() > 0 && (fails >= 2 || hintShown)) msg += "\n" + step().hint;
         else if (step().hint.length() > 0) msg += " " + ctx.getString(R.string.lesson_hint_available);
-        if (Lessons.language().equals("en")) msg += "\n(" + w + ")";
+        if (failed || Lessons.language().equals("en")) msg += "\n(" + w + ")";
       }
       status.setText(msg);
       status.setTextColor(Ui.c.error);
@@ -203,6 +221,28 @@ final class LessonPanel extends LinearLayout
     }
     refresh();
   }
+
+  /** The picture of the editor changed: when the step has conditions that are not met yet, look at the program now and then (quietly). */
+  void onEditorChanged()
+  {
+    if (!hasChecks || checkOk || autoPending || getVisibility() != VISIBLE) return;
+    long now = SystemClock.uptimeMillis();
+    long wait = Math.max(400L, lastAuto + 1500L - now);
+    autoPending = true;
+    postDelayed(autoRun, wait);
+  }
+
+  private long lastAuto;
+  private boolean autoPending;
+  private final Runnable autoRun = new Runnable()
+  {
+    public void run()
+    {
+      autoPending = false;
+      lastAuto = SystemClock.uptimeMillis();
+      if (hasChecks && !checkOk) owner.requestDump();
+    }
+  };
 
   /** The editor started the program ("run") or made an app ("make"). */
   void onEvent(String ev)

@@ -26,7 +26,9 @@ final class EditorView extends View
   private Bitmap bmp;
   private final Paint paint = new Paint();
   private final Rect src = new Rect(), dst = new Rect();
-  private float scale = 1f;
+  private float scale = 1f;    // the scale that is used
+  private float wanted = 1f;    // the scale that the user (or the density of the screen) asks for
+  private int minVirtualWidth = 0;  // the editor looks wrong when it has fewer pixels across; then the picture is made smaller
   private final Handler handler = new Handler();
 
   // the touch
@@ -60,9 +62,10 @@ final class EditorView extends View
   }
 
   /** How many pixels of the screen are one pixel of the editor. */
-  void setScale(float s)
+  void setScale(float s, int minWidth)
   {
-    scale = Math.max(1f, s);
+    wanted = Math.max(1f, s);
+    minVirtualWidth = minWidth;
     reportSize();
     invalidate();
   }
@@ -81,6 +84,10 @@ final class EditorView extends View
   {
     int w = getWidth(), h = getHeight();
     if (w <= 0 || h <= 0) return;
+    // a narrow view (the panel of a lesson takes a part of the screen) shows the editor smaller, in steps of a half, but not below 1
+    float s = wanted;
+    if (minVirtualWidth > 0 && w / s < minVirtualWidth) s = Math.max(1f, (float) Math.floor(w / (float) minVirtualWidth * 2f) / 2f);
+    scale = Math.min(s, wanted);
     host.size(Math.max(320, (int) (w / scale)), Math.max(240, (int) (h / scale)));
   }
 

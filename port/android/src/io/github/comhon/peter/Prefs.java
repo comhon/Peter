@@ -61,6 +61,7 @@ final class Prefs
     if (v >= 1f) return v;
     return Math.max(1f, Math.round(density * 0.8f * 2f) / 2f);
   }
+  static boolean editorScaleSet(Context c) { return p(c).getFloat("editor_scale", 0f) >= 1f; }
   static void setEditorScale(Context c, float v) { p(c).edit().putFloat("editor_scale", v).apply(); }
 
   /** The step of a lesson that the learner is at (0 = the first), and whether the lesson was finished. */

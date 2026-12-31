@@ -252,6 +252,11 @@ of a number are dropped last digit first); the drop target is a point just above
 Run here: the editor on Linux (headless, SDL2 on a virtual display, remote driver), the x86_64 build of the Android editor, the lesson checks, the whole Android build and the signature check, the export of EXE/ELF/APK files
 (the Linux runtime was run; the EXE and the APK were checked by structure and signature), cross builds for Windows (compile and link).
 
+**First run on a real phone** (a screenshot of the lesson Tour on a landscape phone, 0.5.2) found three faults in the Java part that no test here could show, and they are fixed in 0.5.3: (1) the argument of the lines that the editor
+writes (`DUMP`, `RUN`, `SHARE`) was cut two characters too early (`EditorLine.arg`, tested on the host by `android/test/EditorLineTest.java`), so *Check* could never read the dump, and *Run* and *Make a program* from the editor
+would have failed in the same way; (2) with the panel of a lesson open the editor got only ~520 pixels across and was cut off, so the picture is now made smaller in steps of a half until it has 640 pixels across (480 after
+the user zoomed); (3) the buttons of the lesson panel were cut off on a narrow panel, they are in two rows now. The panel also looks at the program by itself after changes in the editor (quietly: it only turns green).
+
 **Not run** (no machine for it): the editor and the runtime as Windows programs; the Android app on a phone or an emulator (so the Java screens, the layout of the lesson panel, the touch handling, and the arm64 and armv7
 editor binaries are untested; the x86_64 bionic editor, which is built from the same sources, was run); the sound, music and sprite editors were opened on real data and drew correctly (the music editor with a track of MUSICBOX, its play button was pressed, but the sound was not listened to; the text editor took typed text and shows row and column), but they were not worked through (no notes drawn, no recording); the lessons Garden, Garden with a condition, Marks, Maze, Keyboard, Monsters, Snake and Graphics
 are checked structurally and their conditions were tried on real programs, but only First steps (the drops), Garden and Dialogs were replayed step by step.

@@ -208,7 +208,7 @@ final class EditorHost
   private void message(final String line)
   {
     if (line.length() < 1) return;
-    final String arg = line.length() > 2 ? line.substring(2) : "";
+    final String arg = EditorLine.arg(line);
     if (line.startsWith("F "))
     {
       String[] p = line.split(" ");

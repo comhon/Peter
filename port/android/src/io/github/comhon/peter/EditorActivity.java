@@ -105,7 +105,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
     content = new LinearLayout(this);
     content.setOrientation(LinearLayout.HORIZONTAL);
     view = new EditorView(this, host);
-    view.setScale(Prefs.editorScale(this, Ui.density));
+    view.setScale(Prefs.editorScale(this, Ui.density), Prefs.editorScaleSet(this) ? 480 : 640);
     content.addView(view, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
     root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
     setContentView(root);
@@ -164,7 +164,11 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
 
   // ---- the editor tells ----
 
-  @Override public void frame(int w, int h) { if (view != null) view.frame(w, h); }
+  @Override public void frame(int w, int h)
+  {
+    if (view != null) view.frame(w, h);
+    if (panel != null) panel.onEditorChanged();
+  }
 
   @Override public void title(String t) { if (titleView != null) titleView.setText(t); }
 
@@ -301,7 +305,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
   {
     float s = Math.max(1f, Math.min(5f, view.scale() + d));
     Prefs.setEditorScale(this, s);
-    view.setScale(s);
+    view.setScale(s, 480);
   }
 
   private void keyMenu()
