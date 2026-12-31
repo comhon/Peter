@@ -43,6 +43,7 @@ void Frame1(PetDC* dc, RECT r, COLORREF c)
 }
 void Raised(PetDC* dc, RECT r)
 {
+	if (PetSkinOn()) { PetRoundFill(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, 8, PetSkinColor(SK_HIGH)); return; }
 	COLORREF hi = PetSysColor(20), li = PetSysColor(22), sh = PetSysColor(16), dk = PetSysColor(21);
 	int w = r.right - r.left, h = r.bottom - r.top;
 	PetFill(dc, r.left, r.top, w - 1, 1, li); PetFill(dc, r.left, r.top, 1, h - 1, li);
@@ -52,6 +53,7 @@ void Raised(PetDC* dc, RECT r)
 }
 void Sunken(PetDC* dc, RECT r)
 {
+	if (PetSkinOn()) { PetRoundFrame(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, 4, 1, PetSkinColor(SK_OUTLINE)); return; }
 	COLORREF hi = PetSysColor(20), li = PetSysColor(22), sh = PetSysColor(16), dk = PetSysColor(21);
 	int w = r.right - r.left, h = r.bottom - r.top;
 	PetFill(dc, r.left, r.top, w - 1, 1, sh); PetFill(dc, r.left, r.top, 1, h - 1, sh);
@@ -61,11 +63,13 @@ void Sunken(PetDC* dc, RECT r)
 }
 void Dotted(PetDC* dc, RECT r)
 {
+	if (PetSkinOn()) { PetRoundFrame(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, 3, 1, PetSkinColor(SK_PRIMARY)); return; }
 	for (int x = r.left; x < r.right; x += 2) { PetFill(dc, x, r.top, 1, 1, 0); PetFill(dc, x, r.bottom - 1, 1, 1, 0); }
 	for (int y = r.top; y < r.bottom; y += 2) { PetFill(dc, r.left, y, 1, 1, 0); PetFill(dc, r.right - 1, y, 1, 1, 0); }
 }
 void Triangle(PetDC* dc, int cx, int cy, int dir, int size, COLORREF c)
 {
+	if (PetSkinOn()) { PetChevron(dc, cx, cy, size * 3 + 1, dir, c); return; }
 	for (int i = 0; i < size; i++)
 	{
 		int len = 1 + 2 * i;
@@ -96,6 +100,7 @@ std::string StripAmp(const std::string& s, int* ul)
 }
 void Dither(PetDC* dc, const RECT& r)
 {
+	if (PetSkinOn()) { Rect(dc, r, PetSkinColor(SK_SURFACE)); return; }
 	COLORREF a = PetSysColor(15), b = PetSysColor(20);
 	COLORREF m = RGB((GetRValue(a) + GetRValue(b)) / 2, (GetGValue(a) + GetGValue(b)) / 2, (GetBValue(a) + GetBValue(b)) / 2);
 	Rect(dc, r, m);
@@ -135,6 +140,27 @@ void ScrollPart::Draw(PetDC* dc) const
 	COLORREF face = PetSysColor(15), txt = PetSysColor(18), dis = PetSysColor(17);
 	int a = Arrow();
 	bool on = enabled && Needed();
+	if (PetSkinOn())
+	{
+		// a flat track, small arrows and a thumb as a pill
+		Rect(dc, r, PetSkinColor(SK_SURFACE));
+		for (int k = 0; k < 2; k++)
+		{
+			int cx = vert ? (r.left + r.right) / 2 : (k ? r.right - a / 2 : r.left + a / 2), cy = vert ? (k ? r.bottom - a / 2 : r.top + a / 2) : (r.top + r.bottom) / 2;
+			if (part == 1 + k) PetDisc(dc, cx * 2, cy * 2, 2 * (a / 2), PetSkinColor(SK_HIGHEST));
+			PetChevron(dc, cx, cy, 7, vert ? k : 2 + k, on ? PetSkinColor(SK_ONVAR) : PetSkinColor(SK_OUTLINEVAR));
+		}
+		if (on)
+		{
+			int f, l;
+			Thumb(&f, &l);
+			RECT t = r;
+			if (vert) { t.top = r.top + f; t.bottom = t.top + l; t.left += 3; t.right -= 3; } else { t.left = r.left + f; t.right = t.left + l; t.top += 3; t.bottom -= 3; }
+			int rad = (vert ? t.right - t.left : t.bottom - t.top) / 2;
+			PetRoundFill(dc, t.left, t.top, t.right - t.left, t.bottom - t.top, rad, part == 3 ? PetSkinColor(SK_ONVAR) : PetSkinColor(SK_OUTLINE));
+		}
+		return;
+	}
 	RECT tr = r;
 	if (vert) { tr.top += a; tr.bottom -= a; } else { tr.left += a; tr.right -= a; }
 	Dither(dc, tr);
@@ -287,6 +313,18 @@ void PaintButton(PetWnd* w, Button* b)
 		RECT fr = { 0, th / 2, cw, ch };
 		PetFill(dc, 0, 0, cw, ch, face);
 		COLORREF sh = PetSysColor(16), hi = PetSysColor(20);
+		if (PetSkinOn())
+		{
+			PetRoundFrame(dc, 0, fr.top, cw, ch - fr.top, 8, 1, PetSkinColor(SK_OUTLINEVAR));
+			if (!t.empty())
+			{
+				int tw = TextW(f, t);
+				PetFill(dc, 8, 0, tw + 6, th, face);
+				DrawStr(dc, f, 11, 0, t, disabled ? PetSkinColor(SK_OUTLINE) : PetSkinColor(SK_ONVAR));
+			}
+		}
+		else
+		{
 		PetFill(dc, fr.left, fr.top, cw - 1, 1, sh); PetFill(dc, fr.left, fr.top, 1, ch - fr.top - 1, sh);
 		PetFill(dc, fr.left, ch - 2, cw - 1, 1, sh); PetFill(dc, cw - 2, fr.top, 1, ch - fr.top - 1, sh);
 		PetFill(dc, fr.left + 1, fr.top + 1, cw - 3, 1, hi); PetFill(dc, fr.left + 1, fr.top + 1, 1, ch - fr.top - 3, hi);
@@ -296,6 +334,7 @@ void PaintButton(PetWnd* w, Button* b)
 			int tw = TextW(f, t);
 			PetFill(dc, 6, 0, tw + 4, th, face);
 			DrawStr(dc, f, 8, 0, t, disabled ? PetSysColor(17) : txt);
+		}
 		}
 	}
 	else if (type == BT_CHECK || type == BT_AUTOCHECK || type == BT_3STATE || type == BT_AUTO3 || type == BT_RADIO || type == BT_AUTORADIO)
@@ -319,7 +358,14 @@ void PaintButton(PetWnd* w, Button* b)
 			if (right) bx = cw - 13;
 			RECT box = { bx, by, bx + 13, by + 13 };
 			COLORREF bg = (disabled || (b->pressed && b->inside)) ? face : PetSysColor(5);
-			if (radio)
+			if (radio && PetSkinOn())
+			{
+				int cx2 = (box.left + box.right) + 0, cy2 = (box.top + box.bottom) + 0;
+				COLORREF edge = disabled ? PetSkinColor(SK_OUTLINEVAR) : (b->check ? PetSkinColor(SK_PRIMARY) : PetSkinColor(SK_OUTLINE));
+				PetRing(dc, cx2, cy2, 14, 2, edge);
+				if (b->check) PetDisc(dc, cx2, cy2, 7, disabled ? PetSkinColor(SK_OUTLINEVAR) : PetSkinColor(SK_PRIMARY));
+			}
+			else if (radio)
 			{
 				// a round button
 				for (int y = 0; y < 13; y++)
@@ -350,6 +396,16 @@ void PaintButton(PetWnd* w, Button* b)
 					PetFill(dc, box.left + 4, box.top + 5, 5, 3, dot);
 				}
 			}
+			else if (PetSkinOn())
+			{
+				if (b->check)
+				{
+					COLORREF fill = disabled ? PetSkinColor(SK_OUTLINEVAR) : PetSkinColor(SK_PRIMARY);
+					PetRoundFill(dc, box.left, box.top, 14, 14, 3, fill);
+					PetTick(dc, box.left, box.top, 14, disabled ? PetSkinColor(SK_SURFACE) : PetSkinColor(SK_ONPRIMARY));
+				}
+				else PetRoundFrame(dc, box.left, box.top, 14, 14, 3, 2, disabled ? PetSkinColor(SK_OUTLINEVAR) : PetSkinColor(SK_OUTLINE));
+			}
 			else
 			{
 				Rect(dc, box, bg);
@@ -367,7 +423,7 @@ void PaintButton(PetWnd* w, Button* b)
 			PetFont* f = FontOf(w);
 			int tx = right ? 0 : 19, th = TextH(f);
 			int ty = (ch - th) / 2;
-			if (disabled) { DrawStr(dc, f, tx + 1, ty + 1, t, PetSysColor(20)); DrawStr(dc, f, tx, ty, t, PetSysColor(17)); }
+			if (disabled) { if (!PetSkinOn()) DrawStr(dc, f, tx + 1, ty + 1, t, PetSysColor(20)); DrawStr(dc, f, tx, ty, t, PetSysColor(17)); }
 			else DrawStr(dc, f, tx, ty, t, txt);
 			if (ul >= 0 && ul < (int)t.size()) PetFill(dc, tx + TextW(f, t.substr(0, ul)), ty + th - 1, TextW(f, t.substr(ul, 1)), 1, disabled ? PetSysColor(17) : txt);
 			if (focus) { RECT fr = { tx - 2, ty - 1, tx + TextW(f, t) + 2, ty + th + 1 }; if (fr.left < 0) fr.left = 0; if (fr.right > cw) fr.right = cw; Dotted(dc, fr); }
@@ -381,6 +437,23 @@ void PaintButton(PetWnd* w, Button* b)
 		bool def = type == BT_DEFPUSH || b->defPush;
 		RECT r = rc;
 		Rect(dc, rc, face);
+		if (PetSkinOn())
+		{
+			// a pill: filled with the primary color when it is the default button, tonal otherwise
+			int rad = ch / 2 < 14 ? ch / 2 : 14;
+			COLORREF fill = def ? PetSkinColor(SK_PRIMARY) : PetSkinColor(down ? SK_HIGHEST : SK_HIGH);
+			COLORREF ink = def ? PetSkinColor(SK_ONPRIMARY) : PetSkinColor(SK_ON);
+			if (disabled) { PetRoundFill(dc, 0, 0, cw, ch, rad, PetSkinColor(SK_ON), 30); ink = PetSkinColor(SK_OUTLINE); }
+			else
+			{
+				PetRoundFill(dc, 0, 0, cw, ch, rad, fill);
+				if (down) PetRoundFill(dc, 0, 0, cw, ch, rad, PetSkinColor(SK_ON), 40);
+			}
+			DrawButtonText(dc, w, rc, ink, (int)w->style, disabled);
+			if (focus && !disabled) PetRoundFrame(dc, 0, 0, cw, ch, rad, 1, PetSkinColor(SK_PRIMARY));
+			EndPaint((HWND)w, &ps);
+			return;
+		}
 		if (def)
 		{
 			Frame1(dc, r, PetSysColor(21));

@@ -4,6 +4,7 @@
 #define WINCTLBASE_H
 
 #include "WinCore.h"
+#include "WinSkin.h"
 
 namespace petctl
 {

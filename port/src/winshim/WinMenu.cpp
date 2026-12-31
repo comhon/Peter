@@ -2,6 +2,7 @@
 // WM_DRAWITEM go to the owner window, as the editor draws its menus itself) or by the shim, and the tracking of the menu with the mouse
 // and the keyboard (a modal loop that draws the popups as overlays over the screen).
 #include "WinCore.h"
+#include "WinSkin.h"
 #include <stdio.h>
 #include <string.h>
 #include <map>
@@ -75,6 +76,15 @@ namespace
 		}
 		COLORREF bg = PetSysColor(selected && !bar ? 13 : 4), fg = PetSysColor(selected && !bar ? 14 : 7);
 		PetFill(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, bg);
+		if (PetSkinOn())
+		{
+			// the Material look: the chosen item is a rounded patch, a separator is a thin line
+			PetFill(dc, r.left, r.top, r.right - r.left, r.bottom - r.top, PetSysColor(4));
+			if (selected) PetRoundFill(dc, r.left + (bar ? 1 : 3), r.top + 1, r.right - r.left - (bar ? 2 : 6), r.bottom - r.top - 2, 6, PetSkinColor(bar ? SK_HIGH : SK_SECCONT));
+			fg = PetSysColor(selected && !bar ? 14 : 7);
+			if (it.type & MFT_SEPARATOR) { PetFill(dc, r.left + 8, (r.top + r.bottom) / 2, r.right - r.left - 16, 1, PetSkinColor(SK_OUTLINEVAR)); return; }
+		}
+		else
 		if (it.type & MFT_SEPARATOR) { PetFill(dc, r.left + 2, (r.top + r.bottom) / 2, r.right - r.left - 4, 1, PetSysColor(16)); return; }
 		if (it.state & MFS_GRAYED) fg = PetSysColor(17);
 		PetFont* f = (PetFont*)GetStockObject(17);

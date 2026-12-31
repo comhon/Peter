@@ -2,6 +2,7 @@
 // pictures they draw into, the messages (posted, sent), the timers, the keyboard focus, the capture of the mouse, the painting, DefWindowProc.
 // The editor draws most of its screen itself (WM_PAINT of its main window); the controls of the system are in WinCtl.cpp.
 #include "WinCore.h"
+#include "WinSkin.h"
 #include <set>
 #include <algorithm>
 #include <stdio.h>
@@ -1000,11 +1001,12 @@ static void PaintNc(PetWnd* w)
 		{
 			RECT r = { 0, 0, ww, hh };
 			DrawEdge((HDC)dc, &r, 5 /*EDGE_RAISED*/, 0xF);
-			PetFill(dc, 1, 1, 1, hh - 2, PetSysColor(22)); PetFill(dc, 1, 1, ww - 2, 1, PetSysColor(22));
+			if (!PetSkinOn()) { PetFill(dc, 1, 1, 1, hh - 2, PetSysColor(22)); PetFill(dc, 1, 1, ww - 2, 1, PetSysColor(22)); }
 		}
 		else
 		{
-			PetFill(dc, 0, 0, ww, 1, 0); PetFill(dc, 0, hh - 1, ww, 1, 0); PetFill(dc, 0, 0, 1, hh, 0); PetFill(dc, ww - 1, 0, 1, hh, 0);
+			COLORREF fc = PetSkinOn() ? PetSkinColor(SK_OUTLINEVAR) : 0;
+			PetFill(dc, 0, 0, ww, 1, fc); PetFill(dc, 0, hh - 1, ww, 1, fc); PetFill(dc, 0, 0, 1, hh, fc); PetFill(dc, ww - 1, 0, 1, hh, fc);
 		}
 	}
 	if (cap > 0)
@@ -1018,7 +1020,7 @@ static void PaintNc(PetWnd* w)
 		tdc.clip.left = dc->ox + cx + 2; tdc.clip.right = dc->ox + cx + cw - 3 * (cap - 2) - 2; tdc.clip.top = dc->oy + cy; tdc.clip.bottom = dc->oy + cy + cap;
 		int asc, desc, hg, avg;
 		PetFontMetrics(f, &asc, &desc, &hg, &avg);
-		PetDrawTextRaw(&tdc, cx + 4, cy + (cap - 1 - hg) / 2, w->text.c_str(), (int)w->text.size(), 0xffffff, false);
+		PetDrawTextRaw(&tdc, cx + 4, cy + (cap - 1 - hg) / 2, w->text.c_str(), (int)w->text.size(), PetSkinOn() ? PetSysColor(active ? 9 : 19) : 0xffffff, false);
 		// the buttons: minimize, maximize, close
 		int bs = cap - 5, bx = cx + cw - 2 - bs;
 		for (int k = 0; k < 3; k++)
@@ -1027,9 +1029,20 @@ static void PaintNc(PetWnd* w)
 			if (k == 1 && !(w->style & WS_MAXIMIZEBOX)) { bx -= bs + 2; continue; }
 			if (k == 2 && !(w->style & WS_MINIMIZEBOX)) break;
 			RECT r = { bx, cy + 2, bx + bs, cy + 2 + bs };
+			int mx = bx + bs / 2, my = cy + 2 + bs / 2;
+			if (PetSkinOn())
+			{
+				// flat glyphs without a button
+				COLORREF ink = PetSysColor(active ? 9 : 19);
+				if (k == 0) { PetLineAA(dc, mx - 4.0f, my - 4.0f, mx + 4.0f, my + 4.0f, 1.6f, ink); PetLineAA(dc, mx - 4.0f, my + 4.0f, mx + 4.0f, my - 4.0f, 1.6f, ink); }
+				else if (k == 1) PetRoundFrame(dc, mx - 4, my - 4, 9, 9, 1, 1, ink);
+				else PetFill(dc, mx - 4, my + 3, 9, 1, ink);
+				bx -= bs + (k == 0 ? 2 : 0);
+				if (k == 0) bx -= 2;
+				continue;
+			}
 			PetFill(dc, r.left, r.top, bs, bs, PetSysColor(15));
 			DrawEdge((HDC)dc, &r, 5, 0xF);
-			int mx = bx + bs / 2, my = cy + 2 + bs / 2;
 			if (k == 0) { for (int d = -3; d <= 3; d++) { PetFill(dc, mx + d, my + d, 2, 1, 0); PetFill(dc, mx + d, my - d, 2, 1, 0); } }
 			else if (k == 1) { PetFill(dc, mx - 4, my - 4, 9, 1, 0); PetFill(dc, mx - 4, my + 4, 9, 1, 0); PetFill(dc, mx - 4, my - 4, 1, 9, 0); PetFill(dc, mx + 4, my - 4, 1, 9, 0); PetFill(dc, mx - 4, my - 3, 9, 1, 0); }
 			else { PetFill(dc, mx - 3, my + 3, 6, 2, 0); }
@@ -1213,7 +1226,7 @@ static void MouseEvent(int type, int x, int y, int button)
 		PetWnd* top = PetTop(target);
 		if (top != PetActive) Activate(top);
 		unsigned now = Now();
-		bool dbl = (now - LastClickTime < 450) && abs(x - LastClickX) < 5 && abs(y - LastClickY) < 5 && LastClickButton == button;
+		bool dbl = (now - LastClickTime < 600) && abs(x - LastClickX) < 16 && abs(y - LastClickY) < 16 && LastClickButton == button;		// (touch: a finger moves and is slower than a mouse)
 		std::map<std::string, ClassInfo>::iterator it = Classes.find(Lower(target->cls));
 		bool wantsDbl = it != Classes.end() && ((it->second.wc.style & CS_DBLCLKS) != 0);
 		if (dbl && wantsDbl) { PostMsg(target, button == 1 ? WM_LBUTTONDBLCLK : button == 2 ? WM_RBUTTONDBLCLK : WM_MBUTTONDBLCLK, MouseKeys(), lp); LastClickTime = 0; }
@@ -1395,6 +1408,8 @@ void PetSendNotify(PetWnd* from, UINT code, void* hdr)
 
 DWORD PetSysColor(int i)
 {
+	DWORD skin;
+	if (PetSkinSysColor(i, &skin)) return skin;
 	static const DWORD tab[] =
 	{
 		0xC8D0D4, 0xA56E3A, 0x6A240A, 0x808080, 0xC8D0D4, 0xFFFFFF, 0x000000, 0x000000, 0x000000, 0xFFFFFF, 0xC8D0D4, 0xC8D0D4, 0x808080, 0x6A240A, 0xFFFFFF,

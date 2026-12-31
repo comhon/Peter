@@ -556,8 +556,10 @@ void TreePaint(PetWnd* w, Tree* t)
 	Rect(dc, all, PetSysColor(5));
 	PetFont* f = FontOf(w);
 	bool focus = PetFocus == w || (t->edit && PetFocus == t->edit);
+	bool skin = PetSkinOn();
 	bool lines = (w->style & TVS_HASLINES) != 0, buttons = (w->style & TVS_HASBUTTONS) != 0;
 	bool lar = (w->style & TVS_LINESATROOT) != 0 || buttons;
+	if (skin) lines = false;
 	for (int k = 0; k < g.vis + 1; k++)
 	{
 		int r = t->top + k;
@@ -597,11 +599,15 @@ void TreePaint(PetWnd* w, Tree* t)
 		if (buttons && HasChildren(n) && (depth > 0 || lar))
 		{
 			int bx = l.btnX - 4, by = cy - 4;
+			if (skin) PetChevron(dc, bx + 4, cy, 3, (n->state & TVIS_EXPANDED) ? 1 : 3, PetSkinColor(SK_ONVAR));
+			else
+			{
 			PetFill(dc, bx, by, 9, 9, PetSysColor(5));
 			RECT br = { bx, by, bx + 9, by + 9 };
 			Frame1(dc, br, PetSysColor(16));
 			PetFill(dc, bx + 2, cy, 5, 1, PetSysColor(8));
 			if (!(n->state & TVIS_EXPANDED)) PetFill(dc, bx + 4, by + 2, 1, 5, PetSysColor(8));
+			}
 		}
 		// the pictures
 		int si = StateIdx(n);
@@ -623,6 +629,14 @@ void TreePaint(PetWnd* w, Tree* t)
 		COLORREF fg = PetSysColor(8);
 		if (hi)
 		{
+			if (skin)
+			{
+				// the Material look: the whole row is a rounded patch
+				if (focus || n == t->drop) { PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_SECCONT)); fg = PetSkinColor(SK_ONSECCONT); }
+				else if (w->style & TVS_SHOWSELALWAYS) PetRoundFill(dc, 1, y + 1, vw - 2, g.rh - 2, 6, PetSkinColor(SK_HIGH));
+				else hi = false;
+			}
+			else
 			if (focus || n == t->drop) { Rect(dc, tr, PetSysColor(13)); fg = PetSysColor(14); }
 			else if (w->style & TVS_SHOWSELALWAYS) { Rect(dc, tr, PetSysColor(15)); }
 			else hi = false;
@@ -630,7 +644,7 @@ void TreePaint(PetWnd* w, Tree* t)
 		if ((n->state & TVIS_CUT) && !hi) fg = PetSysColor(17);
 		RECT clip = { 0, 0, vw, g.ch };
 		if (!(t->editNode == n)) DrawStrClip(dc, tf, l.textX + 2, y + (g.rh - TextH(tf)) / 2, txt, fg, clip);
-		if (isSel && focus && !(t->editNode == n)) Dotted(dc, tr);
+		if (isSel && focus && !(t->editNode == n) && !skin) Dotted(dc, tr);
 	}
 	if (bar) { t->vs.enabled = w->enabled; t->vs.Draw(dc); }
 	EndPaint((HWND)w, &ps);
@@ -1020,11 +1034,12 @@ int LHit(PetWnd* w, LView* v, int x, int y)
 	return -1;
 }
 
-void LNotifyChanged(PetWnd* w, int i, UINT oldS, UINT newS)
+void LNotifyChanged(PetWnd* w, LView* v, int i, UINT oldS, UINT newS)
 {
 	NMLISTVIEW nm;
 	memset(&nm, 0, sizeof(nm));
 	nm.iItem = i; nm.uOldState = oldS; nm.uNewState = newS; nm.uChanged = LVIF_STATE;
+	nm.lParam = (i >= 0 && i < (int)v->it.size()) ? v->it[i].param : 0;		// the application reads the item from lParam
 	PetSendNotify(w, LVN_ITEMCHANGED, &nm);
 }
 
@@ -1035,7 +1050,7 @@ void LSetSel(PetWnd* w, LView* v, int i)
 	{
 		UINT o = v->it[k].state;
 		UINT n = (k == i) ? (LVIS_SELECTED | LVIS_FOCUSED) : (o & ~(LVIS_SELECTED | LVIS_FOCUSED));
-		if (n != o) { v->it[k].state = n; LNotifyChanged(w, k, o, n); }
+		if (n != o) { v->it[k].state = n; LNotifyChanged(w, v, k, o, n); }
 	}
 	if (i >= 0)
 	{
@@ -1154,11 +1169,17 @@ LRESULT CALLBACK ListViewProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 				COLORREF fg = PetSysColor(8);
 				if (sel)
 				{
+					if (PetSkinOn())
+					{
+						if (focus) { PetRoundFill(dc, tr.left - 1, tr.top, tr.right - tr.left + 2, tr.bottom - tr.top, 6, PetSkinColor(SK_SECCONT)); fg = PetSkinColor(SK_ONSECCONT); }
+						else if (w->style & LVS_SHOWSELALWAYS) PetRoundFill(dc, tr.left - 1, tr.top, tr.right - tr.left + 2, tr.bottom - tr.top, 6, PetSkinColor(SK_HIGH));
+					}
+					else
 					if (focus) { Rect(dc, tr, PetSysColor(13)); fg = PetSysColor(14); }
 					else if (w->style & LVS_SHOWSELALWAYS) Rect(dc, tr, PetSysColor(15));
 				}
 				DrawStr(dc, f, tx, ty + 1, lines[k], fg);
-				if ((v->it[i].state & LVIS_FOCUSED) && focus && k == 0) Dotted(dc, tr);
+				if ((v->it[i].state & LVIS_FOCUSED) && focus && k == 0 && !PetSkinOn()) Dotted(dc, tr);
 				ty += lh + 1;
 			}
 		}
@@ -1298,7 +1319,7 @@ LRESULT CALLBACK ListViewProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 		else if (li->stateMask & (LVIS_SELECTED | LVIS_FOCUSED))
 		{
 			UINT o = v->it[i].state, nw = o & ~(li->stateMask & (LVIS_SELECTED | LVIS_FOCUSED));
-			if (nw != o) { v->it[i].state = nw; LNotifyChanged(w, i, o, nw); PetInvalidate(w, NULL, true); }
+			if (nw != o) { v->it[i].state = nw; LNotifyChanged(w, v, i, o, nw); PetInvalidate(w, NULL, true); }
 		}
 		return TRUE;
 	}

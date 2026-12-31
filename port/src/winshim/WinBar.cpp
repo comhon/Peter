@@ -81,7 +81,7 @@ void ShowTip(const std::string& text, int sx, int sy)
 	dc.font = f;
 	PetFill(&dc, 0, 0, w, h, PetSysColor(24));
 	RECT r = { 0, 0, w, h };
-	Frame1(&dc, r, 0);
+	Frame1(&dc, r, PetSkinOn() ? PetSkinColor(SK_OUTLINEVAR) : 0);
 	DrawStr(&dc, f, 4, 3, text, PetSysColor(23));
 	int scw, sch;
 	PetScreenSize(&scw, &sch);
@@ -155,7 +155,8 @@ LRESULT CALLBACK ToolbarProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 		COLORREF face = PetSysColor(15);
 		RECT all = { 0, 0, cw, ch };
 		Rect(dc, all, face);
-		if (!(w->style & 0x40))
+		bool skin = PetSkinOn();
+		if (!(w->style & 0x40) && !skin)
 		{
 			PetFill(dc, 0, 0, cw, 1, PetSysColor(16));
 			PetFill(dc, 0, 1, cw, 1, PetSysColor(20));
@@ -166,17 +167,26 @@ LRESULT CALLBACK ToolbarProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 			int x = BtnX(t, (int)i);
 			if (b.style & TBSTYLE_SEP)
 			{
-				if (b.width <= 0 || b.width >= 8) { PetFill(dc, x + 3, 4, 1, t->bh - 4, PetSysColor(16)); PetFill(dc, x + 4, 4, 1, t->bh - 4, PetSysColor(20)); }
+				if (skin) { if (b.width <= 0 || b.width >= 8) PetFill(dc, x + 3, 6, 1, t->bh - 8, PetSkinColor(SK_OUTLINEVAR)); }
+				else if (b.width <= 0 || b.width >= 8) { PetFill(dc, x + 3, 4, 1, t->bh - 4, PetSysColor(16)); PetFill(dc, x + 4, 4, 1, t->bh - 4, PetSysColor(20)); }
 				continue;
 			}
 			RECT r = { x, 2, x + t->bw, 2 + t->bh };
 			bool enabled = (b.state & TBSTATE_ENABLED) != 0;
 			bool checked = (b.state & TBSTATE_CHECKED) != 0;
 			bool down = (t->pressed == (int)i && t->inside && enabled);
-			if (checked && !down) { Dither(dc, r); Sunken(dc, r); }
+			if (skin)
+			{
+				// the pictures are drawn for a light face: a light tile (rounded) under each of them; a pressed button is darker, a button that is on has a ring
+				int tw = r.right - r.left, th = r.bottom - r.top;
+				PetRoundFill(dc, r.left + 1, r.top + 1, tw - 2, th - 2, 7, PetSkinColor(SK_TILE), enabled ? 255 : 46);
+				if (down) PetRoundFill(dc, r.left + 1, r.top + 1, tw - 2, th - 2, 7, PetSkinColor(SK_SURFACE), 90);
+				if (checked) PetRoundFrame(dc, r.left, r.top, tw, th, 8, 2, PetSkinColor(SK_PRIMARY));
+			}
+			else if (checked && !down) { Dither(dc, r); Sunken(dc, r); }
 			else if (down) { Rect(dc, r, face); Sunken(dc, r); }
 			else { Rect(dc, r, face); Raised(dc, r); }
-			int off = (down || checked) ? 1 : 0;
+			int off = (!skin && (down || checked)) ? 1 : 0;
 			// the picture
 			if (t->strip && b.bitmap >= 0 && b.bitmap < t->nImg)
 			{
@@ -187,6 +197,7 @@ LRESULT CALLBACK ToolbarProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 						uint32_t c = t->strip->px[(size_t)yy * t->strip->w + b.bitmap * t->iw + xx];
 						if ((c & 0xffffff) == 0xc0c0c0) continue;
 						COLORREF col = RGB((c >> 16) & 255, (c >> 8) & 255, c & 255);
+						if (!enabled && skin) { PetBlendPixel(dc, ix + xx, iy + yy, col, 90); continue; }
 						if (!enabled)
 						{
 							// the grayed picture: white shadow, dark gray body for the dark pixels
@@ -373,9 +384,17 @@ LRESULT CALLBACK StatusProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 			int x1 = (i == s->right.size() - 1 && (w->style & SBARS_SIZEGRIP)) ? std::min(rx, cw) : rx;
 			RECT r = { x + 1, 2, x1 - 1, ch - 1 };
 			if (i == s->right.size() - 1 && (w->style & SBARS_SIZEGRIP)) r.right = cw - 16 < r.left ? r.left : cw - 16 + 14;
-			// the sunken border
+			// the sunken border (the Material look: a line above the bar and a separator between the parts)
+			if (PetSkinOn())
+			{
+				if (i == 0) PetFill(dc, 0, 0, cw, 1, PetSkinColor(SK_OUTLINEVAR));
+				if (i > 0) PetFill(dc, r.left, r.top + 2, 1, r.bottom - r.top - 4, PetSkinColor(SK_OUTLINEVAR));
+			}
+			else
+			{
 			PetFill(dc, r.left, r.top, r.right - r.left, 1, PetSysColor(16)); PetFill(dc, r.left, r.top, 1, r.bottom - r.top, PetSysColor(16));
 			PetFill(dc, r.left, r.bottom - 1, r.right - r.left, 1, PetSysColor(20)); PetFill(dc, r.right - 1, r.top, 1, r.bottom - r.top, PetSysColor(20));
+			}
 			RECT in = { r.left + 1, r.top + 1, r.right - 1, r.bottom - 1 };
 			if (s->parts[i].type & SBT_OWNERDRAW)
 			{
@@ -398,7 +417,8 @@ LRESULT CALLBACK StatusProc(HWND hw, UINT m, WPARAM wp, LPARAM lp)
 				for (int j = 0; j <= k; j++)
 				{
 					int gx = cw - 3 - 4 * j - 1, gy = ch - 3 - 4 * (k - j) - 1;
-					PetFill(dc, gx, gy, 2, 2, PetSysColor(20)); PetFill(dc, gx - 1, gy - 1, 2, 2, PetSysColor(16));
+					if (PetSkinOn()) PetFill(dc, gx, gy, 2, 2, PetSkinColor(SK_OUTLINE));
+					else { PetFill(dc, gx, gy, 2, 2, PetSysColor(20)); PetFill(dc, gx - 1, gy - 1, 2, 2, PetSysColor(16)); }
 				}
 		}
 		EndPaint(hw, &ps);

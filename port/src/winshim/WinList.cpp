@@ -100,10 +100,15 @@ void DrawItems(PetDC* dc, PetWnd* ctl, ListCore& c, int w, int h, bool focus, UI
 		}
 		else
 		{
-			Rect(dc, r, sel ? PetSysColor(13) : back);
+			if (PetSkinOn())
+			{
+				Rect(dc, r, back);
+				if (sel) PetRoundFill(dc, r.left + 1, r.top, r.right - r.left - 2, r.bottom - r.top, 6, PetSysColor(13));
+			}
+			else Rect(dc, r, sel ? PetSysColor(13) : back);
 			RECT clip = r;
 			DrawStrClip(dc, f, r.left + 2, r.top + (c.itemH - TextH(f)) / 2, c.it[i].text, dis ? PetSysColor(17) : sel ? PetSysColor(14) : txt, clip);
-			if (sel && focus && !combo) Dotted(dc, r);
+			if (sel && focus && !combo && !PetSkinOn()) Dotted(dc, r);
 		}
 	}
 	if (c.hasV) { SyncBar(c, w, h); c.vs.enabled = ctl->enabled; c.vs.Draw(dc); }
@@ -628,8 +633,17 @@ LRESULT CALLBACK ComboProc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 					}
 				}
 			}
-			Rect(dc, btn, face);
 			bool down = c->pressed;
+			if (PetSkinOn())
+			{
+				// the Material look: no button, only the arrow
+				Rect(dc, btn, PetSysColor(5));
+				Sunken(dc, (RECT){ 0, 0, cw, c->selH });
+				PetChevron(dc, (btn.left + btn.right) / 2, (btn.top + btn.bottom) / 2, 3, 1, w->enabled ? PetSkinColor(SK_ONVAR) : PetSysColor(17));
+				EndPaint(h, &ps);
+				return 0;
+			}
+			Rect(dc, btn, face);
 			RECT b2 = btn;
 			if (down) Frame1(dc, b2, PetSysColor(16)); else Raised(dc, b2);
 			Triangle(dc, (btn.left + btn.right) / 2 + (down ? 1 : 0), (btn.top + btn.bottom) / 2 + (down ? 1 : 0), 1, 3, w->enabled ? PetSysColor(18) : PetSysColor(17));

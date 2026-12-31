@@ -1,6 +1,7 @@
 // Drawing of the Windows API on pixel buffers: bitmaps, brushes, pens, fonts, device contexts, lines, rectangles, text, copying of pictures.
 // Everything is drawn in 32 bit pixels; the palettes of the old display modes are ignored (colors are given by their values).
 #include "WinCore.h"
+#include "WinSkin.h"
 #include <math.h>
 
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -25,6 +26,10 @@ PETFONT(pwfont_mono_r, "LiberationMono-Regular.ttf");
 PETFONT(pwfont_mono_b, "LiberationMono-Bold.ttf");
 PETFONT(pwfont_mono_i, "LiberationMono-Italic.ttf");
 PETFONT(pwfont_mono_bi, "LiberationMono-BoldItalic.ttf");
+PETFONT(pwfont_rb_r, "Roboto-Regular.ttf");
+PETFONT(pwfont_rb_b, "Roboto-Medium.ttf");
+PETFONT(pwfont_rb_i, "Roboto-Italic.ttf");
+PETFONT(pwfont_rb_bi, "Roboto-MediumItalic.ttf");
 
 int PlatMultiToWide(int page, const char* src, int srcLen, WCHAR* dst, int dstLen);
 int PlatCodePage();
@@ -327,6 +332,21 @@ void PetFill(PetDC* dc, int x, int y, int w, int h, COLORREF color)
 	uint32_t c = PetColor(color);
 	for (int yy = y0; yy < y1; yy++) { uint32_t* p = t.px + (size_t)yy * t.w; for (int xx = x0; xx < x1; xx++) p[xx] = c; }
 }
+// one pixel with an alpha channel (the shapes of the Material skin, WinSkin.cpp)
+void PetBlendPixel(PetDC* dc, int x, int y, COLORREF color, unsigned a)
+{
+	PetTarget t = TargetOf(dc);
+	if (!t.px || a == 0) return;
+	int px = x + dc->ox, py = y + dc->oy;
+	if (px < 0 || py < 0 || px >= t.w || py >= t.h || !InClip(dc, px, py)) return;
+	uint32_t c = PetColor(color);
+	if (a >= 255) { t.px[(size_t)py * t.w + px] = c; return; }
+	uint32_t d = t.px[(size_t)py * t.w + px];
+	uint32_t r = (((c >> 16) & 255) * a + ((d >> 16) & 255) * (255 - a)) / 255;
+	uint32_t g = (((c >> 8) & 255) * a + ((d >> 8) & 255) * (255 - a)) / 255;
+	uint32_t b = ((c & 255) * a + (d & 255) * (255 - a)) / 255;
+	t.px[(size_t)py * t.w + px] = 0xff000000u | (r << 16) | (g << 8) | b;
+}
 
 static void FillWithBrush(PetDC* dc, const RECT& r, PetBrush* br)
 {
@@ -445,6 +465,19 @@ extern DWORD GetSysColor(int);
 BOOL DrawEdge(HDC h, LPRECT r, UINT edge, UINT flags)
 {
 	PetDC* dc = (PetDC*)h;
+	if (PetSkinOn())
+	{
+		// the Material look has no 3D edges: a thin line (the sunken edge of a field a little stronger), a fill for BF_MIDDLE
+		bool sunken = (edge & (2 | 8)) != 0 && !(edge & 5);
+		COLORREF line = PetSkinColor(sunken ? SK_OUTLINEVAR : SK_OUTLINEVAR);
+		int w = r->right - r->left, hh = r->bottom - r->top;
+		if (flags & 0x800) PetFill(dc, r->left, r->top, w, hh, GetSysColor(15));
+		if (flags & 0x1) PetFill(dc, r->left, r->top, 1, hh, line);
+		if (flags & 0x2) PetFill(dc, r->left, r->top, w, 1, line);
+		if (flags & 0x4) PetFill(dc, r->right - 1, r->top, 1, hh, line);
+		if (flags & 0x8) PetFill(dc, r->left, r->bottom - 1, w, 1, line);
+		return TRUE;
+	}
 	COLORREF hi = GetSysColor(20), lo = GetSysColor(16), dk = GetSysColor(21), lt = GetSysColor(22), face = GetSysColor(15);	// 3DHILIGHT, 3DSHADOW, 3DDKSHADOW, 3DLIGHT, BTNFACE
 	bool sunken = (edge & (2 | 8)) != 0 && !(edge & 5);
 	COLORREF tl = sunken ? lo : hi, br = sunken ? hi : dk, tl2 = sunken ? dk : lt, br2 = sunken ? lt : lo;
@@ -481,6 +514,12 @@ static const unsigned char* FontData(int face, int style)
 {
 	static const unsigned char* tab[12] = { pwfont_sans_r, pwfont_sans_b, pwfont_sans_i, pwfont_sans_bi, pwfont_serif_r, pwfont_serif_b, pwfont_serif_i, pwfont_serif_bi,
 		pwfont_mono_r, pwfont_mono_b, pwfont_mono_i, pwfont_mono_bi };
+	if (PetSkinOn())
+	{
+		// the Material look has Roboto instead of the sans serif face (the serif and the fixed pitch faces stay)
+		static const unsigned char* rb[4] = { pwfont_rb_r, pwfont_rb_b, pwfont_rb_i, pwfont_rb_bi };
+		if (face == 0) return rb[style & 3];
+	}
 	return tab[face * 4 + style];
 }
 static stbtt_fontinfo* Info(PetFont* f)

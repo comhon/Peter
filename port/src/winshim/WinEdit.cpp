@@ -391,7 +391,7 @@ void Paint(PetWnd* w, Edit* e)
 			int x = Measure(e, f, e->L[ln].s, std::min(e->b, e->L[ln].e)) - e->sx + 1;
 			if (!e->multi && e->align) { int tw = Measure(e, f, e->L[ln].s, e->L[ln].e); x += e->align == 1 ? (g.tw - tw) / 2 : g.tw - tw; }
 			int y = e->multi ? (ln - e->top) * g.lh : (g.ch - g.lh) / 2;
-			PetFill(dc, x, y, 1, g.lh, 0);
+			PetFill(dc, x, y, 1, g.lh, PetSkinOn() ? PetSysColor(8) : 0);
 			(void)fg;
 		}
 	}
