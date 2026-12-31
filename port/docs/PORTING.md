@@ -33,9 +33,14 @@
   editor that re-encodes), and keep the line ends.
 * Our own files (`Plat*.cpp`, `SoftGL.cpp`, `GLFixed.*`, `FxGLES.cpp`, `D3DXPort.*`, `Widget.*`, `VMem.cpp`, `PetBase.h`,
   `Plat.h`, `CMakeLists.txt`) are UTF-8 with LF.
-* Changes in an original file are added lines: the original code is switched with
-  `#ifdef PET_WIN32_ORIGINAL ... #else ... portable ... #endif`.  The macro is never defined, so the original lines stay
-  in place, untouched, and blame still points at them.
+* How much of the original stays differs between the two parts (measured on 31 Dec 2026):
+  * **Editor:** about 99.4 % of the lines of the 168 original files are unchanged; 32 files changed (+489 / -220 lines).
+    Most changes are added lines, and the original code is switched with
+    `#ifdef PET_WIN32_ORIGINAL ... #else ... portable ... #endif` (14 editor files use the macro).  The macro is never
+    defined, so the original lines stay in place and blame still points at them.
+  * **Runtime:** the same macro is used in only 7 files, and the runtime was changed more deeply: 45 of 116 files changed
+    (about +2 200 / -11 200 lines), so about 8 % of the original lines no longer exist in the port.  For the rest, blame
+    still points at the original author (follow moved and copied lines with the commands below).
 * Renames are separate commits that change nothing else (`d980e08` lower-cased the names of the 3D drivers, `a5db885` moved
   the Loader).  To follow lines across such moves and copies:
 

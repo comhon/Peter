@@ -380,7 +380,7 @@ int main(int argc, char** argv)
 		else if (c == "vkey")
 		{
 			int code; char dir[16];
-			if (sscanf(rest, "%d %15s", &code, dir) == 2) Java_io_github_comhon_peter_Native_windowsKey(Env(), 0, code, !strcmp(dir, "down"), JNI_FALSE);
+			if (sscanf(rest, "%d %15s", &code, dir) == 2) Java_io_github_comhon_peter_Native_windowsKey(Env(), 0, code, !strcmp(dir, "down"), (code >= 0x21 && code <= 0x28) ? JNI_TRUE : JNI_FALSE);		// the arrows are extended keys (as the controls pass them)
 		}
 		else if (c == "trace") PlatTouchTrace = [](const char* t) { fprintf(stderr, "trace: %s\n", t); };		// the record of the touches (as the settings of the app turn it on)
 		else if (c == "text") Java_io_github_comhon_peter_Native_text(Env(), 0, MakeStr(rest));
