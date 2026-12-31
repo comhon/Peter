@@ -42,6 +42,10 @@ INCBIN(petfont_mono_r, "LiberationMono-Regular.ttf");
 INCBIN(petfont_mono_b, "LiberationMono-Bold.ttf");
 INCBIN(petfont_mono_i, "LiberationMono-Italic.ttf");
 INCBIN(petfont_mono_bi, "LiberationMono-BoldItalic.ttf");
+INCBIN(petfont_rb_r, "Roboto-Regular.ttf");
+INCBIN(petfont_rb_b, "Roboto-Medium.ttf");
+INCBIN(petfont_rb_i, "Roboto-Italic.ttf");
+INCBIN(petfont_rb_bi, "Roboto-MediumItalic.ttf");
 
 namespace
 {
@@ -51,6 +55,10 @@ namespace
 		petfont_serif_r, petfont_serif_b, petfont_serif_i, petfont_serif_bi,
 		petfont_mono_r, petfont_mono_b, petfont_mono_i, petfont_mono_bi
 	};
+
+	// the Material skin of the controls (Widget.cpp) has Roboto instead of the sans serif face (the serif and the fixed pitch faces stay)
+	const unsigned char* RobotoData[4] = { petfont_rb_r, petfont_rb_b, petfont_rb_i, petfont_rb_bi };
+	bool			UseRoboto = false;
 
 	stbtt_fontinfo	Faces[12];
 	bool			FaceOk[12];
@@ -68,7 +76,8 @@ namespace
 		if (!FaceTried[i])
 		{
 			FaceTried[i] = true;
-			FaceOk[i] = stbtt_InitFont(&Faces[i], FontData[i], stbtt_GetFontOffsetForIndex(FontData[i], 0)) != 0;
+			const unsigned char* data = (UseRoboto && i < 4) ? RobotoData[i] : FontData[i];
+			FaceOk[i] = stbtt_InitFont(&Faces[i], data, stbtt_GetFontOffsetForIndex(data, 0)) != 0;
 		}
 		return FaceOk[i] ? &Faces[i] : NULL;
 	}
@@ -130,6 +139,14 @@ namespace
 	}
 
 	double RelWidth(double width) { width = fabs(width); return (width <= 0.0001) ? 1.0 : width; }
+}
+
+void PlatFontMaterial(bool on)
+{
+	if (on == UseRoboto) return;
+	UseRoboto = on;
+	for (int i = 0; i < 4; i++) FaceTried[i] = false;
+	Cache.clear();
 }
 
 int FontCellHeight(int height)

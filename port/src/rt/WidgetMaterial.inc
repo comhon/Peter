@@ -3,6 +3,50 @@
 
 int RadiusFor(int h) { int r = h / 2; return r > 20 ? 20 : r; }
 
+// the touch effect: a circle grows from the point of the press (250 ms) and fades after the release; it stays inside the rounded rectangle of the control.
+// It is drawn as long as it lasts, so a quick tap shows it as well (the press itself may be over before the next picture).
+void Ripple(Ctl* c, int x, int y, int w, int h, float r, DWORD color)
+{
+	if (c->PressNs == 0) return;
+	const float GROW = 250e6f, HOLD = 100e6f, FADE = 220e6f;
+	__int64 now = PlatClockNs();
+	float t = (float)(now - c->PressNs) / GROW;
+	if (t < 0) t = 0;
+	float amount = 0.20f;
+	if (c->ReleaseNs != 0)
+	{
+		__int64 from = c->ReleaseNs > c->PressNs + (__int64)HOLD ? c->ReleaseNs : c->PressNs + (__int64)HOLD;
+		float f = (float)(now - from) / FADE;
+		if (f >= 1.0f) { c->PressNs = 0; return; }
+		if (f > 0) amount *= 1.0f - f;
+	}
+	float g = t >= 1.0f ? 1.0f : 1.0f - (1.0f - t) * (1.0f - t);
+	float px = (float)c->PressX, py = (float)c->PressY;
+	if (px < 0) px = 0;
+	if (px > w) px = (float)w;
+	if (py < 0) py = 0;
+	if (py > h) py = (float)h;
+	float dx = px > w - px ? px : w - px, dy = py > h - py ? py : h - py;
+	float R = sqrtf(dx * dx + dy * dy) * g + 1.0f;
+	if (r > w * 0.5f) r = w * 0.5f;
+	if (r > h * 0.5f) r = h * 0.5f;
+	float hw = w * 0.5f, hh = h * 0.5f, cx = x + hw, cy = y + hh;
+	int x0 = x < ClipL ? ClipL : x, x1 = x + w > ClipR ? ClipR : x + w;
+	int y0 = y < ClipT ? ClipT : y, y1 = y + h > ClipB ? ClipB : y + h;
+	for (int j = y0; j < y1; j++)
+		for (int i = x0; i < x1; i++)
+		{
+			float ex = i + 0.5f - (x + px), ey = j + 0.5f - (y + py);
+			float dd = R + 0.5f - sqrtf(ex * ex + ey * ey);
+			if (dd <= 0) continue;
+			float inBox = 0.5f - SdRound(i + 0.5f - cx, j + 0.5f - cy, hw, hh, r);
+			if (inBox <= 0) continue;
+			float cov = (dd > 1 ? 1.0f : dd) * (inBox > 1 ? 1.0f : inBox) * amount;
+			int a = (int)(cov * 255.0f + 0.5f);
+			if (a > 0) Cover(i, j, color, a);
+		}
+}
+
 // a button: Start (the default button) is filled, the others are tonal, a toggle button is outlined until it is on
 void MButton(WINITEM* item, int x, int y, bool def)
 {
@@ -26,6 +70,7 @@ void MButton(WINITEM* item, int x, int y, bool def)
 	if (!none) ShapeFill(x, y, w, h, r, 0, fillc);
 	else if (down) ShapeFill(x, y, w, h, (w < h ? w : h) * 0.5f, 0, StateLayer(TH.surface, TH.onSurface));
 	if (outline) ShapeFill(x, y, w, h, r, 1.0f, dis ? MixCol(TH.surface, TH.onSurface, 31) : TH.outline);
+	if (!dis) Ripple(c, x, y, w, h, none ? (w < h ? w : h) * 0.5f : r, fg);
 	SetClip(x + 2, y + 1, x + w - 2, y + h - 1);
 	if (icon)
 		DrawIcon(item->Icon, x + (w - ICONWIDTH) / 2, y + (h - ICONHEIGHT) / 2);
@@ -95,6 +140,7 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 		else ShapeFill(x, by, bs, bs, 2.5f, 2.0f, off);
 		tx = x + bs + 8;
 	}
+	if (!dis) Ripple(C(item), x, y, w, h, h * 0.5f, on);
 	SetClip(x, y, x + w, y + h);
 	const char* s = item->Text;
 	DrawLabel(item, tx, y + (h - FontH(item)) / 2, s, dis ? Dim(TH.onSurface) : ColText(item), false);

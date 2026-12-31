@@ -4,6 +4,7 @@
 // of a list, the cursor of an edit box, the widths of table columns ...).  The look is the classic Windows one, the colors
 // are the ones of the program (item->FontCol, FontBack).
 #include "Main.h"
+void PlatFontMaterial(bool on);		// PlatFont.cpp: Roboto for the sans serif face in the Material skin
 #include "Font.h"
 #include <string>
 #include <vector>
@@ -42,6 +43,8 @@ namespace
 		bool				Redraw;
 		DWORD				ColText, ColBack;	// own colors (WG_COLOR_*) when HasColors
 		bool				HasColors;
+		__int64				PressNs, ReleaseNs;	// the touch effect (a ripple that grows from the point of the press): the times of the press and the release
+		int					PressX, PressY;		// the point of the press in the control
 	};
 
 	Ctl* C(WINITEM* item) { return (item->Wnd == MainFrame) ? NULL : (Ctl*)item->Wnd; }
@@ -946,6 +949,8 @@ void* WidgetCreate(WINITEM* item, bool window, int style, int exstyle)
 	c->Redraw = true;
 	c->ColText = c->ColBack = 0;
 	c->HasColors = false;
+	c->PressNs = c->ReleaseNs = 0;
+	c->PressX = c->PressY = 0;
 	return c;
 }
 
@@ -1264,6 +1269,7 @@ namespace
 		SkinMode = material ? WG_SKIN_MATERIAL : WG_SKIN_CLASSIC;
 		SkinSwitches = material && sw;
 		TH = MakeTheme(dark);
+		PlatFontMaterial(material);
 	}
 }
 
@@ -1273,6 +1279,7 @@ void WidgetSetSkin(int skin, const WidgetTheme* theme)
 	SkinMode = (skin & WG_SKIN_MATERIAL) ? WG_SKIN_MATERIAL : WG_SKIN_CLASSIC;
 	SkinSwitches = SkinMode == WG_SKIN_MATERIAL && (skin & WG_SKIN_SWITCHES) != 0;
 	TH = theme ? *theme : MakeTheme(false);
+	PlatFontMaterial(SkinMode == WG_SKIN_MATERIAL);
 }
 
 void WidgetCompose(DWORD* screen, int w, int h)
@@ -1465,6 +1472,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 			if (c->Pressed)
 			{
 				c->Pressed = false;
+				c->ReleaseNs = PlatClockNs();
 				if (inside) WidgetPress(item);
 			}
 			c->Drag = 0;
@@ -1556,6 +1564,7 @@ bool WidgetMouse(int mx, int my, int buttons, int what)
 	case WINITEM_BUTTON: case WINITEM_DEFBUTTON: case WINITEM_BUTTONICON: case WINITEM_BUTTONCHECK2:
 	case WINITEM_BUTTONCHECK: case WINITEM_BUTTON3: case WINITEM_BUTTONRADIO: case WINITEM_BUTTONRADIO2:
 		c->Pressed = true;
+		c->PressNs = PlatClockNs(); c->ReleaseNs = 0; c->PressX = mx - x; c->PressY = my - y;
 		CapturedId = id;
 		break;
 
