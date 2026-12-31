@@ -3639,6 +3639,14 @@ JMPCLOSE:
 			case IDN_MAKEPROG:
 				ProgMakeOnMake();
 				return 0;
+
+			case IDN_DUMPPROG:
+				ProgDumpOnCommand();
+				return 0;
+
+			case IDN_REFRESHLIST:
+				ProgRefreshOnCommand();
+				return 0;
 #endif
 
 			case IDN_EXIT:

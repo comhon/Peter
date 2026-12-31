@@ -263,3 +263,9 @@ extern "C" void PetShellShare(const char* path)
 	for (size_t i = 0; i < p.size(); i++) if (p[i] == '\\') p[i] = '/';
 	if (PetRemoteActive()) PetRemoteSend("SHARE", p);
 }
+
+// a message of the editor to the application that is not one of the fixed ones (DUMP file ...)
+extern "C" void PetShellMessage(const char* tag, const char* text)
+{
+	if (PetRemoteActive()) PetRemoteSend(tag ? tag : "?", text ? text : "");
+}

@@ -251,6 +251,8 @@ PetWnd* BuildDialog(const PetDlgTemplate* t, PetWnd* owner, DLGPROC proc, LPARAM
 	*initOk = true;
 	if (r && first && !PetFocus) SetFocus(first);
 	else if (r && first && !IsDescendant(PetFocus, d)) SetFocus(first);
+	// the dialog manager of Windows selects the text of an edit field that it gives the focus to
+	if (r && first && PetFocus == (PetWnd*)first && strcasecmp(((PetWnd*)first)->cls.c_str(), "EDIT") == 0) SendMessage((HWND)first, EM_SETSEL, 0, -1);
 	return d;
 }
 

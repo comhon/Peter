@@ -8,4 +8,10 @@ void ProgMakeOnMake();
 // the text of the dialog and of the menu in the language of the editor (English or Czech); FALSE = the text is not one of these
 BOOL ProgMakeText(int id, CText* text);
 
+// the state of the program as a text file for the application around the editor (the lessons check the work of the learner with it, ProgDump.cpp)
+void ProgDumpOnCommand();
+
+// the application around the editor has added or removed program files: the list of programs is read again (when no program is open)
+void ProgRefreshOnCommand();
+
 #endif

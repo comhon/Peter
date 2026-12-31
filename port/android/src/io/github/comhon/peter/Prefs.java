@@ -62,4 +62,10 @@ final class Prefs
     return Math.max(1f, Math.round(density * 0.8f * 2f) / 2f);
   }
   static void setEditorScale(Context c, float v) { p(c).edit().putFloat("editor_scale", v).apply(); }
+
+  /** The step of a lesson that the learner is at (0 = the first), and whether the lesson was finished. */
+  static int lessonStep(Context c, String id) { return p(c).getInt("lesson:" + id, 0); }
+  static void setLessonStep(Context c, String id, int v) { p(c).edit().putInt("lesson:" + id, v).apply(); }
+  static boolean lessonDone(Context c, String id) { return p(c).getBoolean("lessondone:" + id, false); }
+  static void setLessonDone(Context c, String id, boolean v) { p(c).edit().putBoolean("lessondone:" + id, v).apply(); }
 }

@@ -3,17 +3,17 @@
 src/winshim/WinUiRemote.cpp), gives it input and takes the pictures of its screen.  It is the test of the protocol and of the editor
 as the app uses it.
 
-  edremote.py EDITOR WORKDIR SCRIPT        SCRIPT = lines: wait S | click X Y | rclick X Y | dblclick X Y | drag X Y X2 Y2 | key VK [mods] |
+  edremote.py EDITOR WORKDIR SCRIPT        SCRIPT = lines: wait S | click X Y | rclick X Y | dblclick X Y | drag X Y X2 Y2 | rdrag X Y X2 Y2 | dump NAME | copy SRC DSTINWORK | key VK [mods] |
                                            text STR | cmd ID | wheel X Y N | shot NAME | expect-msg PREFIX | quit
 """
-import os, subprocess, sys, threading, time, struct, queue
+import shutil, os, subprocess, sys, threading, time, struct, queue
 
 class Remote:
     def __init__(self, editor, work, size=(1024, 700), extra_env=None):
         os.makedirs(work, exist_ok=True)
         self.work = work
         self.frame = os.path.join(work, 'frame.bin')
-        env = dict(os.environ, PETER_ED_REMOTE=self.frame, PETER_ED_FRAME=self.frame)
+        env = dict(os.environ, PETER_ED_REMOTE=self.frame, PETER_ED_FRAME=self.frame, PETER_ED_DUMP=os.path.join(work, 'state.dump'))
         env.update(extra_env or {})
         self.p = subprocess.Popen(['bash', '-c', 'ulimit -v 4000000; exec "$0"', editor], cwd=work, env=env, stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
@@ -93,6 +93,17 @@ if __name__ == '__main__':
             r.send('m %d %d' % (x, y)); r.send('d %d %d 1' % (x, y))
             for i in range(1, 11): r.send('m %d %d' % (x + (x2 - x) * i // 10, y + (y2 - y) * i // 10)); time.sleep(0.03)
             r.send('u %d %d 1' % (x2, y2))
+        elif c == 'rdrag':
+            x, y, x2, y2 = map(int, args)
+            r.send('m %d %d' % (x, y)); r.send('d %d %d 2' % (x, y))
+            for i in range(1, 11): r.send('m %d %d' % (x + (x2 - x) * i // 10, y + (y2 - y) * i // 10)); time.sleep(0.03)
+            r.send('u %d %d 2' % (x2, y2))
+        elif c == 'dump':
+            # the state of the program (ProgDump.cpp) into WORK/NAME.dump: python3 -I ... then java LessonCheckTest NAME.dump "condition" ...
+            r.log[:] = [m for m in r.log if not m.startswith('DUMP ')]
+            r.send('x 22200'); m = r.expect('DUMP ', 10); ok = ok and m is not None
+            if m: shutil.copy(m[5:], os.path.join(work, args[0] + '.dump')); print('dump', args[0])
+        elif c == 'copy': os.makedirs(os.path.dirname(os.path.join(work, args[1])), exist_ok=True); shutil.copy(args[0], os.path.join(work, args[1]))
         elif c == 'key': r.key(int(args[0]), int(args[1]) if len(args) > 1 else 0)
         elif c == 'text': r.text(' '.join(args))
         elif c == 'cmd': r.send('x %s' % args[0])

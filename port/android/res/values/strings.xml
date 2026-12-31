@@ -114,4 +114,11 @@
     <string name="lesson_notyet">Not yet: %1$s</string>
     <string name="lesson_open_editor">Open the editor</string>
     <string name="lesson_progress">%1$d of %2$d steps</string>
+    <string name="lesson_hint">Hint</string>
+    <string name="lesson_hint_available">Tap Hint for help.</string>
+    <string name="lesson_notyet_plain">Not yet.</string>
+    <string name="lesson_open_program">Open your program first: select it in the list and tap Open.</string>
+    <string name="lesson_run_it">Start the program (the play button) to continue.</string>
+    <string name="lesson_make_it">Make the app to continue (menu, Make an app).</string>
+    <string name="lesson_load_error">The lessons cannot be loaded.</string>
 </resources>

@@ -72,7 +72,8 @@ if [ -n "$PETER_RUNTIMES_SRC" ] && [ -d "$PETER_RUNTIMES_SRC" ]; then
   for d in windows-x86 linux-x86_64; do [ -d "$PETER_RUNTIMES_SRC/$d" ] && cp -r "$PETER_RUNTIMES_SRC/$d" "$BUILD/apk-editor/assets/runtimes/$d"; done
 fi
 # the text of the lessons (written for the editor of the app)
-[ -d "$HERE/lessons" ] && { mkdir -p "$BUILD/apk-editor/assets/lessons"; cp "$HERE"/lessons/*.json "$BUILD/apk-editor/assets/lessons/" 2>/dev/null || true; }
+mkdir -p "$BUILD/apk-editor/assets/lessons"
+python3 -I "$HERE/../tools/genlessons.py" "$BUILD/apk-editor/assets/lessons/lessons.json" "$HERE/lessons"
 
 # --- 4. the APK: resources + classes.dex + libraries + assets ---
 cp "$BUILD/base.apk" "$BUILD/unsigned.apk"

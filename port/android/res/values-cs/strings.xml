@@ -118,4 +118,11 @@
     <string name="lesson_notyet">Ještě ne: %1$s</string>
     <string name="lesson_open_editor">Otevřít editor</string>
     <string name="lesson_progress">%1$d z %2$d kroků</string>
+    <string name="lesson_hint">Nápověda</string>
+    <string name="lesson_hint_available">Klepněte na Nápovědu.</string>
+    <string name="lesson_notyet_plain">Ještě ne.</string>
+    <string name="lesson_open_program">Nejdřív otevřete svůj program: vyberte ho v seznamu a klepněte na Otevřít.</string>
+    <string name="lesson_run_it">Pro pokračování spusťte program (tlačítko přehrát v liště).</string>
+    <string name="lesson_make_it">Pro pokračování vytvořte aplikaci (nabídka, Vytvořit aplikaci).</string>
+    <string name="lesson_load_error">Lekce nejdou načíst.</string>
 </resources>

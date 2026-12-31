@@ -1,0 +1,627 @@
+# The first lessons: the editor, the first program, the garden.
+# Written for the app (they follow the order of the topics of the guide of Peter; they are not a copy of any text).
+# {IDF_...} and {IDN_...} are the names that the editor itself shows, in the language of the lesson.
+
+lesson tour
+title.en: The editor and its five windows
+title.cs: Editor a jeho pět oken
+about.en: A walk through the editor before we build anything: what the windows are for, how to open and close the branches of a tree, how to edit an element, and how to take a step back. About ten minutes.
+about.cs: Procházka editorem dřív, než cokoli postavíme: k čemu jsou okna, jak otevřít a zavřít větev stromu, jak upravit prvek a jak se vrátit o krok zpět. Asi deset minut.
+
+step
+en: Peter programs are not written as text. A program is a **tree of colored icons**: every icon is a command, a number, a picture or a sound, and you put them together by dragging. Nothing here can be assembled wrongly in the sense of grammar; an icon only accepts what makes sense under it.
+en: In this lesson you only look around. Press **Next** when you have read a step.
+cs: Programy v Petrovi se nepíšou jako text. Program je **strom barevných ikon**: každá ikona je příkaz, číslo, obrázek nebo zvuk a skládáte je přetahováním. Gramatickou chybu tu nejde udělat; ikona přijme jen to, co pod ní dává smysl.
+cs: V této lekci se jen rozhlédnete. Až krok přečtete, stiskněte **Další**.
+
+step
+en: Make a program to look at. In the list of programs tap {IDN_NEW} (the third button of the toolbar, or the File menu), type **Tour** and confirm. The editor opens the empty program.
+cs: Vytvořte si program, na kterém se podíváme. V seznamu programů klepněte na {IDN_NEW} (třetí tlačítko panelu nástrojů, nebo nabídka Soubor), napište **Tour** a potvrďte. Editor otevře prázdný program.
+hint.en: If you see only the list of programs, the program is not open yet. Tap the button with the sheet of paper, type the name and press Enter.
+hint.cs: Pokud vidíte jen seznam programů, program ještě není otevřený. Klepněte na tlačítko s listem papíru, napište jméno a stiskněte Enter.
+check: mode
+check: fn Tour
+
+step
+en: The editor has **five windows**. Top left: {IDN_NADPISOBJ}, the things every function can use. Bottom left: {IDN_NADPISLOC}, the things of the function you are editing. In the middle: the editing field, where the program is assembled. Top right: {IDN_NADPISSTR}, all the commands and the trash. Bottom right: {IDN_NADPISCLS}, the library from which you create new variables and functions.
+en: The window with the dark title bar has the focus. Tap another window to give it the focus.
+cs: Editor má **pět oken**. Vlevo nahoře: {IDN_NADPISOBJ}, to, co mohou používat všechny funkce. Vlevo dole: {IDN_NADPISLOC}, to, co patří funkci, kterou upravujete. Uprostřed editační pole, kde se program skládá. Vpravo nahoře: {IDN_NADPISSTR}, všechny příkazy a koš. Vpravo dole: {IDN_NADPISCLS}, knihovna, ze které vytváříte nové proměnné a funkce.
+cs: Okno s tmavým záhlavím má fokus. Klepnutím na jiné okno mu fokus předáte.
+
+step
+en: Trees open and close. A small square with **+** at the left of an icon means that there is a branch under it; tap it to open the branch, tap the **-** to close it. In {IDN_NADPISSTR} open the first group, {IDF_PETRIK}. You see the commands for the rabbit. Close it again.
+cs: Stromy se otevírají a zavírají. Čtvereček se znaménkem **+** vlevo od ikony znamená, že pod ní je větev; klepnutím ji otevřete, klepnutím na **-** ji zavřete. V okně {IDN_NADPISSTR} otevřete první skupinu, {IDF_PETRIK}. Uvidíte příkazy pro králíka. Pak ji zase zavřete.
+
+step
+en: The arrow at the left of an icon marks the element that is being edited now. The first element in {IDN_NADPISOBJ} is the **main function**, your program itself, and it is named like the program. Tap the second element, the **sheet**, twice quickly (a double tap). The editing field now shows the green sheet of the program window.
+cs: Šipka vlevo od ikony označuje prvek, který se právě edituje. První prvek v okně {IDN_NADPISOBJ} je **hlavní funkce**, tedy váš program, a jmenuje se stejně jako program. Dvakrát rychle klepněte na druhý prvek, **plochu**. V editačním poli se objeví zelená plocha okna programu.
+
+step
+en: Double-tap the main function (the first element) to return to the program. The buttons {IDN_HIST_PREV} and {IDN_HIST_NEXT} in the toolbar do the same: they walk through the history of what you edited, like the buttons of a browser.
+cs: Dvojitým klepnutím na hlavní funkci (první prvek) se vrátíte k programu. Totéž dělají tlačítka {IDN_HIST_PREV} a {IDN_HIST_NEXT} na panelu nástrojů: procházejí historií toho, co jste upravovali, jako tlačítka prohlížeče.
+
+step
+en: Every element has a name that you can change. Select an element (tap its icon once), tap its text, type a new text and confirm. **Esc** (the back button of the phone) returns the old text. Rename the main function to **Tour 2**.
+cs: Každý prvek má jméno, které můžete změnit. Vyberte prvek (jedním klepnutím na ikonu), klepněte na jeho text, napište nový a potvrďte. **Esc** (tlačítko Zpět telefonu) vrátí původní text. Přejmenujte hlavní funkci na **Tour 2**.
+check: fn "Tour 2"
+hint.en: The name shows in the title bar of the finished program. Select the main function, tap its text, replace it and press Enter.
+hint.cs: Jméno se objeví v záhlaví hotového programu. Vyberte hlavní funkci, klepněte na její text, nahraďte ho a stiskněte Enter.
+
+step
+en: Mistakes are cheap. {IDN_UNDO} takes back the last change, {IDN_REDO} brings it back. Use them whenever you are not sure. In this app the editor also saves itself when you leave it.
+cs: Chyby nic nestojí. {IDN_UNDO} vezme zpět poslední změnu, {IDN_REDO} ji vrátí. Používejte je, kdykoli si nejste jistí. V této aplikaci se editor také sám ukládá, když ho opustíte.
+
+step
+en: The buttons {IDN_IN} and {IDN_OUT} change the size of the icons in the window that has the focus; in the picture editors they zoom the picture. On a phone this is the way to get bigger targets for your finger. Try both.
+cs: Tlačítka {IDN_IN} a {IDN_OUT} mění velikost ikon v okně, které má fokus; v editorech obrázků zvětšují obrázek. Na telefonu je to cesta k větším cílům pro prst. Zkuste obě.
+
+step
+en: That is all you need for the first program. Close the editor with the arrow at the top left of the app, or continue with the lesson **First steps**.
+cs: To je vše, co potřebujete k prvnímu programu. Editor zavřete šipkou vlevo nahoře v aplikaci, nebo pokračujte lekcí **První kroky**.
+
+lesson first-steps
+title.en: First steps
+title.cs: První kroky
+about.en: Your first program: the rabbit takes four steps and waits for a key. You drag commands, copy them, run the program and then teach the rabbit to walk a circle. The program you make is a real program that can be turned into an app.
+about.cs: První program: králík udělá čtyři kroky a čeká na klávesu. Přetahujete příkazy, kopírujete je, program spouštíte a nakonec králíka naučíte chodit v kruhu. Vytvořený program je opravdový program, ze kterého půjde udělat aplikace.
+
+step
+en: Make a new program called **Test**: {IDN_NEW}, the name, Enter.
+cs: Vytvořte nový program se jménem **Test**: {IDN_NEW}, jméno, Enter.
+check: mode
+check: fn Test
+
+step
+en: Look at the first group in {IDN_NADPISOBJ}. It has the main function (named Test), the sheet, the empty square and the two characters, {IDF_PETRIK} and {IDF_PETRA}. The arrow shows that the main function is being edited, so the editing field in the middle is empty and waits for commands.
+en: Open the group {IDF_PETRIK} in {IDN_NADPISSTR}.
+cs: Podívejte se na první skupinu v okně {IDN_NADPISOBJ}. Je v ní hlavní funkce (Test), plocha, prázdné políčko a dvě postavy, {IDF_PETRIK} a {IDF_PETRA}. Šipka ukazuje, že se edituje hlavní funkce, a proto je editační pole uprostřed prázdné a čeká na příkazy.
+cs: V okně {IDN_NADPISSTR} otevřete skupinu {IDF_PETRIK}.
+
+step
+en: **Drag** the command {IDF_KROK} from {IDN_NADPISSTR} into the editing field. (Press the icon, move the finger over the editing field, lift.) The command appears at the top left of the field. Dragging from this window **copies**: the original stays where it was.
+cs: **Přetáhněte** příkaz {IDF_KROK} z okna {IDN_NADPISSTR} do editačního pole. (Stiskněte ikonu, přesuňte prst nad editační pole, zvedněte.) Příkaz se objeví vlevo nahoře v poli. Přetažení z tohoto okna **kopíruje**: originál zůstane na místě.
+check: has main IDF_KROK
+hint.en: Drop the icon somewhere in the white middle window. If a black circle with a line appears under the pointer you cannot drop there.
+hint.cs: Ikonu pusťte někde v bílém prostředním okně. Pokud se pod ukazatelem objeví přeškrtnutý černý kruh, tam pustit nejde.
+
+step
+en: One step is not enough. Make **four** {IDF_KROK} commands one under another. Copy the one you have: drag it with the **right** mouse button (on a touch screen: press and hold until the phone vibrates, then drag) and drop it under the first one. Between the windows you always copy; inside a window the left button **moves**.
+cs: Jeden krok nestačí. Udělejte **čtyři** příkazy {IDF_KROK} pod sebou. Ten, který máte, zkopírujte: táhněte ho **pravým** tlačítkem myši (na dotykovém displeji: stiskněte a držte, až telefon zavibruje, a pak táhněte) a pusťte ho pod první. Mezi okny se vždy kopíruje; uvnitř okna **levé** tlačítko přesouvá.
+check: has main IDF_KROK 4
+hint.en: A command dropped onto another command becomes its child (it is moved inside it). Drop the copy on the **lower part** of the command above, or on the empty space under the list, so that the commands stay in a row.
+hint.cs: Příkaz pustěný na jiný příkaz se stane jeho potomkem. Kopii pusťte na **dolní část** příkazu nad ním nebo na prázdné místo pod seznamem, aby příkazy zůstaly v řadě.
+
+step
+en: The program needs a last command, otherwise the window closes at once. In {IDN_NADPISSTR} open the group **controls**, in it the subgroup **keyboard**, and drag {IDF_KLAV_VKEY_WAIT} behind the four steps.
+cs: Program potřebuje poslední příkaz, jinak se okno hned zavře. V okně {IDN_NADPISSTR} otevřete skupinu **ovládání**, v ní podskupinu **klávesnice** a přetáhněte {IDF_KLAV_VKEY_WAIT} za čtyři kroky.
+check: has main IDF_KLAV_VKEY_WAIT
+check: has main IDF_KROK 4
+
+step
+en: Run it: tap {IDN_START} (the first button, or F5). A window with a green sheet opens; the rabbit stands in the bottom left corner, walks four steps to the right and waits. Any key closes the program (on the phone: the back button).
+cs: Spusťte ho: klepněte na {IDN_START} (první tlačítko, nebo F5). Otevře se okno se zelenou plochou; králík stojí vlevo dole, udělá čtyři kroky doprava a čeká. Program zavře libovolná klávesa (na telefonu tlačítko Zpět).
+event: run
+
+step
+en: Now teach the rabbit to walk a small circle: after each {IDF_KROK} add a {IDF_VLEVO} (turn left). Four times step and turn make a square and the rabbit ends where it started. The {IDF_KLAV_VKEY_WAIT} stays last.
+cs: Teď králíka naučte chodit v malém kruhu: za každý příkaz {IDF_KROK} přidejte {IDF_VLEVO} (otočit se doleva). Čtyřikrát krok a otočení dá čtverec a králík skončí tam, kde začal. {IDF_KLAV_VKEY_WAIT} zůstane poslední.
+check: has main IDF_KROK 4
+check: has main IDF_VLEVO 4
+check: has main IDF_KLAV_VKEY_WAIT
+
+step
+en: Run it again and watch the rabbit.
+cs: Spusťte program znovu a sledujte králíka.
+event: run
+
+step
+en: Done. You have made a program. It lives in the folder of programs and can be run on its own. Later, in the lesson **Making an app**, you will turn it into an APK. Next: **The garden**.
+cs: Hotovo. Vytvořili jste program. Leží ve složce programů a dá se spustit samostatně. Později v lekci **Vytvoření aplikace** z něj uděláte APK. Dál: **Zahrádka**.
+
+lesson garden
+title.en: The garden
+title.cs: Zahrádka
+about.en: The rabbit plants a flower garden. You draw your own item, lay it down with a command, and then replace the copies by loops: first a loop with a count, then nested loops.
+about.cs: Králík sází zahrádku. Nakreslíte vlastní předmět, položíte ho příkazem a kopie nahradíte smyčkami: nejdřív smyčkou s počtem, potom vnořenými smyčkami.
+
+step
+en: Make a program called **Garden**.
+cs: Vytvořte program **Garden**.
+check: mode
+check: fn Garden
+
+step
+en: First the flower. In {IDN_NADPISOBJ}, under the group, copy the element {IDF_NONE} (the empty green square) with the right mouse button (press and hold, then drag) and drop it below the last element of the group. A copy named "empty square 2" appears. Rename it to **Flower** (select it, tap its text, type, Enter).
+cs: Nejdřív květina. V okně {IDN_NADPISOBJ} zkopírujte pravým tlačítkem (stiskněte a držte, pak táhněte) prvek {IDF_NONE} (prázdné zelené políčko) pod poslední prvek skupiny. Objeví se kopie s názvem „prázdné políčko 2“. Přejmenujte ji na **Flower** (vyberte, klepněte na text, napište, Enter).
+check: obj * Flower
+hint.en: Right-drag, not left-drag: the left button would move the original square out of its place. If that happens, use Undo.
+hint.cs: Táhněte pravým tlačítkem, ne levým: levé by původní políčko přesunulo. Pokud se to stane, použijte Zpět.
+
+step
+en: Draw the flower. Double-tap **Flower**; the item opens enlarged in the editing field. In the toolbar choose the tool **Sphere** (a list of tools), pick red from the colors at the bottom and drag from the top of the picture towards the middle: that is the bloom. Pick dark green, choose **Line** and draw the stalk and two leaves.
+cs: Nakreslete květinu. Dvojitě klepněte na **Flower**; předmět se otevře zvětšený v editačním poli. Na panelu nástrojů zvolte nástroj **Koule** (seznam nástrojů), dole vyberte červenou a táhněte od horní části obrázku ke středu: to je květ. Vyberte tmavě zelenou, zvolte **Čára** a nakreslete stonek a dva listy.
+check: drawn Flower
+hint.en: The check sees that the picture is not one plain color any more. Draw at least something with two colors.
+hint.cs: Kontrola pozná, že obrázek už není jednobarevný. Nakreslete aspoň něco dvěma barvami.
+
+step
+en: Back to the program: double-tap the main function (or use {IDN_HIST_PREV}). Open {IDF_PETRIK} in {IDN_NADPISSTR} and drag {IDF_PREDMET} to the **very beginning** of the program. A small equals sign appears in front of it: it needs a parameter.
+cs: Zpět k programu: dvakrát klepněte na hlavní funkci (nebo použijte {IDN_HIST_PREV}). V okně {IDN_NADPISSTR} otevřete {IDF_PETRIK} a přetáhněte {IDF_PREDMET} **úplně na začátek** programu. Před ním se objeví znaménko rovnosti: potřebuje parametr.
+check: has main IDF_PREDMET
+
+step
+en: Give it the parameter: drag **Flower** from {IDN_NADPISOBJ} so that its upper left corner lands on the lower right corner of {IDF_PREDMET}. The target lights up when it will accept the drop. The equals sign disappears; the branch now means "lay a flower in front of the rabbit".
+cs: Dejte mu parametr: přetáhněte **Flower** z okna {IDN_NADPISOBJ} tak, aby jeho levý horní roh dopadl na pravý dolní roh {IDF_PREDMET}. Cíl se rozsvítí, když pustění přijme. Znaménko rovnosti zmizí; větev teď znamená „polož před králíka květinu“.
+check: uses main Flower
+hint.en: The drop target is decided by the lower left corner of what you drag. Move it a little to the right and up until the text of the target is framed.
+hint.cs: Cíl pustění určuje levý dolní roh přetahovaného prvku. Posuňte ho trochu doprava a nahoru, až se text cíle orámuje.
+
+step
+en: Copy that branch (right drag) so that every {IDF_KROK} has a flower before it: four times flower, step. Keep the key wait at the end.
+cs: Zkopírujte tu větev (pravé tlačítko), aby před každým příkazem {IDF_KROK} byla květina: čtyřikrát květina a krok. Čekání na klávesu nechte na konci.
+check: uses main Flower 4
+check: has main IDF_KROK 4
+
+step
+en: Run the program. The rabbit plants four flowers along the bottom edge (and steps on them; he is learning).
+cs: Spusťte program. Králík zasadí čtyři květiny podél spodního okraje (a šlape po nich; učí se).
+event: run
+
+step
+en: Four copies are fine, fifteen would be silly. Use a **loop**. Drag {IDF_REPEAT} from the group **program control** to the very beginning of the program. It brings two parts that cannot be removed: the number of repetitions and the body.
+cs: Čtyři kopie jsou v pořádku, patnáct by bylo hloupé. Použijte **smyčku**. Přetáhněte {IDF_REPEAT} ze skupiny **řízení programu** na úplný začátek programu. Přinese dvě části, které nejdou odstranit: počet opakování a tělo.
+check: has main IDF_REPEAT
+
+step
+en: Move **one** flower command and **one** {IDF_KROK} into the body of the loop (the part named "repeat commands"). Delete the other copies of both (select and press Delete, or drag them to the trash window). Leave {IDF_VLEVO} and the key wait where they are.
+cs: Do těla smyčky (části „opakuj příkazy“) přesuňte **jeden** příkaz s květinou a **jeden** {IDF_KROK}. Ostatní kopie smažte (vyberte a stiskněte Delete, nebo je přetáhněte do okna koše). {IDF_VLEVO} a čekání na klávesu nechte na místě.
+check: in main IDF_REPEAT IDF_PREDMET
+check: in main IDF_REPEAT IDF_KROK
+
+step
+en: The number of repetitions is a numeric constant. Open the group **calculations** and drag {IDF_NUM} into the part "for number of repetitions". Under it drag the digits: **1**, then **4**. The number is read from the top: 14.
+cs: Počet opakování je číselná konstanta. Otevřete skupinu **výpočty** a přetáhněte {IDF_NUM} do části „pro počet opakování“. Pod ni přetáhněte číslice: **1** a pak **4**. Číslo se čte shora: 14.
+check: in main IDF_REPEAT IDF_NUM
+check: in main IDF_REPEAT IDF_1
+check: in main IDF_REPEAT IDF_4
+
+step
+en: Run it. The rabbit plants flowers all the way along the bottom edge, turns up and waits. (He leaves the first square empty: the flower is laid in front of him.)
+cs: Spusťte ho. Králík sází květiny po celém spodním okraji, otočí se nahoru a čeká. (První políčko vynechá: květina se pokládá před něj.)
+event: run
+
+step
+en: Four sides need a loop around the loop. Drag a second {IDF_REPEAT} to the very beginning, put **4** in it, and move into its body the first loop and the {IDF_VLEVO}. The key wait stays last, outside both.
+cs: Čtyři strany chtějí smyčku kolem smyčky. Přetáhněte druhý {IDF_REPEAT} na úplný začátek, dejte do něj **4** a do jeho těla přesuňte první smyčku a {IDF_VLEVO}. Čekání na klávesu zůstane poslední, mimo obě smyčky.
+check: has main IDF_REPEAT 2
+check: in main IDF_REPEAT IDF_VLEVO
+check: in main IDF_REPEAT IDF_4
+
+step
+en: Run it: the rabbit walks around the whole garden. Try a larger number in the inner loop (44) and a larger one in the outer loop to see what the rabbit does at the wall.
+cs: Spusťte ho: králík obejde celou zahrádku. Zkuste v malé smyčce větší číslo (44) a větší číslo ve vnější smyčce a uvidíte, co králík dělá u zdi.
+event: run
+
+step
+en: Add a **note**: an element can have a description that explains it. Select the outer loop, tap its text and write what it does. The program can then be read as a sentence. Next: **The garden with a condition**.
+cs: Přidejte **poznámku**: prvek může mít popis, který ho vysvětluje. Vyberte vnější smyčku, klepněte na její text a napište, co dělá. Program pak jde číst jako věta. Dál: **Zahrádka s podmínkou**.
+
+lesson garden-while
+title.en: The garden with a condition
+title.cs: Zahrádka s podmínkou
+about.en: The same garden, but the rabbit decides by looking: he plants while the square in front of him is empty. You learn the condition loop, the comparison of items and how a condition reads as a sentence.
+about.cs: Tatáž zahrádka, ale králík se rozhoduje pohledem: sází, dokud je políčko před ním prázdné. Naučíte se smyčku s podmínkou, porovnání předmětů a jak se podmínka čte jako věta.
+
+step
+en: Continue in the program **Garden** (open it from the list: select it, tap Open). Or make a new program **Garden2** and draw a Flower again. We will use the first loop with a count only as a model; build the condition version next to it.
+cs: Pokračujte v programu **Garden** (otevřete ho ze seznamu: vyberte ho a klepněte na Otevřít). Nebo vytvořte nový program **Garden2** a znovu nakreslete Flower. První smyčku s počtem použijeme jen jako vzor; verzi s podmínkou postavíme vedle.
+check: mode
+
+step
+en: Drag {IDF_WHILE} to the beginning. Its first part is the condition, the second the body. Move one flower command and one {IDF_KROK} into the body.
+cs: Přetáhněte {IDF_WHILE} na začátek. První část je podmínka, druhá tělo. Do těla přesuňte jeden příkaz s květinou a jeden {IDF_KROK}.
+check: has main IDF_WHILE
+check: in main IDF_WHILE IDF_KROK
+
+step
+en: Now the condition: "the item in front of the rabbit is the empty square". Drag {IDF_EQU_ICO} (group **sheet**) into the condition part, then into it {IDF_PREDMET} and **{IDF_NONE}** (the empty square from {IDN_NADPISOBJ}). The comparison compares two items and answers yes or no.
+cs: Teď podmínka: „předmět před králíkem je prázdné políčko“. Přetáhněte {IDF_EQU_ICO} (skupina **plocha**) do části podmínky a do ní {IDF_PREDMET} a **{IDF_NONE}** (prázdné políčko z okna {IDN_NADPISOBJ}). Porovnání porovná dva předměty a odpoví ano nebo ne.
+check: in main IDF_WHILE IDF_EQU_ICO
+check: in main IDF_WHILE IDF_PREDMET
+
+step
+en: Run it. The rabbit plants flowers until he meets something that is not an empty square: the edge of the window. Read the loop aloud as the rabbit would: "while the item in front of me is the empty square, lay a flower and step".
+cs: Spusťte ho. Králík sází květiny, dokud nenarazí na něco, co není prázdné políčko: na okraj okna. Přečtěte smyčku nahlas, jak by ji četl králík: „dokud je předmět přede mnou prázdné políčko, polož květinu a udělej krok“.
+event: run
+
+step
+en: A second condition loop around it makes the rabbit walk the whole border and stop when he meets his own flowers. Put {IDF_VLEVO} behind the inner loop, wrap both into a second {IDF_WHILE} with the same condition, and keep the key wait last. Run it.
+cs: Druhá smyčka s podmínkou kolem ní přiměje králíka obejít celý okraj a zastavit, až narazí na vlastní květiny. Dejte {IDF_VLEVO} za vnitřní smyčku, obě zabalte do druhého {IDF_WHILE} se stejnou podmínkou a čekání na klávesu nechte poslední. Spusťte.
+check: has main IDF_WHILE 2
+check: has main IDF_EQU_ICO 2
+check: in main IDF_WHILE IDF_VLEVO
+event: run
+
+lesson marks
+title.en: Walking on marks
+title.cs: Chůze po značkách
+about.en: The rabbit follows arrows that you lay on the sheet. You learn to draw items, to put them on the sheet, the keyboard (without waiting), the endless loop that ends with Esc, and the conditional command with two branches.
+about.cs: Králík následuje šipky, které položíte na plochu. Naučíte se kreslit předměty, pokládat je na plochu, číst klávesnici (bez čekání), nekonečnou smyčku ukončenou klávesou Esc a podmíněný příkaz se dvěma větvemi.
+
+step
+en: Make a program **Marks**. Copy the empty square twice and name the copies **Left** and **Right**. Draw an arrow to the left in one and to the right in the other.
+cs: Vytvořte program **Marks**. Dvakrát zkopírujte prázdné políčko a kopie pojmenujte **Left** a **Right**. Do jedné nakreslete šipku doleva, do druhé doprava.
+check: mode
+check: fn Marks
+check: drawn Left
+check: drawn Right
+
+step
+en: Double-tap the **sheet** and lay marks on it so that the rabbit (who starts bottom left, looking right) can walk a closed track: drag Left and Right to the sheet, then move (left) or copy (right) them. Turn the editing mode off when you are done.
+cs: Dvakrát klepněte na **plochu** a rozmístěte značky tak, aby králík (začíná vlevo dole a dívá se doprava) mohl obejít uzavřenou dráhu: přetáhněte Left a Right na plochu a pak je přesouvejte (levé tlačítko) nebo kopírujte (pravé). Až budete hotovi, vypněte režim úprav.
+
+step
+en: The program is an endless loop that ends with Esc. Drag {IDF_WHILE} into the main function, put {IDF_NEQU} (from **calculations**, comparisons) into its condition. The first value is {IDF_KLAV_VKEY} (keyboard; it does **not** wait), the second {IDF_VK_ESC} (keyboard, keys, control keys).
+cs: Program je nekonečná smyčka, kterou ukončí Esc. Přetáhněte {IDF_WHILE} do hlavní funkce, do podmínky dejte {IDF_NEQU} (z **výpočtů**, porovnání). První hodnota je {IDF_KLAV_VKEY} (klávesnice; **nečeká**), druhá {IDF_VK_ESC} (klávesnice, klávesy, řídicí klávesy).
+check: has main IDF_WHILE
+check: in main IDF_WHILE IDF_NEQU
+check: in main IDF_WHILE IDF_KLAV_VKEY
+check: in main IDF_WHILE IDF_VK_ESC
+
+step
+en: In the body put {IDF_IF}. Its condition: {IDF_EQU_ICO} with {IDF_PREDMET} and **Left**. Under "then do" put {IDF_KROK} and {IDF_VLEVO}: if a left arrow lies in front of the rabbit, he steps onto it and turns left.
+cs: Do těla dejte {IDF_IF}. Podmínka: {IDF_EQU_ICO} s {IDF_PREDMET} a **Left**. Pod „pak proveď“ dejte {IDF_KROK} a {IDF_VLEVO}: leží-li před králíkem šipka doleva, vstoupí na ni a otočí se doleva.
+check: in main IDF_IF IDF_EQU_ICO
+check: uses main Left
+check: in main IDF_IF IDF_VLEVO
+
+step
+en: Copy the whole {IDF_IF} (right drag) into its own "else do" part. In the copy change **Left** to **Right** (drag Right onto Left's place and delete Left) and {IDF_VLEVO} to {IDF_VPRAVO}. In the else part of the copy put only a {IDF_KROK}.
+cs: Celý {IDF_IF} zkopírujte (pravé tlačítko) do jeho vlastní části „jinak proveď“. V kopii změňte **Left** na **Right** (přetáhněte Right na místo Left a Left smažte) a {IDF_VLEVO} na {IDF_VPRAVO}. Do části „jinak“ kopie dejte jen {IDF_KROK}.
+check: has main IDF_IF 2
+check: uses main Right
+check: has main IDF_VPRAVO
+
+step
+en: Run it: the rabbit follows the arrows. Press Esc (the phone's back button) to stop. To make him faster open the sprite **{IDF_PETRIK}** (double tap), tap **{IDN_SPRITEPAR}** and set "phases per step" to 4.
+cs: Spusťte ho: králík následuje šipky. Zastavíte ho klávesou Esc (tlačítko Zpět telefonu). Aby byl rychlejší, otevřete sprajt **{IDF_PETRIK}** (dvojité klepnutí), klepněte na **{IDN_SPRITEPAR}** a nastavte „fází na krok“ na 4.
+event: run
+
+lesson maze
+title.en: The maze
+title.cs: Bludiště
+about.en: The rabbit finds his way out of a maze by following the wall. You learn to take items from the library, to set the size of the sheet, the logical operators not and or, and nested loops.
+about.cs: Králík hledá cestu z bludiště podle zdi. Naučíte se brát předměty z knihovny, nastavit velikost plochy, logické operátory neplatí-li, že, a nebo a vnořené smyčky.
+
+step
+en: Make a program **Way**. In the library (bottom right) open **item**, then the group **[examples]**, the subgroup **Cottage**, and drag **Door** and **Wall** into {IDN_NADPISOBJ}. These are ready-made items.
+cs: Vytvořte program **Way**. V knihovně (vpravo dole) otevřete **předmět**, pak skupinu **[vzory]**, podskupinu **Chaloupka**, a přetáhněte **Dveře** a **Zeď** do okna {IDN_NADPISOBJ}. Jsou to hotové předměty.
+check: mode
+check: fn Way
+check: obj * "~door|~dve"
+check: obj * "~wall|~zeď|~zed"
+
+step
+en: Double-tap the sheet, tap **{IDN_DIMEN}** and set the size 12 by 10. Build a maze of walls with one door. Peter starts bottom left and looks right.
+cs: Dvakrát klepněte na plochu, klepněte na **{IDN_DIMEN}** a nastavte rozměry 12 × 10. Postavte bludiště ze zdí s jedněmi dveřmi. Petřík začíná vlevo dole a dívá se doprava.
+
+step
+en: The main loop runs until the rabbit stands on the door: {IDF_WHILE} with {IDF_NOT} (from **calculations**, logic) and inside it {IDF_EQU_ICO} comparing {IDF_PREDMET_POZ} (group **{IDF_PETRIK}**, extension) with the door.
+cs: Hlavní smyčka běží, dokud králík nestojí na dveřích: {IDF_WHILE} s {IDF_NOT} (z **výpočtů**, logika) a v něm {IDF_EQU_ICO}, které porovnává {IDF_PREDMET_POZ} (skupina **{IDF_PETRIK}**, rozšíření) s dveřmi.
+check: has main IDF_WHILE
+check: in main IDF_WHILE IDF_NOT
+check: has main IDF_PREDMET_POZ
+
+step
+en: In the body: first {IDF_VPRAVO} (turn right), then an inner {IDF_WHILE} that turns left as long as the way is blocked: its condition is {IDF_OR} of two comparisons, "item in front is Wall" and "item in front is the {IDF_OKRAJ}" (group sheet). Its body is {IDF_VLEVO}. After the inner loop put {IDF_KROK}.
+cs: V těle nejdřív {IDF_VPRAVO} (otočit se doprava), pak vnitřní {IDF_WHILE}, které se točí doleva, dokud je cesta zablokovaná: podmínka je {IDF_OR} dvou porovnání, „předmět před králíkem je Zeď“ a „předmět před králíkem je {IDF_OKRAJ}“ (skupina plocha). Tělo je {IDF_VLEVO}. Za vnitřní smyčku dejte {IDF_KROK}.
+check: in main IDF_WHILE IDF_OR
+check: has main IDF_OKRAJ
+check: uses main "~wall|~zeď|~zed"
+check: has main IDF_VPRAVO
+
+step
+en: After the main loop: turn the rabbit to us with {IDF_VLEVO} and wait for a key ({IDF_KLAV_VKEY_WAIT}). Run the program and watch him walk along the right-hand wall.
+cs: Za hlavní smyčkou otočte králíka k nám příkazem {IDF_VLEVO} a čekejte na klávesu ({IDF_KLAV_VKEY_WAIT}). Spusťte program a sledujte, jak jde podél pravé zdi.
+check: has main IDF_KLAV_VKEY_WAIT
+event: run
+
+step
+en: Swap {IDF_VLEVO} and {IDF_VPRAVO} in the loops: the rabbit now keeps to the left wall. In this maze he finds the door sooner. Why? Try to say it in one sentence.
+cs: Zaměňte {IDF_VLEVO} a {IDF_VPRAVO} ve smyčkách: králík teď drží levou zeď. V tomto bludišti najde dveře dřív. Proč? Zkuste to říct jednou větou.
+event: run
+
+lesson keyboard
+title.en: Keyboard control
+title.cs: Ovládání klávesnicí
+about.en: You steer the rabbit yourself, three ways: by turning, by direction, and by holding keys. You learn the multi-branch command, groups, turning parts off, functions and copying through the clipboard.
+about.cs: Králíka řídíte sami, třemi způsoby: otáčením, směrem a držením kláves. Naučíte se vícestupňové větvení, skupiny, vypínání částí, funkce a kopírování přes schránku.
+
+step
+en: Continue in the program **Way** (the maze). Put {IDF_GROUP} into the main loop, move all the existing commands of the loop into it, collapse it and describe it "Peter walks himself". Then select the group and tap **{IDN_OFF}**: it turns grey and the program behaves as if it were not there.
+cs: Pokračujte v programu **Way** (bludiště). Do hlavní smyčky dejte {IDF_GROUP}, přesuňte do ní všechny dosavadní příkazy smyčky, sbalte ji a popište „Petřík chodí sám“. Pak skupinu vyberte a klepněte na **{IDN_OFF}**: zešedne a program se chová, jako by v něm nebyla.
+check: mode
+check: has main IDF_GROUP
+check: fn Way
+
+step
+en: Under the group put {IDF_CASE} (multi-branch). As the value of the expression put {IDF_KLAV_VKEY_WAIT} (it waits for a key and hands over its code). Copy the part "execute commands in case of" three times, so you have four branches.
+cs: Pod skupinu dejte {IDF_CASE} (větvení). Jako hodnotu výrazu dejte {IDF_KLAV_VKEY_WAIT} (čeká na klávesu a předá její kód). Část „proveď příkazy v případě“ zkopírujte třikrát, aby byly čtyři větve.
+check: has main IDF_CASE
+check: has main IDF_KLAV_VKEY_WAIT
+check: has main IDF_CASE_EQU 4
+
+step
+en: Into the tested values put the keys {IDF_VK_UP}, {IDF_VK_LEFT}, {IDF_VK_RIGHT}, {IDF_VK_DOWN} (keyboard, keys, control keys). Commands: up = {IDF_KROK}, left = {IDF_VLEVO}, right = {IDF_VPRAVO}, down = {IDF_VZAD}. Run it: the arrow keys steer the rabbit like a car.
+cs: Do testovaných hodnot dejte klávesy {IDF_VK_UP}, {IDF_VK_LEFT}, {IDF_VK_RIGHT}, {IDF_VK_DOWN} (klávesnice, klávesy, řídicí klávesy). Příkazy: nahoru = {IDF_KROK}, vlevo = {IDF_VLEVO}, vpravo = {IDF_VPRAVO}, dolů = {IDF_VZAD}. Spusťte: šipky řídí králíka jako auto.
+check: has main IDF_VK_UP
+check: has main IDF_VK_LEFT
+check: has main IDF_VK_RIGHT
+check: has main IDF_VK_DOWN
+event: run
+
+step
+en: The rabbit still walks through walls. A **function** will keep the careful step in one place. Drag **function** from the library into {IDN_NADPISOBJ} and call it **Careful step**. Double-tap it; it is empty.
+cs: Králík stále chodí zdmi. **Funkce** udrží opatrný krok na jednom místě. Přetáhněte **funkci** z knihovny do okna {IDN_NADPISOBJ} a pojmenujte ji **Careful step**. Dvakrát na ni klepněte; je prázdná.
+check: fn "Careful step"
+
+step
+en: In the function: {IDF_IF} with the condition "the item in front is not the Wall" (use {IDF_NOT}); then do {IDF_KROK}. Now replace the plain {IDF_KROK} commands in the branches by the function: drag **Careful step** onto them. A function is used like any command.
+cs: Ve funkci: {IDF_IF} s podmínkou „předmět před králíkem není Zeď“ (použijte {IDF_NOT}); pak proveď {IDF_KROK}. Teď prosté příkazy {IDF_KROK} ve větvích nahraďte funkcí: přetáhněte na ně **Careful step**. Funkce se používá jako každý příkaz.
+check: in fn:"Careful step" IDF_IF IDF_NOT
+check: in fn:"Careful step" IDF_IF IDF_KROK
+check: uses main "Careful step"
+
+step
+en: Keys held down give a smoother walk. Copy the {IDF_CASE} block, turn the old one off, and replace each branch by an {IDF_IF}: if {IDF_KLAV_TEST} (there is pressed key) with the right key, then turn (the {IDF_SMER} command, direction) and do the careful step. At the end of the last else put {IDF_WAIT}: a good program lets the computer rest.
+cs: Podržené klávesy dávají plynulejší chůzi. Zkopírujte blok {IDF_CASE}, starý vypněte a každou větev nahraďte příkazem {IDF_IF}: je-li {IDF_KLAV_TEST} (klávesa je stisknutá) se správnou klávesou, otoč se (příkaz {IDF_SMER}, směr) a udělej opatrný krok. Na konec posledního „jinak“ dejte {IDF_WAIT}: dobrý program nechává počítač odpočinout.
+check: has main IDF_KLAV_TEST 4
+check: has main IDF_WAIT
+
+step
+en: Run it and try holding a key. Then add {IDF_KLAV_FLUSH} (flush out of key buffer) in the old method, if you left it on, to see why it exists: the keyboard repeats faster than the rabbit walks, so keys pile up.
+cs: Spusťte ho a zkuste držet klávesu. Pak do staré metody, pokud ji máte zapnutou, přidejte {IDF_KLAV_FLUSH} (vyprázdnění bufferu kláves), abyste viděli, proč existuje: klávesnice opakuje rychleji, než králík chodí, a klávesy se hromadí.
+event: run
+
+lesson monsters
+title.en: Plenty of monsters
+title.cs: Spousta příšer
+about.en: Monsters appear at random places and you shoot them. You learn random numbers, probabilities, the second character Lucy as a helper, functions with parameters, breaking out of a loop, and sprites (the shot).
+about.cs: Příšery se objevují na náhodných místech a vy je střílíte. Naučíte se náhodná čísla, pravděpodobnost, druhou postavu Lucku jako pomocníka, funkce s parametrem, přerušení smyčky a sprajty (výstřel).
+
+step
+en: Open the program **Way** from the keyboard lesson (with the last control method on). Make an item **Monster** (copy of the empty square) and draw a monster.
+cs: Otevřete program **Way** z lekce o klávesnici (se zapnutou poslední metodou ovládání). Vytvořte předmět **Monster** (kopie prázdného políčka) a nakreslete příšeru.
+check: mode
+check: drawn Monster
+
+step
+en: Monsters appear at random. In the main loop add {IDF_IF} with the condition {IDF_LT} (is less than): the first value {IDF_RAND} (random number from 0 up to 1), the second a number 0.2. The random number is below 0.2 in one case of five.
+cs: Příšery se objevují náhodně. Do hlavní smyčky přidejte {IDF_IF} s podmínkou {IDF_LT} (je menší než): první hodnota {IDF_RAND} (náhodné číslo od 0 do 1), druhá číslo 0.2. Náhodné číslo je menší než 0,2 v jednom případě z pěti.
+check: has main IDF_RAND
+check: has main IDF_LT
+check: has main IDF_IF
+
+step
+en: Where? Use Lucy. Put her on a random square: set her horizontal position ({IDF_PETRA_POZICEX}) to {IDF_INTEGER} of {IDF_RAND} with the parameter {IDF_MAP_WIDTH}, and her vertical position ({IDF_PETRA_POZICEY}) the same with {IDF_MAP_HEIGHT}. {IDF_INTEGER} cuts off the decimals: you get a whole number from 0 up to the width minus one.
+cs: Kam? Použijte Lucku. Postavte ji na náhodné políčko: její vodorovnou polohu ({IDF_PETRA_POZICEX}) nastavte na {IDF_INTEGER} z {IDF_RAND} s parametrem {IDF_MAP_WIDTH}, svislou ({IDF_PETRA_POZICEY}) stejně s {IDF_MAP_HEIGHT}. {IDF_INTEGER} odřízne desetinná místa: vyjde celé číslo od 0 do šířky minus jedna.
+check: has main IDF_PETRA_POZICEX
+check: has main IDF_PETRA_POZICEY
+check: has main IDF_INTEGER 2
+check: has main IDF_MAP_WIDTH
+check: has main IDF_MAP_HEIGHT
+
+step
+en: Lay the monster only on an empty square: a second {IDF_IF} with {IDF_EQU_ICO} comparing {IDF_PETRA_PREDMET_POZ} (item on Lucy's position) with the empty square; then do the command that lays the monster on Lucy's position (the item **Monster** under the element {IDF_PETRA_PREDMET_POZ} used as a command). Run it: monsters grow in the maze.
+cs: Příšeru pokládejte jen na prázdné políčko: druhé {IDF_IF} s {IDF_EQU_ICO}, které porovnává {IDF_PETRA_PREDMET_POZ} (předmět na pozici Lucky) s prázdným políčkem; pak proveď příkaz, který položí příšeru na Lučinu pozici (předmět **Monster** pod prvkem {IDF_PETRA_PREDMET_POZ} použitým jako příkaz). Spusťte: v bludišti rostou příšery.
+check: has main IDF_PETRA_PREDMET_POZ
+check: uses main Monster
+event: run
+
+step
+en: Now a function with a **parameter**. Copy **Careful step** to a new function **Step in a direction**; in the window {IDN_NADPISLOC} drag a numeric variable **number** (from the library) onto **input variables** and name it **wanted direction**. In the branches of the key control call the function and give it the direction as the parameter instead of setting the direction separately.
+cs: Teď funkce s **parametrem**. Zkopírujte **Careful step** na novou funkci **Step in a direction**; v okně {IDN_NADPISLOC} přetáhněte číselnou proměnnou **číslo** (z knihovny) na **vstupní proměnné** a pojmenujte ji **wanted direction**. Ve větvích ovládání klávesami volejte funkci a předávejte jí směr jako parametr místo samostatného nastavení směru.
+check: fn "Step in a direction"
+check: obj * "wanted direction"
+check: uses main "Step in a direction" 4
+
+step
+en: The shot is Lucy. Open the sprite **Lucy**, tap **{IDN_SPRITEPAR}** and set "phases per step" to 2 and the moving phases to 0. Draw a small ball into the first picture and copy it to the others. Tap **{IDN_TEST}** to see it fly.
+cs: Výstřelem je Lucka. Otevřete sprajt **Lucka**, klepněte na **{IDN_SPRITEPAR}** a nastavte „fází na krok“ na 2 a fáze pohybu na 0. Do prvního obrázku nakreslete malou kuličku a zkopírujte ji do ostatních. Klepnutím na **{IDN_TEST}** uvidíte, jak letí.
+
+step
+en: Fire with the spacebar: {IDF_IF} with {IDF_KLAV_TEST} and {IDF_VK_SPACE}. Put Lucy on the rabbit (position and direction), make her visible ({IDF_PETRA_RYCHLE} yes). Then {IDF_REPEAT} 4 times: if the item in front of Lucy is a wall, {IDF_WHILE_BREAK}; step; if the item on her position is a Monster, lay the empty square and break. At the end make Lucy invisible.
+cs: Střílejte mezerníkem: {IDF_IF} s {IDF_KLAV_TEST} a {IDF_VK_SPACE}. Lucku postavte na králíka (poloha a směr) a zviditelněte ji ({IDF_PETRA_RYCHLE} ano). Potom {IDF_REPEAT} 4krát: je-li předmět před Luckou zeď, {IDF_WHILE_BREAK}; krok; je-li předmět na její pozici příšera, polož prázdné políčko a přeruš. Nakonec Lucku zneviditelněte.
+check: has main IDF_VK_SPACE
+check: has main IDF_PETRA_RYCHLE
+check: in main IDF_REPEAT IDF_WHILE_BREAK
+check: has main IDF_PETRA_KROK
+
+step
+en: Run it and clear the maze of monsters. Ideas for later: a hit counter, a sound for the shot (the element **play sound** with a sound from the library, for example from the group [examples] Weapon), a moan of the monster.
+cs: Spusťte ho a vyčistěte bludiště od příšer. Nápady na později: počítadlo zásahů, zvuk výstřelu (prvek **přehraj zvuk** se zvukem z knihovny, třeba ze skupiny [vzory] Zbraně), sténání příšery.
+event: run
+
+lesson snake
+title.en: Snake
+title.cs: Had
+about.en: A complete game: a snake eats food and poison. It is the longest lesson and it uses nearly everything: flags of the sheet, a saved sheet, lists, functions, a main loop with timing, random choices, multi-branch commands and the window title as a score board. Take it in several sittings; the lesson remembers where you stopped.
+about.cs: Kompletní hra: had jí jídlo a jed. Je to nejdelší lekce a používá skoro vše: příznaky plochy, uloženou plochu, seznamy, funkce, hlavní smyčku s časováním, náhodné volby, větvení a nadpis okna jako tabuli se skóre. Vezměte ji na víckrát; lekce si pamatuje, kde jste skončili.
+
+step
+en: Make a program **Snake**. Put the **Wall** item (library, [examples], Cottage) into {IDN_NADPISOBJ}. Open the sheet and set its size to 20 by 16. Lay a wall around the sheet with the tool **{IDN_FILLMAP}** and add some walls inside.
+cs: Vytvořte program **Snake**. Předmět **Zeď** (knihovna, [vzory], Chaloupka) dejte do okna {IDN_NADPISOBJ}. Otevřete plochu a nastavte velikost 20 × 16. Nástrojem **{IDN_FILLMAP}** obehnejte plochu zdí a přidejte zdi dovnitř.
+check: mode
+check: fn Snake
+check: obj * "~wall|~zeď|~zed"
+
+step
+en: Every square of the sheet has five yes/no **flags** and three numbers. We use flag 1 for "wall". In the sheet editor choose the editing of flag 1, turn on **{IDN_EDITMAP}**, and tap every wall square so that its flag turns on. Then the program does not need to compare pictures: it asks the flag.
+cs: Každé políčko plochy má pět příznaků ano/ne a tři čísla. Příznak 1 použijeme pro „zeď“. V editoru plochy zvolte úpravy příznaku 1, zapněte **{IDN_EDITMAP}** a klepněte na každé políčko zdi, aby se jeho příznak zapnul. Program pak nemusí porovnávat obrázky: zeptá se příznaku.
+
+step
+en: Draw the items: five kinds of food (name them Food 1 to Food 5), five matching snake pieces (Piece 1 to Piece 5), three poisons (Poison 1 to Poison 3) and a snake piece with a skull (Skull). Copy the empty square for each.
+cs: Nakreslete předměty: pět druhů jídla (Food 1 až Food 5), k nim pět článků hada (Piece 1 až Piece 5), tři jedy (Poison 1 až Poison 3) a článek hada s lebkou (Skull). Pro každý zkopírujte prázdné políčko.
+check: drawn "Food 1"
+check: drawn "Poison 1"
+check: drawn Skull
+
+step
+en: The head is Peter. Open the sprite, tap **{IDN_SPRITEPAR}** and set "delay between phases" to 165, "phases per step" to 0, standstill phases 2 and moving phases 0. Draw a snake head, copy it to the other rows and turn it according to the direction of the row. Test it.
+cs: Hlavou je Petřík. Otevřete sprajt, klepněte na **{IDN_SPRITEPAR}** a nastavte „prodlevu mezi fázemi“ na 165, „fází na krok“ na 0, fáze v klidu 2 a fáze pohybu 0. Nakreslete hlavu hada, zkopírujte ji do ostatních řádků a otočte podle směru řádku. Vyzkoušejte.
+
+step
+en: The list. Drag the element **list** (library) into {IDN_NADPISOBJ} and call it **food list**. Rename its three parts: the size to "number of foods", the index to "food index", the increment to "food index increment". Add two items to the list, **Food** and **Piece**: a list is like a book whose pages each hold one food and its piece.
+cs: Seznam. Přetáhněte prvek **seznam** (knihovna) do okna {IDN_NADPISOBJ} a pojmenujte ho **food list**. Přejmenujte jeho tři části: velikost na „počet jídel“, index na „index jídla“, přírůstek na „přírůstek indexu jídla“. Přidejte do seznamu dva předměty, **Food** a **Piece**: seznam je jako kniha, jejíž každá stránka drží jedno jídlo a jeho článek.
+check: obj * "food list"
+
+step
+en: Fill the list at the start of the program. Group it: set the "number of foods" to 5, the index to 0 and the increment to 1; then set the **Food** to the five foods one by one (the index advances by itself after each) and the **Piece** to the five pieces; at the end set the increment back to 0. Put it in a group named "fill the lists".
+cs: Seznam naplňte na začátku programu. Seskupte to: „počet jídel“ nastavte na 5, index na 0 a přírůstek na 1; pak do **Food** postupně dosaďte pět jídel (index se po každém sám posune) a do **Piece** pět článků; na konci přírůstek vraťte na 0. Dejte to do skupiny „naplnění seznamů“.
+check: has main IDF_GROUP
+check: size main 20
+
+step
+en: Save the empty sheet for new games. Create a variable of the type **sheet** (copy the element from the library) and call it "saved sheet". At the start of the program a command saves the main sheet into it; later the same command in the reverse order restores it.
+cs: Prázdnou plochu uložte pro nové hry. Vytvořte proměnnou typu **plocha** (zkopírujte prvek z knihovny) a pojmenujte ji „saved sheet“. Na začátku programu ji příkaz uloží z hlavní plochy; později stejný příkaz v opačném pořadí plochu obnoví.
+check: obj * "saved sheet"
+
+step
+en: Numbers and flags of the game: numeric variables "maximum score", "snake length", "next step counter", a logical variable "snake movement flag", and functions **new game**, **display length** and **death**. Create them in {IDN_NADPISOBJ} from the library.
+cs: Čísla a příznaky hry: číselné proměnné „maximum score“, „snake length“, „next step counter“, logická proměnná „snake movement flag“ a funkce **new game**, **display length** a **death**. Vytvořte je v okně {IDN_NADPISOBJ} z knihovny.
+check: fn "new game"
+check: fn "display length"
+check: fn death
+check: obj * "snake length"
+
+step
+en: **new game**: movement flag off, length 0, counter 1, restore the saved sheet, hide Peter, set his position to 9, 8, turn him right, show him, call **display length**. The window title is a variable: in **display length** use {IDF_CAPTION}, {IDF_TEXT_ADD} (merge texts) and {IDF_TEXT_FORMAT} (number to text) to show "Snake: 3 pieces".
+cs: **new game**: příznak pohybu vypnout, délka 0, počítadlo 1, obnovit uloženou plochu, skrýt Petříka, nastavit jeho polohu na 9, 8, otočit ho doprava, zobrazit ho, zavolat **display length**. Nadpis okna je proměnná: ve funkci **display length** použijte {IDF_CAPTION}, {IDF_TEXT_ADD} (spojení textů) a {IDF_TEXT_FORMAT} (číslo na text), aby ukazoval „Had: 3 články“.
+check: has fn:"display length" IDF_CAPTION
+check: has fn:"display length" IDF_TEXT_ADD
+check: has fn:"display length" IDF_TEXT_FORMAT
+check: has fn:"new game" IDF_PETRA_RYCHLE
+
+step
+en: The main loop: after the preparation add {IDF_WHILE} with the condition {IDF_TRUE} (yes): endless. In it, in this order: key control, movement, creation of items, and {IDF_WAIT} at the end. Insert the wait now, the rest will follow.
+cs: Hlavní smyčka: po přípravě přidejte {IDF_WHILE} s podmínkou {IDF_TRUE} (ano): nekonečná. V ní v tomto pořadí: ovládání klávesami, pohyb, vytváření předmětů a na konci {IDF_WAIT}. Čekání vložte hned, zbytek přijde.
+check: in main IDF_WHILE IDF_WAIT
+check: in main IDF_WHILE IDF_TRUE
+check: has main IDF_WHILE
+
+step
+en: Creation of items: {IDF_IF} with {IDF_RAND} below 0.03 (three percent of the passes). Put Lucy on a random square (as in the monsters), and if her square is empty decide by another random number: below 0.1 poison, otherwise food. Food: set the food index to a random number below the "number of foods", remember it in numeric value 1 of the square, lay the food from the list and turn on flag 3.
+cs: Vytváření předmětů: {IDF_IF} s {IDF_RAND} pod 0,03 (tři procenta průchodů). Lucku postavte na náhodné políčko (jako u příšer) a je-li prázdné, rozhodněte dalším náhodným číslem: pod 0,1 jed, jinak jídlo. Jídlo: index jídla nastavte na náhodné číslo menší než „počet jídel“, zapamatujte ho v číselné hodnotě 1 políčka, polož jídlo ze seznamu a zapněte příznak 3.
+check: has main IDF_RAND 3
+check: has main IDF_MAP_SWC3
+check: uses main "food list"
+
+step
+en: Poison uses {IDF_CASE} on a random whole number from 0 to 5: values 0 and 1 give a skull, 2 a box of poison, 3 to 5 a toadstool (so the chances are 33, 17 and 50 percent). Finish it with flag 2.
+cs: Jed používá {IDF_CASE} na náhodné celé číslo od 0 do 5: hodnoty 0 a 1 dají lebku, 2 krabičku s jedem, 3 až 5 muchomůrku (šance tedy 33, 17 a 50 procent). Dokončete příznakem 2.
+check: has main IDF_CASE
+check: has main IDF_MAP_SWC2
+
+step
+en: Key control: {IDF_CASE} on {IDF_KLAV_VKEY} with branches for Left, Right, Up and Down: turn Peter and turn on the movement flag; for Esc end the function with {IDF_EXIT}. Run: you can turn the head and new items appear.
+cs: Ovládání klávesami: {IDF_CASE} na {IDF_KLAV_VKEY} s větvemi pro Left, Right, Up a Down: otočit Petříka a zapnout příznak pohybu; pro Esc ukončit funkci příkazem {IDF_EXIT}. Spusťte: jde otáčet hlavu a objevují se nové předměty.
+check: has main IDF_EXIT
+check: has main IDF_VK_ESC
+event: run
+
+step
+en: Movement: when the flag is on, decrease the counter; at zero set it back to 9 (two steps per second at 18 passes per second) and move. Put Lucy on Peter, turn her in his direction and step: if flag 1 is on in front (wall or piece) the snake dies; otherwise every piece moves one square on and the head steps forward. The directions to the previous piece are stored in numeric value 2 of the squares.
+cs: Pohyb: je-li příznak zapnutý, zmenšete počítadlo; při nule ho vraťte na 9 (dva kroky za sekundu při 18 průchodech za sekundu) a pohněte hadem. Lucku postavte na Petříka, otočte ji jeho směrem a udělejte krok: je-li vpředu zapnutý příznak 1 (zeď nebo článek), had zahyne; jinak se každý článek posune o políčko a hlava udělá krok. Směry k předchozímu článku se ukládají do číselné hodnoty 2 políček.
+check: has main IDF_MAP_SWC1
+check: has main IDF_PETRA_KROK
+check: has main IDF_REPEAT
+
+step
+en: After the move test what is under the head: flag 3 means food (lay the food's piece from the list where the snake ended, turn flag 1 on, make the snake longer, show the length), flag 2 means poison (a skull piece, then **death**).
+cs: Po pohybu zjistěte, co je pod hlavou: příznak 3 znamená jídlo (polož článek jídla ze seznamu tam, kde had skončil, zapni příznak 1, prodluž hada, ukaž délku), příznak 2 znamená jed (článek s lebkou a pak **death**).
+check: uses main Skull
+check: uses main "snake length" 2
+
+step
+en: **death**: store the length as the new maximum score, wait a moment, redraw every piece as a skull going back along the stored directions, wait, clear the pieces and start **new game**; flush the key buffer after it. Run the finished game. Congratulations: this is a real game.
+cs: **death**: délku uložte jako nové maximální skóre, chvíli počkejte, každý článek překreslete na lebku zpět podle uložených směrů, počkejte, články smažte a spusťte **new game**; po něm vyprázdněte buffer kláves. Spusťte hotovou hru. Gratulujeme: tohle je opravdová hra.
+check: has fn:death IDF_WAIT
+check: has fn:death IDF_KLAV_FLUSH
+event: run
+
+lesson graphics
+title.en: Graphics
+title.cs: Grafika
+about.en: Drawing with commands: points, lines, circles, text and pictures at random places, with random colors. You learn the layers of the window, the color mixer, the timing with the wait command, and how a picture is drawn.
+about.cs: Kreslení příkazy: body, čáry, kružnice, text a obrázky na náhodných místech s náhodnými barvami. Naučíte se vrstvy okna, míchání barev, časování příkazem čekání a kreslení obrázku.
+
+step
+en: A program window has layers like the sea: at the bottom the graphics, above it the sprites with a negative height, then the layer of items (the sheet), above them the sprites with positive height (the rabbit). Graphics are drawn at the bottom and show only where the items above are transparent.
+cs: Okno programu má vrstvy jako moře: dole grafika, nad ní sprajty se zápornou výškou, pak vrstva předmětů (plocha) a nad ní sprajty s kladnou výškou (králík). Grafika se kreslí dole a je vidět jen tam, kde jsou předměty nad ní průhledné.
+
+step
+en: Make a program **Graphic**. Hide Peter ({IDF_RYCHLE} with **no**), then an endless {IDF_WHILE} until Esc (as in the lesson Walking on marks) with {IDF_WAIT} in its body.
+cs: Vytvořte program **Graphic**. Skryjte Petříka ({IDF_RYCHLE} s **ne**), potom nekonečné {IDF_WHILE} do Esc (jako v lekci Chůze po značkách) s {IDF_WAIT} v těle.
+check: mode
+check: fn Graphic
+check: has main IDF_RYCHLE
+check: in main IDF_WHILE IDF_WAIT
+
+step
+en: Make the empty square transparent: open it, pick the top left color of the palette (purple: it means transparent) and fill the whole item with the **filled box** tool. Without it the green squares would cover the graphics.
+cs: Udělejte prázdné políčko průhledné: otevřete ho, vyberte barvu vlevo nahoře v paletě (fialová: znamená průhlednou) a vyplňte celý předmět nástrojem **vyplněný obdélník**. Bez toho by zelená políčka grafiku zakrývala.
+
+step
+en: In the loop draw a point: {IDF_POINT} from the group **graphic**, **drawing**. Its pen color is made by {IDF_COLOR_SYNTH} with three {IDF_RAND} for red, green and blue; the pen width {IDF_RAND} with 9; the position {IDF_RAND} with {IDF_MAP_WIDTH} and {IDF_MAP_HEIGHT}. Run: colored points appear.
+cs: Ve smyčce nakreslete bod: {IDF_POINT} ze skupiny **grafika**, **kreslení**. Barvu pera vytvoří {IDF_COLOR_SYNTH} se třemi {IDF_RAND} pro červenou, zelenou a modrou; šířku pera {IDF_RAND} s 9; polohu {IDF_RAND} s {IDF_MAP_WIDTH} a {IDF_MAP_HEIGHT}. Spusťte: objevují se barevné body.
+check: in main IDF_WHILE IDF_POINT
+check: has main IDF_COLOR_SYNTH
+check: has main IDF_RAND 6
+event: run
+
+step
+en: Try other commands in the same way: {IDF_LINE}, {IDF_BOX}, {IDF_BOX_FILL}, {IDF_CIRCLE}, {IDF_CIRCLE_FILL}, {IDF_SPHERE} and {IDF_TRIANGLE}. Copy the point command and change it, or drag a new one. Then {IDF_GRAPH_TEXT} writes a text (it has many optional parameters; the ones you leave out take their defaults).
+cs: Stejně zkuste další příkazy: {IDF_LINE}, {IDF_BOX}, {IDF_BOX_FILL}, {IDF_CIRCLE}, {IDF_CIRCLE_FILL}, {IDF_SPHERE} a {IDF_TRIANGLE}. Zkopírujte příkaz bodu a upravte ho, nebo přetáhněte nový. Potom {IDF_GRAPH_TEXT} napíše text (má mnoho nepovinných parametrů; ty, které vynecháte, mají výchozí hodnoty).
+check: has main IDF_LINE
+check: has main IDF_CIRCLE
+check: has main IDF_GRAPH_TEXT
+event: run
+
+step
+en: Timing: the {IDF_WAIT} command waits for the clock of the computer (about 18 passes per second) and also lets the window be drawn. Put 0 into it: the drawing becomes as fast as the device can. Then turn it off with **{IDN_OFF}**: the picture becomes noise. Put it back.
+cs: Časování: příkaz {IDF_WAIT} čeká na hodiny počítače (asi 18 průchodů za sekundu) a také nechá okno vykreslit. Dejte do něj 0: kreslení bude tak rychlé, jak zařízení stačí. Pak ho vypněte tlačítkem **{IDN_OFF}**: obraz se změní v šum. Vraťte ho.
+
+step
+en: Pictures: from the library take a picture ([examples], Drawing) into {IDN_NADPISOBJ}, and draw it at random places with {IDF_PIC_DISP}. {IDF_PICTURE_ZOOM} gives it a random size. Run the finished program: a collage.
+cs: Obrázky: z knihovny vezměte obrázek ([vzory], Kresby) do okna {IDN_NADPISOBJ} a vykreslujte ho na náhodných místech příkazem {IDF_PIC_DISP}. {IDF_PICTURE_ZOOM} mu dá náhodnou velikost. Spusťte hotový program: koláž.
+check: has main IDF_PIC_DISP
+check: has main IDF_PICTURE_ZOOM
+event: run
+
+lesson make-app
+title.en: Making an app
+title.cs: Vytvoření aplikace
+about.en: Turn any program into an Android app, a Windows EXE or a Linux program, and give it to a friend. You learn the dialog Make a program, the signing key of your apps, and how to hand the file over.
+about.cs: Z libovolného programu udělejte aplikaci pro Android, EXE pro Windows nebo program pro Linux a předejte ji kamarádovi. Naučíte se dialog Vytvořit program, podpisový klíč vašich aplikací a předání souboru.
+
+step
+en: Open a program that you made, for example **Test** or **Garden**.
+cs: Otevřete program, který jste vytvořili, například **Test** nebo **Garden**.
+check: mode
+
+step
+en: Open the menu of the app (three lines at the top) and choose **Make an app, EXE or ELF**. (On a computer: File, Make a program.)
+cs: Otevřete nabídku aplikace (tři čárky nahoře) a zvolte **Vytvořit aplikaci, EXE nebo ELF**. (Na počítači: Soubor, Vytvořit program.)
+
+step
+en: In the dialog choose the target: **Android APK** gives an app that you can install on a phone; **Windows EXE** gives a program for Windows (with one more file, SDL2.dll, that belongs next to it); **Linux ELF** gives a program for Linux. Set the title and the package name (lowercase, with dots, like io.github.you.test), and tap **Make**.
+cs: V dialogu zvolte cíl: **Android APK** dá aplikaci, kterou nainstalujete do telefonu; **Windows EXE** dá program pro Windows (s dalším souborem, SDL2.dll, který patří vedle něj); **Linux ELF** dá program pro Linux. Nastavte název a jméno balíčku (malými písmeny, s tečkami, jako io.github.you.test) a klepněte na **Vytvořit**.
+event: make
+
+step
+en: The first time you make an APK the editor creates **your own signing key**. The key is what says that updates of your app come from you: keep a copy (menu, **Signing key of my apps**, save a copy). Without it you cannot update an app you gave away; with a new key Android treats the new APK as another app.
+cs: Při první aplikaci APK vytvoří editor **váš vlastní podpisový klíč**. Klíč dokládá, že aktualizace vaší aplikace pocházejí od vás: uschovejte si jeho kopii (nabídka, **Podpisový klíč mých aplikací**, uložit kopii). Bez něj nemůžete aktualizovat aplikaci, kterou jste rozdali; s novým klíčem Android bere nové APK jako jinou aplikaci.
+
+step
+en: The app offers the finished file to be shared: send it by a messenger, put it on a drive or save it to the phone. Whoever gets an APK has to allow installation from that source once. That is all: the program you made is now an app.
+cs: Aplikace nabídne hotový soubor ke sdílení: pošlete ho messengerem, dejte ho na disk nebo uložte do telefonu. Kdo APK dostane, musí jednou povolit instalaci z daného zdroje. To je vše: program, který jste vytvořili, je teď aplikace.

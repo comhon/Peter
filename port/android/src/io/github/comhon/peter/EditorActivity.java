@@ -33,7 +33,7 @@ import java.util.zip.ZipInputStream;
  * (its menu, its trees, its pictures); the app bar has what a phone needs: the keyboard, start, save, and the commands of the application
  * (making an app, importing programs, the lessons, the zoom).
  */
-public class EditorActivity extends Activity implements EditorHost.Listener
+public class EditorActivity extends Activity implements EditorHost.Listener, LessonPanel.Owner
 {
   private static final int REQ_IMPORT = 41, REQ_KEY_SAVE = 42, REQ_KEY_LOAD = 43;
 
@@ -41,6 +41,9 @@ public class EditorActivity extends Activity implements EditorHost.Listener
   private EditorView view;
   private TextView titleView;
   private boolean keyboardWanted, keyboardOn;
+  private LinearLayout content;
+  private LessonPanel panel;
+  private View lessonButton;
 
   @Override protected void onCreate(Bundle b)
   {
@@ -79,6 +82,12 @@ public class EditorActivity extends Activity implements EditorHost.Listener
     LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
     tp.leftMargin = Ui.dp(8);
     bar.addView(titleView, tp);
+    lessonButton = Ui.iconButton(this, R.drawable.ic_style, Ui.c.primary, new View.OnClickListener()
+    {
+      public void onClick(View v) { if (panel != null) panel.setVisibility(panel.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE); }
+    });
+    lessonButton.setVisibility(View.GONE);
+    bar.addView(lessonButton);
     bar.addView(Ui.iconButton(this, R.drawable.ic_keyboard, Ui.c.onSurfaceVariant, new View.OnClickListener()
     {
       public void onClick(View v) { toggleKeyboard(); }
@@ -93,9 +102,12 @@ public class EditorActivity extends Activity implements EditorHost.Listener
     }));
     root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(56)));
 
+    content = new LinearLayout(this);
+    content.setOrientation(LinearLayout.HORIZONTAL);
     view = new EditorView(this, host);
     view.setScale(Prefs.editorScale(this, Ui.density));
-    root.addView(view, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+    content.addView(view, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1));
+    root.addView(content, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
     setContentView(root);
     view.requestFocus();
   }
@@ -104,12 +116,14 @@ public class EditorActivity extends Activity implements EditorHost.Listener
   {
     // the program to edit (from the library or from a lesson): it is copied into the folder of the editor and chosen there
     if (i == null) return;
+    String lessonId = i.getStringExtra("lesson");
+    if (lessonId != null) startLesson(lessonId);
     String path = i.getStringExtra("edit");
     if (path != null)
     {
       File src = new File(path);
       File dst = new File(host.programsDir(), src.getName());
-      try { copy(src, dst); host.send("r 0 0"); }
+      try { copy(src, dst); host.command(EditorHost.CMD_REFRESH); }
       catch (IOException e) { Toast.makeText(this, e.toString(), Toast.LENGTH_LONG).show(); }
     }
   }
@@ -169,8 +183,47 @@ public class EditorActivity extends Activity implements EditorHost.Listener
     keyboardOn = !keyboardOn;
   }
 
+  // ---- the lesson ----
+
+  private void startLesson(String id)
+  {
+    try
+    {
+      Lessons.Lesson l = Lessons.find(Lessons.load(this, Lessons.language()), id);
+      if (l == null) return;
+      if (panel != null) content.removeView(panel);
+      panel = new LessonPanel(this, l, this);
+      int w = Math.min(Ui.dp(340), getResources().getDisplayMetrics().widthPixels * 38 / 100);
+      content.addView(panel, new LinearLayout.LayoutParams(w, ViewGroup.LayoutParams.MATCH_PARENT));
+      lessonButton.setVisibility(View.VISIBLE);
+      host.command(EditorHost.CMD_REFRESH);
+    }
+    catch (Exception e) { Toast.makeText(this, getString(R.string.lesson_load_error) + " " + e, Toast.LENGTH_LONG).show(); }
+  }
+
+  @Override public void requestDump() { host.command(EditorHost.CMD_DUMP); }
+
+  @Override public void showList()
+  {
+    if (panel != null) { content.removeView(panel); panel = null; }
+    lessonButton.setVisibility(View.GONE);
+    startActivity(new Intent(this, LessonsActivity.class));
+  }
+
+  @Override public void leave()
+  {
+    if (panel != null) { content.removeView(panel); panel = null; }
+    lessonButton.setVisibility(View.GONE);
+  }
+
+  @Override public void dump(String path)
+  {
+    if (panel != null) panel.onDump(new File(path));
+  }
+
   @Override public void run(String path)
   {
+    if (panel != null) panel.onEvent("run");
     Intent i = new Intent(this, PlayerActivity.class);
     i.putExtra("path", path);
     i.putExtra("name", baseName(path));
@@ -179,6 +232,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener
 
   @Override public void share(String path)
   {
+    if (panel != null) panel.onEvent("make");
     File f = new File(path);
     if (!f.isFile()) return;
     Intent send;
@@ -295,8 +349,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener
         if (data.getClipData() != null) for (int k = 0; k < data.getClipData().getItemCount(); k++) n += importOne(data.getClipData().getItemAt(k).getUri());
         else if (data.getData() != null) n = importOne(data.getData());
         Toast.makeText(this, getResources().getQuantityString(R.plurals.added, n, n), Toast.LENGTH_SHORT).show();
-        // the editor lists the folder again when its window is asked to
-        host.send("r 0 0");
+        host.command(EditorHost.CMD_REFRESH);
       }
       else if (req == REQ_KEY_SAVE)
       {

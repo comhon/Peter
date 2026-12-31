@@ -38,13 +38,14 @@ final class EditorHost
     void keyboard(boolean wanted);
     void run(String path);
     void share(String path);
+    void dump(String path);
     void clipboard(String text);
     void ended(int code);
   }
 
   // the commands of the editor (resource.h), as the items of its menu
   static final int CMD_START = 6, CMD_NEW = 7, CMD_OPEN = 8, CMD_CLOSE = 9, CMD_SAVE = 10, CMD_CUT = 11, CMD_COPY = 12, CMD_PASTE = 13, CMD_HELP = 15,
-    CMD_DELETE = 18, CMD_ABOUT = 19, CMD_UNDO = 22, CMD_REDO = 23, CMD_MAKE = 22000;
+    CMD_DELETE = 18, CMD_ABOUT = 19, CMD_UNDO = 22, CMD_REDO = 23, CMD_MAKE = 22000, CMD_DUMP = 22200, CMD_REFRESH = 22201;
 
   private static EditorHost instance;
 
@@ -161,6 +162,7 @@ final class EditorHost
       env.put("TMPDIR", ctx.getCacheDir().getAbsolutePath());
       env.put("PETER_RUNTIMES", runtimes.getAbsolutePath());
       env.put("PETER_KEY", keyFile().getAbsolutePath());
+      env.put("PETER_ED_DUMP", new File(ctx.getCacheDir(), "editor.dump").getAbsolutePath());
       process = pb.start();
       stdin = process.getOutputStream();
       final InputStream out = process.getInputStream();
@@ -229,6 +231,7 @@ final class EditorHost
         else if (line.startsWith("B ")) { clip = new String(Base64.decode(arg, Base64.DEFAULT)); if (l != null) l.clipboard(clip); }
         else if (line.startsWith("RUN ")) { if (l != null) l.run(arg); }
         else if (line.startsWith("SHARE ")) { if (l != null) l.share(arg); }
+        else if (line.startsWith("DUMP ")) { if (l != null) l.dump(arg); }
       }
     });
   }

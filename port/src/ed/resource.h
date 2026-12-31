@@ -1694,6 +1694,10 @@
 #define IDC_MP_KEY                     22111
 #define IDC_MP_INFO                    22112
 
+// the state of the program for the lessons of the application (ProgDump.cpp)
+#define IDN_DUMPPROG                   22200
+#define IDN_REFRESHLIST                22201
+
 // Next default values for new objects
 // 
 #ifdef APSTUDIO_INVOKED
