@@ -77,7 +77,9 @@ void MButton(WINITEM* item, int x, int y, bool def)
 	else
 	{
 		const char* s = item->Text;
+		FitW = w - 12;
 		DrawLabel(item, x + (w - LabelW(item, s)) / 2, y + (h - FontH(item)) / 2, s, fg, false);
+		FitW = 0;
 	}
 	SetClip(0, 0, CW, CH);
 	if (FocusRing && FocusId == IndexOf(item) && !dis) ShapeFill(x - 1, y - 1, w + 2, h + 2, r + 1, 2.0f, def ? TH.onSurface : TH.primary);
@@ -102,13 +104,13 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 		float cx = x + bs * 0.5f, cy = by + bs * 0.5f, R = bs * 0.5f;
 		MDisc(cx, cy, R, checked ? on : off, 2.0f);
 		if (checked) MDisc(cx, cy, R * 0.5f, on);
-		tx = x + bs + 8;
+		tx = x + bs + 6;
 	}
 	else if (SkinSwitches)
 	{
 		int sh = bs + 4;
 		if (sh > h) sh = h;
-		int sw = sh * 8 / 5, sy = y + (h - sh) / 2;
+		int sw = sh * 3 / 2, sy = y + (h - sh) / 2;
 		float r = sh * 0.5f;
 		if (checked)
 		{
@@ -121,7 +123,7 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 			ShapeFill(x, sy, sw, sh, r, 2.0f, off);
 			MDisc(x + r, sy + r, r * 0.5f, off);
 		}
-		tx = x + sw + 8;
+		tx = x + sw + 6;
 	}
 	else
 	{
@@ -143,6 +145,7 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 	if (!dis) Ripple(C(item), x, y, w, h, h * 0.5f, on);
 	SetClip(x, y, x + w, y + h);
 	const char* s = item->Text;
+	FitW = x + w - tx - 2;
 	DrawLabel(item, tx, y + (h - FontH(item)) / 2, s, dis ? Dim(TH.onSurface) : ColText(item), false);
 	SetClip(0, 0, CW, CH);
 	if (FocusRing && FocusId == IndexOf(item) && !dis)
@@ -150,6 +153,7 @@ void MCheck(WINITEM* item, int x, int y, bool radio)
 		int fw = tx - x + LabelW(item, s) + 6;
 		ShapeFill(x, y, fw > w ? w : fw, h, 6, 2.0f, TH.primary);
 	}
+	FitW = 0;
 }
 
 // a group of controls: an outlined card with the title in the line

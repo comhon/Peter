@@ -145,11 +145,24 @@ namespace
 	int FontH(WINITEM* item) { return item->FontHeight > 0 ? item->FontHeight : 16; }
 	double FontW(WINITEM* item) { return item->FontWidth > 0 ? item->FontWidth : 1.0; }
 
-	int TextW(WINITEM* item, const char* s, int n = -1) { return FontMeasure(s, n, FontH(item), FontW(item), FontFlags(item)); }
+	// The font of the platform is not the one that the program was made with (its letters are wider), and a text then does not fit into its control.
+	// A control sets FitW (the width of its text field, 0 = no limit) while it draws its label: a longer text is squeezed to fit (not below 72 %).
+	int FitW = 0;
+
+	double FitScale(WINITEM* item, const char* s)
+	{
+		if (FitW <= 0 || !s || !*s) return 1.0;
+		int full = FontMeasure(s, -1, FontH(item), FontW(item), FontFlags(item));
+		if (full <= FitW) return 1.0;
+		double k = (double)FitW / full;
+		return k < 0.72 ? 0.72 : k;
+	}
+
+	int TextW(WINITEM* item, const char* s, int n = -1) { return FontMeasure(s, n, FontH(item), FontW(item) * FitScale(item, s), FontFlags(item)); }
 
 	void Text(WINITEM* item, int x, int y, const char* s, int n, DWORD color)
 	{
-		FontDraw(CV, CW, CH, x, y, s, n, FontH(item), FontW(item), FontFlags(item), color, ClipL, ClipT, ClipR, ClipB);
+		FontDraw(CV, CW, CH, x, y, s, n, FontH(item), FontW(item) * FitScale(item, s), FontFlags(item), color, ClipL, ClipT, ClipR, ClipB);
 	}
 
 	void DisabledText(WINITEM* item, int x, int y, const char* s, int n)
@@ -652,9 +665,11 @@ namespace
 		if (item->Typ != WINITEM_BUTTONICON)
 		{
 			const char* s = item->Text;
+			FitW = w - 10;
 			int tw = LabelW(item, s), th = FontH(item);
 			int tx = x + (w - tw) / 2 + off, ty = y + (h - th) / 2 + off;
 			DrawLabel(item, tx, ty, s, Rgb(item->FontCol), item->Disable);
+			FitW = 0;
 		}
 		SetClip(0, 0, CW, CH);
 		if (FocusRing && FocusId == IndexOf(item) && !item->Disable) Dotted(x + 4, y + 4, w - 8, h - 8, 0);
@@ -706,9 +721,11 @@ namespace
 		SetClip(x, y, x + item->Width, y + h);
 		const char* s = item->Text;
 		int th = FontH(item), ty = y + (h - th) / 2;
+		FitW = item->Width - bs - 7;
 		DrawLabel(item, x + bs + 5, ty, s, ColText(item), item->Disable);
 		SetClip(0, 0, CW, CH);
 		if (FocusRing && FocusId == IndexOf(item) && !item->Disable) Dotted(x + bs + 3, y + 1, LabelW(item, s) + 4, h - 2, 0);
+		FitW = 0;
 	}
 
 	void DrawStatic(WINITEM* item, int x, int y)

@@ -586,12 +586,11 @@ public class PlayerActivity extends Activity
     {
       public void onClick(View v)
       {
-        // automatic -> classic -> Material -> ... for this program; the controls change at once
-        int cur = Prefs.skin(PlayerActivity.this, program);
-        int next = cur < 0 ? 1 : cur == 1 ? 2 : -1;
+        // the other one of the two looks (classic <-> Material) for this program; the controls change at once ("automatic" would be one of them again)
+        int next = effectiveSkin() == 0 ? 2 : 1;
         Prefs.setSkin(PlayerActivity.this, program, next);
         if (started) applySkin();
-        android.widget.Toast.makeText(PlayerActivity.this, next < 0 ? R.string.skin_auto_set : next == 1 ? R.string.skin_classic_set : R.string.skin_material_set, android.widget.Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(PlayerActivity.this, next == 1 ? R.string.skin_classic_set : R.string.skin_material_set, android.widget.Toast.LENGTH_SHORT).show();
       }
     }));
     // stopping the program has an icon of its own (it asks first); the cross only closes the menu
