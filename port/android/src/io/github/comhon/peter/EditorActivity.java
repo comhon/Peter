@@ -310,29 +310,7 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
 
   private void keyMenu()
   {
-    LinearLayout box = new LinearLayout(this);
-    box.setOrientation(LinearLayout.VERTICAL);
-    TextView t = Ui.text(this, getString(R.string.editor_key_text), Ui.BODY_MEDIUM, Ui.c.onSurfaceVariant, false);
-    t.setPadding(Ui.dp(16), Ui.dp(4), Ui.dp(16), Ui.dp(12));
-    box.addView(t);
-    final Dialog[] dd = new Dialog[1];
-    addItem(box, dd, R.drawable.ic_down, R.string.editor_key_save, new Runnable()
-    {
-      public void run()
-      {
-        Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "peter-android.key");
-        startActivityForResult(i, REQ_KEY_SAVE);
-      }
-    });
-    addItem(box, dd, R.drawable.ic_up, R.string.editor_key_load, new Runnable()
-    {
-      public void run()
-      {
-        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_KEY_LOAD);
-      }
-    });
-    dd[0] = Ui.sheet(this, box);
-    dd[0].show();
+    startActivity(new Intent(this, SettingsActivity.class));		// the key of the applications is in the settings
   }
 
   private void importPrograms()
@@ -354,18 +332,6 @@ public class EditorActivity extends Activity implements EditorHost.Listener, Les
         else if (data.getData() != null) n = importOne(data.getData());
         Toast.makeText(this, getResources().getQuantityString(R.plurals.added, n, n), Toast.LENGTH_SHORT).show();
         host.command(EditorHost.CMD_REFRESH);
-      }
-      else if (req == REQ_KEY_SAVE)
-      {
-        OutputStream out = getContentResolver().openOutputStream(data.getData());
-        copyStream(new FileInputStream(host.keyFile()), out);
-        Toast.makeText(this, R.string.editor_key_saved, Toast.LENGTH_SHORT).show();
-      }
-      else if (req == REQ_KEY_LOAD)
-      {
-        InputStream in = getContentResolver().openInputStream(data.getData());
-        copyStream(in, new FileOutputStream(host.keyFile()));
-        Toast.makeText(this, R.string.editor_key_loaded, Toast.LENGTH_SHORT).show();
       }
     }
     catch (IOException e) { Toast.makeText(this, e.toString(), Toast.LENGTH_LONG).show(); }

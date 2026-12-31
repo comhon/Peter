@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.widget.Toast;
+import java.io.IOException;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,6 +24,7 @@ public class SettingsActivity extends Activity
 {
   private LinearLayout list;
   private int stamp;
+  private static final int REQ_KEY_SAVE = 21, REQ_KEY_LOAD = 22;
 
   @Override protected void onCreate(Bundle b)
   {
@@ -156,6 +159,8 @@ public class SettingsActivity extends Activity
       public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setKeepOn(SettingsActivity.this, on); }
     });
 
+    keySection();
+
     section(getString(R.string.about));
     String ver = "";
     try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { }
@@ -167,6 +172,93 @@ public class SettingsActivity extends Activity
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/comhon/peter"))); } catch (Exception e) { }
       }
     });
+  }
+
+  // ---- the key that signs the applications that the editor makes ----
+
+  private void keySection()
+  {
+    section(getString(R.string.key_section));
+    String info = SigningKey.describe(this);
+    row(getString(R.string.editor_key), info != null ? info : getString(SigningKey.exists(this) ? R.string.key_damaged : R.string.key_none), null);
+    TextView hint = Ui.text(this, getString(R.string.editor_key_text), Ui.BODY_MEDIUM, Ui.c.onSurfaceVariant, false);
+    hint.setPadding(Ui.dp(16), 0, Ui.dp(16), Ui.dp(8));
+    hint.setLineSpacing(0, 1.1f);
+    list.addView(hint);
+    LinearLayout make = Ui.listItem(this, R.drawable.ic_info, getString(info == null ? R.string.key_make : R.string.key_replace), getString(R.string.key_make_text), new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        if (!SigningKey.exists(SettingsActivity.this)) { makeKey(); return; }
+        Ui.dialog(SettingsActivity.this, getString(R.string.key_replace), getString(R.string.key_replace_warning), null, getString(R.string.key_replace_go),
+          new Runnable() { public void run() { makeKey(); } }, getString(R.string.cancel), null, null, null).show();
+      }
+    });
+    list.addView(make);
+    if (info != null)
+      list.addView(Ui.listItem(this, R.drawable.ic_down, getString(R.string.editor_key_save), getString(R.string.key_save_text), new View.OnClickListener()
+      {
+        public void onClick(View v)
+        {
+          Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/octet-stream").putExtra(Intent.EXTRA_TITLE, "peter-android.key");
+          try { startActivityForResult(i, REQ_KEY_SAVE); } catch (Exception e) { Toast.makeText(SettingsActivity.this, e.toString(), Toast.LENGTH_LONG).show(); }
+        }
+      }));
+    list.addView(Ui.listItem(this, R.drawable.ic_up, getString(R.string.editor_key_load), getString(R.string.key_load_text), new View.OnClickListener()
+    {
+      public void onClick(View v)
+      {
+        final Runnable pick = new Runnable()
+        {
+          public void run()
+          {
+            try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_KEY_LOAD); }
+            catch (Exception e) { Toast.makeText(SettingsActivity.this, e.toString(), Toast.LENGTH_LONG).show(); }
+          }
+        };
+        if (!SigningKey.exists(SettingsActivity.this)) { pick.run(); return; }
+        Ui.dialog(SettingsActivity.this, getString(R.string.editor_key_load), getString(R.string.key_replace_warning), null, getString(R.string.key_replace_go), pick, getString(R.string.cancel), null, null, null).show();
+      }
+    }));
+  }
+
+  private void makeKey()
+  {
+    final Dialog wait = Ui.dialog(this, getString(R.string.key_making), getString(R.string.key_making_text), null, null, null, null, null, null, null);
+    wait.setCancelable(false);
+    wait.show();
+    new Thread(new Runnable()
+    {
+      public void run()
+      {
+        String err = null;
+        try { SigningKey.make(SettingsActivity.this, getString(R.string.key_author)); }
+        catch (IOException e) { err = e.getMessage(); }
+        final String e2 = err;
+        runOnUiThread(new Runnable()
+        {
+          public void run()
+          {
+            try { wait.dismiss(); } catch (Exception e) { }
+            if (isFinishing()) return;
+            if (e2 != null) Toast.makeText(SettingsActivity.this, e2, Toast.LENGTH_LONG).show();
+            else { Toast.makeText(SettingsActivity.this, R.string.key_made, Toast.LENGTH_SHORT).show(); fill(); }
+          }
+        });
+      }
+    }).start();
+  }
+
+  @Override protected void onActivityResult(int req, int res, Intent data)
+  {
+    super.onActivityResult(req, res, data);
+    if (res != RESULT_OK || data == null || data.getData() == null) return;
+    try
+    {
+      if (req == REQ_KEY_SAVE) { SigningKey.save(this, data.getData()); Toast.makeText(this, R.string.editor_key_saved, Toast.LENGTH_SHORT).show(); }
+      else if (req == REQ_KEY_LOAD) { SigningKey.load(this, data.getData()); Toast.makeText(this, R.string.editor_key_loaded, Toast.LENGTH_SHORT).show(); fill(); }
+    }
+    catch (IOException e) { Toast.makeText(this, e.getMessage() == null ? e.toString() : e.getMessage(), Toast.LENGTH_LONG).show(); }
   }
 
   private String themeName(int t) { return getString(t == 1 ? R.string.theme_light : t == 2 ? R.string.theme_dark : R.string.theme_system); }

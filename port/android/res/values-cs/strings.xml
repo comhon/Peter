@@ -125,4 +125,20 @@
     <string name="lesson_run_it">Pro pokračování spusťte program (tlačítko přehrát v liště).</string>
     <string name="lesson_make_it">Pro pokračování vytvořte aplikaci (nabídka, Vytvořit aplikaci).</string>
     <string name="lesson_load_error">Lekce nejdou načíst.</string>
+    <string name="key_section">Podpisový klíč</string>
+    <string name="key_none">Zatím žádný klíč. Vytvoří se při první vytvořené aplikaci (nebo ho vytvořte hned).</string>
+    <string name="key_damaged">Soubor s klíčem je poškozený. Vytvořte nový klíč nebo načtěte kopii.</string>
+    <string name="key_make">Vytvořit klíč hned</string>
+    <string name="key_make_text">Nový vlastní klíč (RSA 2048, platný 30 let)</string>
+    <string name="key_replace">Nahradit novým klíčem</string>
+    <string name="key_replace_warning">Aplikace vytvořené starým klíčem pak nepůjde aktualizovat aplikacemi s novým klíčem (Android aktualizaci odmítne, nejdřív by se musely odinstalovat). Pokud starý klíč můžete potřebovat, nejdřív si uložte jeho kopii.</string>
+    <string name="key_replace_go">Pokračovat</string>
+    <string name="key_save_text">Do souboru v telefonu, například do složky Stažené soubory</string>
+    <string name="key_load_text">Kopie vašeho klíče, kterou jste dříve uložili</string>
+    <string name="key_making">Vytvářím klíč</string>
+    <string name="key_making_text">Trvá to několik sekund.</string>
+    <string name="key_made">Klíč byl vytvořen</string>
+    <string name="key_make_failed">Klíč se nepodařilo vytvořit</string>
+    <string name="key_not_a_key">Tento soubor není klíč Petra</string>
+    <string name="key_author">Autor Petra</string>
 </resources>

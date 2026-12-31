@@ -23,6 +23,9 @@ typedef struct PetExportJobC
 // 1 = made, 0 = failed (err = the reason)
 int PetExportRun(const PetExportJobC* job, char* err, int errSize);
 
+// a new key of the author in the file (1 = made); the file is not changed when the key cannot be made
+int PetExportMakeKey(const char* file, const char* author);
+
 // the defaults (the text stays valid until the next call)
 const char* PetExportDefaultRuntimes(void);
 const char* PetExportDefaultKeyFile(void);

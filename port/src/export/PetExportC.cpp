@@ -1,6 +1,7 @@
 #include "PetExportC.h"
 #include "PetExport.h"
 #include <string.h>
+#include <stdio.h>
 
 static std::string Native(const char* p)
 {
@@ -27,6 +28,18 @@ int PetExportRun(const PetExportJobC* j, char* err, int errSize)
 	bool ok = PetMakeProgram(job, &e);
 	if (err && errSize > 0) { strncpy(err, ok ? "" : e.c_str(), errSize - 1); err[errSize - 1] = 0; }
 	return ok ? 1 : 0;
+}
+
+int PetExportMakeKey(const char* file, const char* author)
+{
+	PetApkKey k;
+	if (!file || !*file || !PetApkKeyMake(author && *author ? author : "Peter author", &k)) return 0;
+	Bytes t;
+	std::string s = PetApkKeyToText(k);
+	t.assign(s.begin(), s.end());
+	std::string f = Native(file), tmp = f + ".new";
+	if (!PetWriteFile(tmp, t)) return 0;
+	return rename(tmp.c_str(), f.c_str()) == 0 ? 1 : 0;
 }
 
 const char* PetExportDefaultRuntimes(void) { static std::string s; s = PetDefaultRuntimes(); return s.c_str(); }

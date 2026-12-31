@@ -422,7 +422,13 @@ static Bytes TimeUtc(time_t t)
 #else
 	gmtime_r(&t, &g);
 #endif
-	char b[20];
+	char b[24];
+	// RFC 5280: UTCTime has two digits of the year and means 1950..2049; the later years are GeneralizedTime
+	if (g.tm_year + 1900 >= 2050)
+	{
+		snprintf(b, sizeof(b), "%04d%02d%02d%02d%02d%02dZ", g.tm_year + 1900, g.tm_mon + 1, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec);
+		return Tlv(0x18, Bytes(b, b + 15));
+	}
 	snprintf(b, sizeof(b), "%02d%02d%02d%02d%02d%02dZ", g.tm_year % 100, g.tm_mon + 1, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec);
 	return Tlv(0x17, Bytes(b, b + 13));
 }

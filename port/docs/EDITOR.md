@@ -115,6 +115,8 @@ double click opens the item instead), and F2 renames too.
 | `PETER_PLAYER` | the program that runs a game when Start is pressed (default `peter` next to the editor, then in the path) |
 | `PETER_RUNTIMES` | the folder of the runtimes for Make a program (default `runtimes` next to the program) |
 | `PETER_KEY` | the key file of the author for APKs (default `~/.peter/android.key`) |
+| `PETER_ED_SKIN` | the look of the windows of the shim: `material` (dark, the default), `material-light`, `classic` (the old Windows look). The metrics are the same in all of them (the scripted lessons and tests click at the same places); the app sets it from its theme |
+| `libpetedit --make-key FILE [NAME]` | not a variable: makes a new key of the author (what the settings of the Android app use) and ends |
 | `HOME`, `TMPDIR` | where the editor keeps its settings, programs (`Program/`) and temporary files |
 
 ## Build and run
@@ -168,7 +170,9 @@ appends the compressed program. The port keeps that and adds two more targets. T
 
 The runtime finds its program at the end of its own file (EXE, ELF) or in the assets (APK). **Keys:** the key is made by the editor the first time (a text file
 `PeterApkKey 1 ...`), kept in the private folder of the user (`~/.peter/android.key`, on Android in the private files of the app) and never
-in the repository; losing it means an app that cannot update an earlier one. The dialog lists the targets whose runtime exists and says what is missing.
+in the repository; losing it means an app that cannot update an earlier one. The Android app has the key in its settings (a section *Signing key*: the name, the date
+and the fingerprint of the key; make a new one; save a copy into a file chosen by the user, for example in Downloads; load a copy; replacing a key asks first, because
+Android refuses an update that is signed with another key). The dialog lists the targets whose runtime exists and says what is missing.
 Not in the repository: keys, anything made from the user's own games.
 
 ## The state of the program (`ProgDump.cpp`)

@@ -121,4 +121,20 @@
     <string name="lesson_run_it">Start the program (the play button) to continue.</string>
     <string name="lesson_make_it">Make the app to continue (menu, Make an app).</string>
     <string name="lesson_load_error">The lessons cannot be loaded.</string>
+    <string name="key_section">Signing key</string>
+    <string name="key_none">No key yet. It is made when you make your first app (or make it now).</string>
+    <string name="key_damaged">The key file is damaged. Make a new key or load a copy.</string>
+    <string name="key_make">Make a key now</string>
+    <string name="key_make_text">A new key of your own (RSA 2048, valid for 30 years)</string>
+    <string name="key_replace">Replace by a new key</string>
+    <string name="key_replace_warning">Apps that you made with the old key can then not be updated by apps made with the new one (Android refuses the update; they would have to be uninstalled first). Save a copy of the old key first if you may need it.</string>
+    <string name="key_replace_go">Continue</string>
+    <string name="key_save_text">Into a file on the phone, for example into the Downloads folder</string>
+    <string name="key_load_text">A copy of your key that you saved earlier</string>
+    <string name="key_making">Making the key</string>
+    <string name="key_making_text">It takes a few seconds.</string>
+    <string name="key_made">The key was made</string>
+    <string name="key_make_failed">The key could not be made</string>
+    <string name="key_not_a_key">This file is not a key of Peter</string>
+    <string name="key_author">Peter author</string>
 </resources>
