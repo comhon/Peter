@@ -194,7 +194,7 @@ on the state dump after every change, and when the learner presses Check) or whe
 The lesson texts were **written for this app** (they follow the structure of the help; they do not copy it), in English and Czech; the finished example
 programs of the original distribution are not bundled: the lessons build a game from scratch, and the user can open the originals from his own folder.
 
-Lessons are data: `port/android/lessons/*.les`, compiled by `tools/genlessons.py OUT.json [DIR]` into `lessons.json` (an asset of the app, 73 KB).
+Lessons are data: `port/android/lessons/*.les`, compiled by `tools/genlessons.py OUT.json [DIR]` into `lessons.json` (an asset of the app, about 80 KB).
 
     lesson garden                     # the id
     title.en: The garden
@@ -241,6 +241,9 @@ of a number are dropped last digit first); the drop target is a point just above
   private test output: do not commit them.
 * **Lessons**: `genlessons.py` validates all lessons; `LessonCheckTest DUMP "condition" "!condition"` checks conditions against a dump; replay scripts for the garden lesson
   (new program, flower, drawing, parameter drop, copies, loop, body, delete, number constant, digits) were run and the conditions checked.
+  The **Dialogs** lesson was replayed whole (number variable, `create button` dropped on it, `text` with a text constant renamed to Exit, `visible` with yes, the condition loop with *is not valid that* and
+  *button press or element change*; commands dropped on the empty space of the editing field are added at the end of the function): all its conditions are true on the dump, and the saved program runs in the SDL2 player
+  (a gray surface with the button Exit in the middle). The other lessons after the garden lesson were not replayed step by step (their conditions were tried on real programs).
 * **Make a program**: the dialog was run through the remote protocol (the editor on x86_64 Android/bionic: a 6 MB APK of a program was made and the message `SHARE` came).
 * **Android**: the app builds with the editor and the lessons, `apksigner verify` (v1, v2, v3) succeeds, the libraries of both ABIs and the assets are inside.
 
@@ -263,5 +266,5 @@ are checked structurally and their conditions were tried on real programs, but n
 | E3 | editor on SDL2 / headless / remote | done: scripted clicking through the program editor, the icon editor, dialogs |
 | E4 | Android editor | built and signed; needs a test on a phone |
 | E5 | Make a program | done: EXE, ELF, APK |
-| E6 | Lessons | engine, panel, list, 11 lessons (94 steps) in English and Czech |
+| E6 | Lessons | engine, panel, list, 12 lessons (102 steps) in English and Czech |
 | E7 | polish | more lessons (sprites, sounds, music, the plane editor, files), tests on devices |

@@ -607,6 +607,56 @@ check: has main IDF_PIC_DISP
 check: has main IDF_PICTURE_ZOOM
 event: run
 
+lesson dialogs
+title.en: Dialogs: a button
+title.cs: Dialogy: tlačítko
+about.en: The program stops drawing and talks to the user through a window. You learn to create a button, to give it a text, to make it visible, and to wait until it is pressed. You also learn why every window element has an identification number.
+about.cs: Program přestane kreslit a mluví s uživatelem oknem. Naučíte se vytvořit tlačítko, dát mu text, zviditelnit ho a čekat, až bude stisknuto. Zjistíte také, proč má každý prvek okna identifikační číslo.
+
+step
+en: Make a new program **Dialogs**. The elements for windows are in the group {IDF_COMMAND}, subgroup {IDF_DIALOG_GROUP}. We start with the simplest one: a button.
+cs: Vytvořte nový program **Dialogs**. Prvky pro okna jsou ve skupině {IDF_COMMAND}, podskupině {IDF_DIALOG_GROUP}. Začneme tím nejjednodušším: tlačítkem.
+check: fn Dialogs
+
+step
+en: Every element of a window gets an identification number (an ID) when it is created, and you use it later to say which element you mean. You do not care what the number is; you only keep it. So take **number** from the library into {IDN_NADPISOBJ} and call it **ID of Exit button**.
+cs: Každý prvek okna dostane při vytvoření identifikační číslo (ID) a pomocí něj pak říkáte, který prvek myslíte. Nezajímá vás, jaké číslo to je; jen si ho uschováte. Vezměte tedy **číslo** z knihovny do okna {IDN_NADPISOBJ} a pojmenujte ho **ID of Exit button**.
+check: obj * "~exit button|tlačítk"
+
+step
+en: Open the main function of the program (double-tap the program in {IDN_NADPISOBJ}). Drag the variable into it, and onto the variable drop {IDF_BUTTON_NEW} (subgroup {IDF_WINCONTROL_GROUP}). The command creates the button and hands over its ID, which the variable stores: the variable stands for "the ID of the button".
+cs: Otevřete hlavní funkci programu (dvojitě klepněte na program v okně {IDN_NADPISOBJ}). Přetáhněte do ní proměnnou a na proměnnou položte {IDF_BUTTON_NEW} (podskupina {IDF_WINCONTROL_GROUP}). Příkaz vytvoří tlačítko a předá jeho ID, které proměnná uloží: proměnná znamená „ID tlačítka“.
+check: in main IDF_REAL IDF_BUTTON_NEW
+
+step
+en: The first window element switches the program into the **dialog mode**: the drawing sheet disappears and a gray surface takes its place. The element just created is the **selected** one, and the commands that follow work on it. Put {IDF_WINDOW_TEXT} (subgroup {IDF_WINDOWPAR_GROUP}, functions common to all elements) at the end of the function, and into it a {IDF_TEXT_CONST} with the text **Exit** (select it and rename it).
+cs: První prvek okna přepne program do **dialogového režimu**: kreslicí plocha zmizí a nastoupí šedá plocha. Právě vytvořený prvek je **vybraný** a příkazy, které následují, pracují s ním. Na konec funkce dejte {IDF_WINDOW_TEXT} (podskupina {IDF_WINDOWPAR_GROUP}, funkce společné pro všechny prvky) a do něj {IDF_TEXT_CONST} s textem **Exit** (vyberte ho a přejmenujte).
+check: has main IDF_WINDOW_TEXT
+check: in main IDF_WINDOW_TEXT IDF_TEXT_CONST
+
+step
+en: All elements are invisible when they are created, so you can set them up first and nothing jumps around the window. Behind the text put {IDF_WINDOW_VISIBLE} with the flag {IDF_TRUE} (group {IDF_CONST}, {IDF_LOG_OPER}). Drop new commands on the empty space under the program: they are added at the end.
+cs: Všechny prvky jsou po vytvoření neviditelné, takže je můžete nejdřív nastavit a nic neskáče po okně. Za text dejte {IDF_WINDOW_VISIBLE} s příznakem {IDF_TRUE} (skupina {IDF_CONST}, {IDF_LOG_OPER}). Nové příkazy pokládejte na prázdné místo pod programem: přidají se na konec.
+check: has main IDF_WINDOW_VISIBLE
+check: in main IDF_WINDOW_VISIBLE IDF_TRUE
+
+step
+en: Now the program has to wait for the user. Put at the end {IDF_WHILE}, and into its condition {IDF_NOT} with **{IDF_BUTTON_CLICK}** inside. Read it as a sentence: "while it is not valid that the button was pressed, repeat". The flag turns off after it is tested. The loop body can stay empty.
+cs: Teď musí program na uživatele počkat. Na konec dejte {IDF_WHILE} a do jeho podmínky {IDF_NOT} s **{IDF_BUTTON_CLICK}** uvnitř. Čtěte to jako větu: „dokud neplatí, že bylo stisknuto tlačítko, opakuj“. Příznak se po otestování vypne. Tělo smyčky může zůstat prázdné.
+check: in main IDF_WHILE IDF_NOT
+check: in main IDF_WHILE IDF_BUTTON_CLICK
+
+step
+en: Run it. You see a gray surface with the button **Exit** in the middle; pressing it ends the program. (The button works for any element: for a radio button the flag means that it was switched, for an edit box that its text changed.)
+cs: Spusťte ho. Uvidíte šedou plochu s tlačítkem **Exit** uprostřed; jeho stisknutím program skončí. (U jiných prvků to funguje stejně: u přepínače příznak znamená, že byl přepnut, u editačního pole, že se změnil jeho text.)
+event: run
+
+step
+en: If you do not like the button in the middle, put {IDF_WINDOW_Y} with the number 1 behind the creation of the button but before {IDF_WINDOW_VISIBLE}: it moves to the bottom. Dialogs have only the basic colors; for all colors there is the element for a picture. Whenever you do not know an element, select it and open its help.
+cs: Pokud se vám tlačítko uprostřed nelíbí, dejte {IDF_WINDOW_Y} s číslem 1 za vytvoření tlačítka, ale před {IDF_WINDOW_VISIBLE}: přesune se dolů. Dialogy mají jen základní barvy; pro všechny barvy je prvek obrázku. Kdykoli prvek neznáte, vyberte ho a otevřete jeho nápovědu.
+check: has main IDF_WINDOW_Y
+event: run
+
 lesson make-app
 title.en: Making an app
 title.cs: Vytvoření aplikace
