@@ -4,6 +4,9 @@
 #include "../export/PetExportC.h"
 #include <string>
 
+#ifdef __linux__
+extern "C" void PetShellShare(const char* path);			// the shim: the application around the editor (Android) hands the file over
+#endif
 namespace ProgFile { extern int MainFnc; }		// index of the main function (the icon of the program is its icon)
 
 /////////////////////////////////////////////////////////////////////////////
@@ -268,6 +271,9 @@ void ProgMakeOnMake()
 	int ok = PetExportRun(&job, err, sizeof(err));
 	::SetCursor(CurArrow);
 
+#ifdef __linux__
+	if (ok) PetShellShare(MakeFile.c_str());
+#endif
 	CText msg = MakeText(ok ? IDN_MAKE_DONE : IDN_MAKE_FAIL);
 	msg += _T("\n");
 	msg += ok ? MakeFile.c_str() : err;

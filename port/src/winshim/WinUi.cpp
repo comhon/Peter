@@ -267,6 +267,7 @@ bool PetUiOpen(int width, int height, const char* title)
 {
 	const char* sz = getenv("PETER_ED_SIZE");
 	if (sz && *sz) sscanf(sz, "%dx%d", &width, &height);
+	if (PetRemoteActive()) return PetRemoteOpen(width, height, title);
 #ifdef PET_ED_SDL2
 	const char* hl = getenv("PETER_ED_HEADLESS");
 	if (!(hl && *hl && *hl != '0'))
@@ -292,6 +293,7 @@ bool PetUiOpen(int width, int height, const char* title)
 
 void PetUiClose()
 {
+	if (PetRemoteActive()) { PetRemoteClose(); return; }
 #ifdef PET_ED_SDL2
 	if (Tex) SDL_DestroyTexture(Tex);
 	if (Ren) SDL_DestroyRenderer(Ren);
@@ -302,6 +304,7 @@ void PetUiClose()
 
 void PetUiScreenSize(int* width, int* height)
 {
+	if (PetRemoteActive()) { PetRemoteScreenSize(width, height); return; }
 #ifdef PET_ED_SDL2
 	if (!Headless && Win) { SDL_GetWindowSize(Win, width, height); return; }
 #endif
@@ -310,6 +313,7 @@ void PetUiScreenSize(int* width, int* height)
 
 void PetUiPresent(const uint32_t* pixels, int width, int height)
 {
+	if (PetRemoteActive()) { PetRemotePresent(pixels, width, height); return; }
 	Shown.assign(pixels, pixels + (size_t)width * height);
 	ShownW = width; ShownH = height;
 #ifdef PET_ED_SDL2
@@ -331,6 +335,7 @@ void PetUiPresent(const uint32_t* pixels, int width, int height)
 
 bool PetUiWaitEvent(PetUiEvent* ev, int timeoutMs)
 {
+	if (PetRemoteActive()) return PetRemoteWait(ev, timeoutMs);
 #ifdef PET_ED_SDL2
 	if (!Headless)
 	{
@@ -352,6 +357,7 @@ bool PetUiWaitEvent(PetUiEvent* ev, int timeoutMs)
 
 unsigned PetUiTicks()
 {
+	if (PetRemoteActive()) return PetRemoteTicks();
 #ifdef PET_ED_SDL2
 	if (!Headless) return (unsigned)SDL_GetTicks();
 #endif
@@ -360,6 +366,7 @@ unsigned PetUiTicks()
 
 void PetUiSetCursor(int shape)
 {
+	if (PetRemoteActive()) { PetRemoteCursor(shape); return; }
 #ifdef PET_ED_SDL2
 	if (Headless) return;
 	static SDL_Cursor* cur[8];
@@ -374,6 +381,7 @@ void PetUiSetCursor(int shape)
 
 bool PetUiGetClipboard(std::string* text)
 {
+	if (PetRemoteActive()) return PetRemoteGetClipboard(text);
 #ifdef PET_ED_SDL2
 	if (!Headless)
 	{
@@ -387,6 +395,7 @@ bool PetUiGetClipboard(std::string* text)
 }
 void PetUiSetClipboard(const std::string& text)
 {
+	if (PetRemoteActive()) { PetRemoteSetClipboard(text); return; }
 	Clip = text;
 #ifdef PET_ED_SDL2
 	if (!Headless) SDL_SetClipboardText(text.c_str());

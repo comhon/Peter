@@ -726,6 +726,12 @@ HWND SetFocus(HWND h)
 	if (n == old) return (HWND)old;
 	if (n && !n->enabled) return (HWND)old;
 	PetFocus = n;
+	if (PetRemoteActive())
+	{
+		// the keyboard of the system for the windows that edit a text
+		std::string c = n ? Lower(n->cls) : std::string();
+		PetRemoteKeyboard(c.compare(0, 4, "edit") == 0 || c.compare(0, 8, "richedit") == 0);
+	}
 	if (old && Live.count(old)) SendMessage((HWND)old, WM_KILLFOCUS, (WPARAM)n, 0);
 	if (n) SendMessage((HWND)n, WM_SETFOCUS, (WPARAM)old, 0);
 	return (HWND)old;
@@ -1263,6 +1269,13 @@ static void HandleEvent(const PetUiEvent& ev)
 			ch = n > 0 ? (unsigned char)mb[0] : '?';
 		}
 		PostMsg(target, Keys[VK_MENU] && !Keys[VK_CONTROL] ? WM_SYSCHAR : WM_CHAR, (WPARAM)ch, 1);
+		break;
+	}
+	case PUE_COMMAND:
+	{
+		// a command of the application around the editor (the menu or the buttons of Android): as the menu item of the main window
+		PetWnd* main = Tops.empty() ? NULL : Tops[0];
+		if (main && PetWndValid(main)) PostMsg(main, WM_COMMAND, MAKEWPARAM(ev.key, 0), 0);
 		break;
 	}
 	case PUE_RESIZE:

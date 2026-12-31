@@ -22,6 +22,11 @@ for f in *.cpp; do
 	while [ "$(jobs -r | wc -l)" -ge 2 ]; do sleep 0.2; done
 done
 wait
+# the library of the exports (EXE, APK, ELF; "Make a program") is plain C++17
+for f in "$here"/../src/export/PetCrypto.cpp "$here"/../src/export/PetZip.cpp "$here"/../src/export/PetApk.cpp "$here"/../src/export/PetInflate.cpp \
+		"$here"/../src/export/PetAxml.cpp "$here"/../src/export/PetExport.cpp "$here"/../src/export/PetExportC.cpp; do
+	$T-g++-posix -std=c++17 -O2 -c "$f" -o "$out/exp_$(basename "${f%.cpp}").o"
+done
 python3 -I "$here/winrc.py" Resource.rc Res "$out/Resource.rc" "$loader"
 $T-windres --target=pe-i386 -I . -i "$out/Resource.rc" -o "$out/res.o"
 $T-g++-posix -mwindows -static -o "$out/peteredit.exe" "$out"/*.o \

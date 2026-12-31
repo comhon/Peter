@@ -15,7 +15,7 @@
 
 enum PetUiEventType
 {
-	PUE_NONE = 0, PUE_QUIT, PUE_MOUSEMOVE, PUE_MOUSEDOWN, PUE_MOUSEUP, PUE_WHEEL, PUE_KEYDOWN, PUE_KEYUP, PUE_CHAR, PUE_RESIZE, PUE_TIMEOUT
+	PUE_NONE = 0, PUE_QUIT, PUE_MOUSEMOVE, PUE_MOUSEDOWN, PUE_MOUSEUP, PUE_WHEEL, PUE_KEYDOWN, PUE_KEYUP, PUE_CHAR, PUE_RESIZE, PUE_TIMEOUT, PUE_COMMAND
 };
 
 struct PetUiEvent
@@ -37,6 +37,20 @@ unsigned PetUiTicks();												// milliseconds
 void PetUiSetCursor(int shape);										// 0 arrow ... (only a hint)
 bool PetUiGetClipboard(std::string* text);
 void PetUiSetClipboard(const std::string& text);
+
+// the remote backend (WinUiRemote.cpp): the editor is a process, the application around it shows the screen (PETER_ED_REMOTE)
+bool PetRemoteActive();
+bool PetRemoteOpen(int width, int height, const char* title);
+void PetRemoteClose();
+void PetRemoteScreenSize(int* w, int* h);
+void PetRemotePresent(const uint32_t* pixels, int width, int height);
+bool PetRemoteWait(PetUiEvent* ev, int timeoutMs);
+unsigned PetRemoteTicks();
+void PetRemoteCursor(int shape);
+bool PetRemoteGetClipboard(std::string* text);
+void PetRemoteSetClipboard(const std::string& text);
+void PetRemoteKeyboard(bool wanted);							// the keyboard of the system is wanted (a text is edited)
+void PetRemoteSend(const char* type, const std::string& arg);	// a message to the application (RUN, SHARE ...)
 
 // ----------------------------------------------------------------------------------------------------------------------
 // Objects of the drawing

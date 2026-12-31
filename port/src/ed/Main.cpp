@@ -1999,6 +1999,12 @@ MEMERROR:
 // inicializace globálních objektù
 #ifdef PET_WIN32_ORIGINAL
 	InitTerm(__xc_a, __xc_z);
+#elif defined(__MINGW32__)
+	{
+		// the startup code of MinGW has already run the constructors (the memory manager starts when it is first used)
+		static _PVFV none[1] = { NULL };
+		InitTerm(none, none);
+	}
 #else
 	{
 		extern _PVFV __petinit_start[], __petinit_end[];	// the constructors of the global objects (petinit.ld)

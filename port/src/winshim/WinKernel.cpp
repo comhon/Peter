@@ -597,6 +597,9 @@ static bool PetIsWindowsProgram(const std::string& path)
 	fclose(f);
 	return n == 2 && b[0] == 'M' && b[1] == 'Z';
 }
+bool PetRemoteActive();
+void PetRemoteSend(const char* type, const std::string& arg);
+
 // the program that plays the programs of Peter: PETER_PLAYER, or "peter" next to the editor, or "peter" in the path
 static std::string PetPlayerPath()
 {
@@ -632,6 +635,14 @@ BOOL CreateProcess(LPCSTR app, LPSTR cmd, LPSECURITY_ATTRIBUTES, LPSECURITY_ATTR
 	if (args.empty()) { SetErr(2); return FALSE; }
 	args[0] = PetWinToPosixPath(args[0].c_str());
 	// a program of Peter (a Windows program with the data of the program) is not started as it is: the player of this system runs it
+	if (PetIsWindowsProgram(args[0]) && PetRemoteActive())
+	{
+		// the application around the editor (Android) plays the program
+		PetRemoteSend("RUN", PetWinToPosixPath(args[0].c_str()));
+		PetHandle* h = new PetHandle(); h->kind = 4; h->pid = 0; h->exited = true; h->exitcode = 0;
+		if (pi) { memset(pi, 0, sizeof(*pi)); pi->hProcess = (HANDLE)h; pi->hThread = BADHANDLE; pi->dwProcessId = 0; }
+		return TRUE;
+	}
 	if (PetIsWindowsProgram(args[0]))
 	{
 		std::string player = PetPlayerPath();

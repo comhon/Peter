@@ -31,8 +31,17 @@ void MemTerm()
 	hHeap = NULL;
 }
 
+#if defined(_MT) && defined(_M_IX86)
+// (the compiler of the Windows version takes the prototypes of the original: the multithreaded counting of references in a function)
+void _fastcall LongIncrement(LONG* num) { ::InterlockedIncrement(num); }
+BOOL _fastcall LongDecrement(LONG* num) { return (::InterlockedDecrement(num) == 0); }
+#endif
+
 void* _fastcall MemGet(int size)
 {
+#ifdef __MINGW32__
+	if (hHeap == NULL) MemInit();					// the constructors of the global objects run before WinMain
+#endif
 	if ((DWORD)size >= (DWORD)0x7ffffff0) { MemErr(); return NULL; }
 	if (size == 0) size = 1;
 	void* result = ::HeapAlloc(hHeap, HEAP_NO_SERIALIZE, size);
