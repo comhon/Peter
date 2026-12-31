@@ -45,6 +45,7 @@ final class Controls3D extends View
   private boolean kUp, kDown, kLeft, kRight, kRun;
   private float stickNx, stickNy, stickLen;			// the position of the knob: -1 .. 1 of the radius
   private boolean runOn;						// the Run button is held
+  private boolean menuMode;						// the menu of the game is open (the Esc button): the touches in its area go to the game like clicks of the mouse
   private float turnAcc;						// the part of a pixel of the turning that is not sent yet
   private long lastTickLog, lastMoveLog;		// the record of the touches (see TouchLog): the stick every 100 ms, the moves of the fingers every 50 ms
   /** The turning of the stick at the full push: pixels of the view of the mouse every 20 ms (about 1000 px a second). */
@@ -136,7 +137,29 @@ final class Controls3D extends View
     for (Btn b : btns) b.pointer = -1;
     runOn = false; stickNx = stickNy = stickLen = 0; turnAcc = 0;
     handler.removeCallbacks(tick); ticking = false;
+    setMenuMode(false);
     invalidate();
+  }
+
+  /**
+   * The menu of a game (Esc) is drawn by the game and works with the mouse, so while it is open the touches in its area must reach the game as clicks, not
+   * be taken by the controls.  The controls fade; a touch outside of the area of the menu (or the Esc button again) gives them back.
+   */
+  private void setMenuMode(boolean on)
+  {
+    if (menuMode == on) return;
+    menuMode = on;
+    log("menu " + (on ? "on" : "off"));
+    setAlpha(on ? 0.35f : 1f);
+  }
+
+  /** The area of the menu of a game: the 4:3 picture in the middle of the screen. */
+  private boolean inMenuArea(float x, float y)
+  {
+    float boxW = getHeight() * 4f / 3f;
+    if (boxW >= getWidth()) return true;
+    float left = (getWidth() - boxW) / 2;
+    return x >= left && x <= getWidth() - left;
   }
 
   @Override protected void onVisibilityChanged(View changed, int visibility)
@@ -157,6 +180,7 @@ final class Controls3D extends View
       if (stickPointer >= 0) applyStick(); else setKeys(false, false, false, false, false);
       return;
     }
+    if (b.kind == KEY && b.vk == 0x1b && down) setMenuMode(!menuMode);
     if (b.kind == KEY) Native.windowsKey(b.vk, down, b.vk >= 0x21 && b.vk <= 0x28);
     else Native.mouseButton(b.kind, down);
   }
@@ -272,6 +296,13 @@ final class Controls3D extends View
     {
       if (act != MotionEvent.ACTION_MOVE) TouchLog.event(e, "3d-" + actionName(act));
       else if (SystemClock.uptimeMillis() - lastMoveLog >= 50) { lastMoveLog = SystemClock.uptimeMillis(); TouchLog.event(e, "3d-move"); }
+    }
+    if (menuMode && act == MotionEvent.ACTION_DOWN)
+    {
+      Btn eb = hit(e.getX(), e.getY());
+      boolean esc = eb != null && eb.kind == KEY && eb.vk == 0x1b;
+      if (!esc && inMenuArea(e.getX(), e.getY())) return false;		// a click in the menu of the game: the surface under the controls takes it
+      if (!esc) setMenuMode(false);								// a touch of the controls outside of the menu: the game goes on
     }
     switch (act)
     {

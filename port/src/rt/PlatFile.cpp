@@ -804,7 +804,62 @@ __int64 PlatCounterFreq() { return 1000000000LL; }
 // ---------------------------------------------------------------------------------------------------------------------
 // other
 
-BOOL PlatFileDialog(BOOL, const char*, const char*, const char*, char*, int) { return FALSE; }
+// The dialog of a file (open / save) of a program.  There is no window of the system for it here, so the name is chosen without asking, which is enough for
+// the programs that save and load their state (a game with files *.sav):
+//   save: the name that the program proposes, or "SaveGame" with the extension of the first mask of the filter;
+//   open: the proposed name when that file exists, otherwise the newest file of the first mask in the folder (FALSE when there is none).
+// The folder is the one that the program gives, or the current one.  The filter is a list of pairs "text\0mask\0" ended with an empty text.
+BOOL PlatFileDialog(BOOL save, const char*, const char* filter, const char* initialDir, char* name, int size)
+{
+	if (!name || size < 2) return FALSE;
+	std::string mask = "*.*";
+	if (filter && filter[0])
+	{
+		const char* m = filter + strlen(filter) + 1;			// the mask after the text
+		std::string first(m);
+		size_t semi = first.find(';');
+		if (semi != std::string::npos) first = first.substr(0, semi);
+		if (!first.empty()) mask = first;
+	}
+	std::string ext;
+	{
+		size_t dot = mask.rfind('.');
+		if (dot != std::string::npos && mask.find('*', dot) == std::string::npos) ext = mask.substr(dot + 1);
+	}
+
+	std::string dir(initialDir ? initialDir : "");
+	if (!dir.empty() && dir[dir.size() - 1] != '\\' && dir[dir.size() - 1] != '/') dir += '/';
+	std::string proposed(name);
+	bool absolute = !proposed.empty() && (proposed[0] == '/' || proposed[0] == '\\' || (proposed.size() > 1 && proposed[1] == ':'));
+	std::string path = absolute ? proposed : dir + proposed;
+
+	if (save)
+	{
+		if (proposed.empty()) path = dir + "SaveGame" + (ext.empty() ? "" : "." + ext);
+	}
+	else
+	{
+		if (proposed.empty() || PlatFileAttr(path.c_str()) < 0)
+		{
+			PlatFindData fd;
+			void* f = PlatFindFirst((dir + mask).c_str(), &fd);
+			std::string best;
+			unsigned long long bestTime = 0;
+			for (BOOL ok = (f != NULL); ok; ok = PlatFindNext(f, &fd))
+			{
+				if (fd.attr & FILE_ATTRIBUTE_DIRECTORY) continue;
+				unsigned long long t = ((unsigned long long)fd.write.dwHighDateTime << 32) | fd.write.dwLowDateTime;
+				if (best.empty() || t > bestTime) { best = fd.name; bestTime = t; }
+			}
+			if (f) PlatFindClose(f);
+			if (best.empty()) return FALSE;
+			path = dir + best;
+		}
+	}
+	if ((int)path.size() + 1 > size) return FALSE;
+	snprintf(name, size, "%s", path.c_str());
+	return TRUE;
+}
 
 BOOL PlatRunProgram(const char* commandLine, BOOL wait, int* exitCode)
 {
